@@ -29,7 +29,7 @@ const timeLabel = t => { if (!t) return '시간 미정'; const [a, b] = String(t
 const nowISO = () => new Date().toISOString();
 const isoDay = iso => { const d = new Date(iso); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; };
 const agoLabel = iso => { const s = isoDay(iso); const r = relDay(s); return r || dayShort(s); };
-const monthsBetweenDays = (a, b) => { const da = parseYmd(a), db = parseYmd(b); return Math.round(db - da); };
+const monthsBetweenDays = (a, b) => { const da = parseYmd(a), db = parseYmd(b); return Math.round((db - da) / 86400000); };
 
 /* ── 숫자 표기 ─────────────────────────────────────────── */
 const num = n => Math.round(Number(n) || 0).toLocaleString('ko-KR');

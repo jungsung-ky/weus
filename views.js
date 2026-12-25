@@ -148,7 +148,7 @@ function bookingRow(b, compact = false) {
   const staff = staffById(b.staffId);
   const timeCls = compact ? '' : '';
   return `<button class="row bk-row ${st === 'canceled' ? 'canceled' : ''}" data-act="bk-open" data-id="${b.id}">
-    <span class="bk-time">${timeLabel(b.time).replace('오전 ', '').replace('오후 ', '').replace(':', ':')}<small>${compact ? (b.customerName ? '' : '') + (b.date !== todayStr() ? dayShort(b.date) : '') : esc(staff ? staff.name : '')}</small></span>
+    <span class="bk-time">${e(b.time || '--:--')}<small>${compact ? (b.date !== todayStr() ? dayShort(b.date) : '') : esc(staff ? staff.name : '')}</small></span>
     <span class="w">
       <b>${e(b.customerName)} <span class="st ${st}">${BK_ST[st]}</span></b>
       <p>${e(b.serviceName)}${b.memo ? ' · ' + e(b.memo) : ''}</p>
