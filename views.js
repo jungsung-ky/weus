@@ -561,7 +561,7 @@ TABS.pay = () => {
       ${cust ? avatar(cust.name, 'sm') : `<span class="avatar sm a2" aria-hidden="true">${POS.walkin ? 'ㄴ' : '?'}</span>`}
       <span class="w">
         <b>${cust ? e(cust.name) + ' ' + gradePill(gradeOf(cust)) : POS.walkin ? '워크인 고객' : '고객을 선택해 주세요'}</b>
-        <p>${cust ? `${won(cust.points)} 보유 · 방문 ${custAgg(cust.id).visits}회` : POS.walkin ? '이름 없이 결제해요' : '눌러서 고객을 고르거나 워크인으로 결제'}</p>
+        <p>${cust ? `${num(cust.points)}P 보유 · 방문 ${custAgg(cust.id).visits}회` : POS.walkin ? '이름 없이 결제해요' : '눌러서 고객을 고르거나 워크인으로 결제'}</p>
       </span>
       ${icon('chev', 'chev')}
     </button>
@@ -644,7 +644,7 @@ function checkoutHtml() {
       ${cust ? avatar(cust.name, 'sm') : `<span class="avatar sm a2" aria-hidden="true">${POS.walkin ? 'ㄴ' : '?'}</span>`}
       <div style="flex:1;min-width:0">
         <b style="font-size:.95rem">${cust ? e(cust.name) + ' ' + gradePill(gradeOf(cust)) : POS.walkin ? '워크인 고객' : '고객 미선택'}</b>
-        <p class="tiny muted">${cust ? `${won(cust.points)} 보유 · ${gradeOf(cust).name}${grade && grade.discount ? ' ' + grade.discount + '% 할인' : ''}` : '고객을 고르면 등급 할인·포인트·쿠폰을 쓸 수 있어요'}</p>
+        <p class="tiny muted">${cust ? `${num(cust.points)}P 보유 · ${gradeOf(cust).name}${grade && grade.discount ? ' ' + grade.discount + '% 할인' : ''}` : '고객을 고르면 등급 할인·포인트·쿠폰을 쓸 수 있어요'}</p>
       </div>
       <button class="btn xs line" data-act="pick-customer">변경</button>
     </div>
@@ -740,7 +740,7 @@ ACT['pick-cust'] = el => {
   if (id === '__walkin') { POS.customerId = null; POS.walkin = true; POS.pointsUsed = 0; POS.couponIssueId = null; }
   else { POS.customerId = id; POS.walkin = false; POS.pointsUsed = 0; POS.couponIssueId = null; }
   closeSheet(); draw();
-  if ($('#dlg').dataset.return === 'checkout' || POS.cart.length) showCheckout();
+  if (POS.cart.length) showCheckout();
 };
 function openCustomerPicker(forWhat) {
   S.pickerQ = '';
@@ -763,7 +763,7 @@ function pickerListHtml() {
     </button>
     ${cs.map(c => { const g = gradeOf(c); const a = custAgg(c.id); return `<button class="row" data-act="pick-cust" data-id="${c.id}">
       ${avatar(c.name, 'sm')}
-      <span class="w"><b>${e(c.name)} ${gradePill(g)}</b><p>${phoneFmt(c.phone)}${c.phone ? ' · ' : ''}방문 ${a.visits}회 · ${won(c.points)}</p></span>
+      <span class="w"><b>${e(c.name)} ${gradePill(g)}</b><p>${phoneFmt(c.phone)}${c.phone ? ' · ' : ''}방문 ${a.visits}회 · ${num(c.points)}P</p></span>
       ${icon('chev', 'chev')}
     </button>`; }).join('')}
   </div>${cs.length ? '' : '<p class="hint" style="text-align:center;padding:14px 0">찾는 고객이 없어요. 아래에서 새 고객을 추가해 보세요.</p>'}`;
