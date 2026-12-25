@@ -1,6 +1,6 @@
 // 위어스 살롱 매니저 v5 서비스워커 — 앱 껍데기만 담고, 이전 v5 캐시와 섞이지 않는다.
 const PREFIX = 'weus-v5-';
-const CACHE = PREFIX + '2026-12-25-a';
+const CACHE = PREFIX + '2026-12-25-b';
 const FILES = [
   './', './index.html', './style.css', './app.js', './views.js', './pages.js',
   './manifest.json', './book.html', './icon-192.png', './icon-512.png', './apple-touch-icon.png'
@@ -42,13 +42,14 @@ self.addEventListener('fetch', e => {
     })());
     return;
   }
+  // 파일도 새것을 먼저 받고(2초 안에 안 오면 담아 둔 것), 받으면 바꿔 둔다.
   e.respondWith((async () => {
-    const hit = await caches.match(r, { ignoreSearch: true });
-    if (hit) return hit;
-    try {
-      const res = await fetch(r);
-      if (res.ok) caches.open(CACHE).then(c => c.put(r, res.clone())).catch(() => {});
+    const net = fetch(r).then(res => {
+      if (res && res.ok) caches.open(CACHE).then(c => c.put(r, res.clone())).catch(() => {});
       return res;
-    } catch (_) { return Response.error(); }
+    });
+    const slow = new Promise((_, no) => setTimeout(no, 2000));
+    try { return await Promise.race([net, slow]); }
+    catch (_) { return (await caches.match(r, { ignoreSearch: true })) || net; }
   })());
 });
