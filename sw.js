@@ -1,4 +1,4 @@
-const CACHE_NAME = "weus-salon-care-v1";
+const CACHE_NAME = "weus-salon-care-v2";
 const ASSETS = [
   "./",
   "./index.html",

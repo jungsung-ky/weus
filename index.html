@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#c46552">
+<meta name="theme-color" content="#e8789a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="위어스케어">
@@ -26,26 +26,26 @@
 */
 
 :root {
-  --bg: #faf7f4;
+  --bg: #fffafc;
   --surface: #ffffff;
-  --surface-soft: #f4efe9;
-  --ink: #1f1c19;
-  --ink-sub: #5c544d;
-  --ink-mute: #857b72;
-  --line: rgba(31, 28, 25, 0.09);
+  --surface-soft: #fdf0f5;
+  --ink: #2a2024;
+  --ink-sub: #6b5a61;
+  --ink-mute: #9a8b91;
+  --line: rgba(42, 32, 36, 0.08);
 
-  --accent: #c46552;
-  --accent-soft: #fbece8;
-  --accent-dark: #a64d3b;
+  --accent: #e8789a;
+  --accent-soft: #fde9f0;
+  --accent-dark: #c25279;
   --sage: #2f7560;
   --sage-soft: #e3f2ec;
   --gold: #a97a28;
   --gold-soft: #faf1dc;
 
-  --bubble-me: #2b2723;
-  --bubble-me-ink: #ffffff;
+  --bubble-me: #fee500;
+  --bubble-me-ink: #2b2318;
   --bubble-client: #ffffff;
-  --bubble-client-ink: #1f1c19;
+  --bubble-client-ink: #2a2024;
 
   --shadow-sm: 0 2px 10px rgba(31, 28, 25, 0.05);
   --shadow-md: 0 10px 28px rgba(31, 28, 25, 0.09);
@@ -80,7 +80,7 @@ html, body {
   justify-content: space-between;
   gap: 10px;
   padding: calc(14px + env(safe-area-inset-top)) 18px 12px;
-  background: rgba(250, 247, 244, 0.92);
+  background: rgba(255, 250, 252, 0.92);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line);
@@ -118,7 +118,7 @@ html, body {
 .mode-pill.client-view {
   background: var(--accent-soft);
   color: var(--accent-dark);
-  border-color: rgba(196, 101, 82, 0.28);
+  border-color: rgba(232, 120, 154, 0.28);
 }
 
 /* Main Content Area */
@@ -143,8 +143,8 @@ html, body {
 
 /* Intro Banner */
 .welcome-banner {
-  background: linear-gradient(135deg, #ffffff 0%, #f6ede6 100%);
-  border: 1px solid rgba(196, 101, 82, 0.16);
+  background: linear-gradient(135deg, #ffffff 0%, #fde9f0 100%);
+  border: 1px solid rgba(232, 120, 154, 0.16);
   border-radius: 20px;
   padding: 14px 16px;
   margin-bottom: 14px;
@@ -192,7 +192,7 @@ html, body {
 .client-card:active { transform: scale(0.985); }
 .client-card.selected {
   border-color: var(--accent);
-  background: #fffdfb;
+  background: #fff8fb;
 }
 .avatar {
   width: 50px;
@@ -232,7 +232,7 @@ html, body {
   gap: 8px;
 }
 .client-name {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 800;
 }
 .client-time {
@@ -242,7 +242,7 @@ html, body {
 }
 .client-preview {
   margin-top: 4px;
-  font-size: 13px;
+  font-size: 13.5px;
   color: var(--ink-sub);
   white-space: nowrap;
   overflow: hidden;
@@ -313,7 +313,7 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  background: #f5f0ea;
+  background: #fff4f8;
 }
 .chat-date {
   align-self: center;
@@ -328,7 +328,7 @@ html, body {
 .msg-row {
   display: flex;
   flex-direction: column;
-  max-width: 82%;
+  max-width: 80%;
 }
 .msg-row.me { align-self: flex-end; align-items: flex-end; }
 .msg-row.client { align-self: flex-start; align-items: flex-start; }
@@ -339,11 +339,11 @@ html, body {
   margin: 0 4px 3px;
 }
 .bubble {
-  padding: 10px 13px;
-  border-radius: 18px;
-  font-size: 13.8px;
-  line-height: 1.45;
-  box-shadow: 0 2px 8px rgba(31, 28, 25, 0.06);
+  padding: 11px 15px;
+  border-radius: 20px;
+  font-size: 15px;
+  line-height: 1.5;
+  box-shadow: 0 1px 3px rgba(42, 32, 36, 0.07);
   word-break: break-word;
 }
 .msg-row.me .bubble {
@@ -378,7 +378,7 @@ html, body {
   background: #fff;
 }
 .msg-time {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--ink-mute);
   margin-top: 3px;
   padding: 0 3px;
@@ -388,7 +388,7 @@ html, body {
 .proposal-card {
   width: 252px;
   background: #ffffff;
-  border: 1px solid rgba(196, 101, 82, 0.28);
+  border: 1px solid rgba(232, 120, 154, 0.28);
   border-radius: 18px;
   overflow: hidden;
   box-shadow: var(--shadow-md);
@@ -469,7 +469,7 @@ html, body {
 .tool-chip.accent {
   background: var(--accent-soft);
   color: var(--accent-dark);
-  border-color: rgba(196, 101, 82, 0.25);
+  border-color: rgba(232, 120, 154, 0.25);
 }
 .compose-row {
   display: flex;
@@ -479,13 +479,14 @@ html, body {
 .compose-input {
   flex: 1;
   min-height: 44px;
-  border: 1px solid rgba(31, 28, 25, 0.14);
+  border: 1px solid rgba(232, 120, 154, 0.3);
   border-radius: 999px;
   padding: 0 16px;
   font: inherit;
-  font-size: 14px;
-  background: #faf8f6;
+  font-size: 15px;
+  background: #fff7fa;
   color: var(--ink);
+  font-size: 15px;
 }
 .send-btn {
   appearance: none;
@@ -494,7 +495,7 @@ html, body {
   height: 44px;
   padding: 0 14px;
   border-radius: 999px;
-  background: var(--ink);
+  background: var(--accent);
   color: #fff;
   font: inherit;
   font-size: 13.5px;
@@ -701,7 +702,7 @@ html, body {
       </div>
       <div class="section-head">
         <span>단골 상담 목록</span>
-        <span id="clientCount">3명</span>
+        <span id="clientCount"></span>
       </div>
       <div id="clientList"></div>
     </section>
@@ -839,6 +840,42 @@ html, body {
     }
   ];
 
+
+  // 단골 고객 50명 구성 (샘플 목록)
+  (function buildRegulars() {
+    const surnames = ["김","이","박","최","정","강","조","윤","장","임","한","오","서","신","권","황","안","송","전","홍"];
+    const givens = ["서아","지우","하윤","은서","수아","예린","채원","도윤","시우","하준","지호","민서","유진","소율","나은","다온","하린","은채","지안","서윤","현우","가은","소원","연아","유하"];
+    const memos = [
+      "가는 모발 · 펌 주기 3개월",
+      "숱 많음 · 볼륨 컨트롤 필요",
+      "밝은 톤 선호 · 뿌리염색 주기 2달",
+      "곱슬 매직 유지 중",
+      "옆머리 뜸 · 다운펌 선호",
+      "잦은 염색으로 손상도 있음",
+      "앞머리 스타일 자주 바꾸는 편",
+      "두피 민감 · 순한 제품만 사용",
+      "정기 클리닉 방문 단골"
+    ];
+    const tagsPool = [
+      ["VIP 단골","펌"], ["컬러 변경","염색"], ["남성 커트","다운펌"], ["펌","클리닉"], ["뿌리염색","트리트먼트"], ["커트","스타일 상담"]
+    ];
+    for (let i = CLIENTS.length; i < 50; i++) {
+      const name = surnames[i % surnames.length] + givens[(i * 7) % givens.length];
+      const sep = (i % 5 === 0) ? "상담 대기" : ((i % 3 === 0) ? "다음 주 예정" : "예약 미정");
+      const t = tagsPool[i % tagsPool.length];
+      CLIENTS.push({
+        id: "c_" + (i + 1),
+        name: name + "님",
+        initial: name.slice(1, 2),
+        color: "linear-gradient(145deg,#f19ab5,#c9648a)",
+        memo: memos[i % memos.length],
+        nextVisit: sep,
+        unread: 0,
+        tags: t
+      });
+    }
+  })();
+
   const LOOKBOOK = [
     { id: "l1", title: "레이어드 빌드펌", sub: "얼굴형 보완 · 손질 쉬움 · 2시간 30분", bg: "linear-gradient(145deg,#d99a82,#8c5243)" },
     { id: "l2", title: "애쉬 베이지 염색", sub: "붉은기 잡는 차분한 톤 · 1시간 50분", bg: "linear-gradient(145deg,#9f9589,#5e564e)" },
@@ -943,6 +980,8 @@ html, body {
   }
 
   function renderClientList() {
+    const cntEl = document.getElementById("clientCount");
+    if (cntEl) cntEl.textContent = CLIENTS.length + "명";
     const wrap = document.getElementById("clientList");
     wrap.innerHTML = CLIENTS.map(c => {
       const msgs = getMsgs(c.id);
