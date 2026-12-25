@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko" data-theme="light" data-font="normal">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#f5f6f8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="위어스">
+<title>위어스 살롱 매니저</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <section class="pane" id="base">
+    <main class="scroll" id="baseScroll"></main>
+    <nav class="tabbar" id="tabbar" aria-label="주요 화면"></nav>
+  </section>
+  <section class="pane" id="over" hidden>
+    <header class="topbar sub" id="overBar"></header>
+    <main class="scroll" id="overScroll"></main>
+  </section>
+</div>
+<dialog class="dlg" id="dlg" aria-label="창"><div class="sheet" id="sheet"></div></dialog>
+<div id="doneWrap" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="boot"><b>위어스</b><small>살롱 매니저</small></div>
+<noscript><p style="padding:24px;text-align:center">자바스크립트를 켜야 앱을 쓸 수 있어요.</p></noscript>
+<script src="app.js"></script>
+<script src="views.js"></script>
+<script src="pages.js"></script>
+</body>
+</html>

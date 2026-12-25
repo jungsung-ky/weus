@@ -1,54 +1,36 @@
-// 위어스 살롱 매니저 v5 서비스워커 — 앱 껍데기만 담고, 이전 v5 캐시와 섞이지 않는다.
-const PREFIX = 'weus-v5-';
-const CACHE = PREFIX + '2026-12-25-a';
-const FILES = [
-  './', './index.html', './style.css', './app.js', './views.js', './pages.js',
-  './manifest.json', './book.html', './icon-192.png', './icon-512.png', './apple-touch-icon.png'
+const CACHE_NAME = "weus-salon-care-v3";
+const ASSETS = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./apple-touch-icon.png"
 ];
 
-self.addEventListener('install', e => {
-  e.waitUntil(
-    caches.open(CACHE)
-      .then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))
-      .then(() => self.skipWaiting())
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
   );
 });
 
-self.addEventListener('activate', e => {
-  e.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys
-        .filter(k => (k.startsWith(PREFIX) && k !== CACHE) || k === 'weus-salon-care-v3')
-        .map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
   );
 });
 
-self.addEventListener('fetch', e => {
-  const r = e.request;
-  if (r.method !== 'GET') return;
-  const u = new URL(r.url);
-  if (u.origin !== location.origin) return;
-  // 지난 버전 폴더(v3, v4)와 API 는 건드리지 않는다.
-  if (/\/(v3|v4|api)\//.test(u.pathname)) return;
-
-  if (r.mode === 'navigate') {
-    // 첫 화면은 새것을 먼저 받고, 3초 안에 안 오거나 끊겼으면 담아 둔 것을 연다.
-    e.respondWith((async () => {
-      const net = fetch(r).then(x => { if (x.ok) caches.open(CACHE).then(c => c.put(r, x.clone())).catch(() => {}); return x; });
-      const slow = new Promise((_, no) => setTimeout(no, 3000));
-      try { return await Promise.race([net, slow]); }
-      catch (_) { return (await caches.match(r, { ignoreSearch: true })) || (await caches.match('./index.html')) || net; }
-    })());
-    return;
-  }
-  e.respondWith((async () => {
-    const hit = await caches.match(r, { ignoreSearch: true });
-    if (hit) return hit;
-    try {
-      const res = await fetch(r);
-      if (res.ok) caches.open(CACHE).then(c => c.put(r, res.clone())).catch(() => {});
-      return res;
-    } catch (_) { return Response.error(); }
-  })());
+self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
+  event.respondWith(
+    fetch(event.request)
+      .then((res) => {
+        const clone = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
+        return res;
+      })
+      .catch(() => caches.match(event.request).then((r) => r || caches.match("./index.html")))
+  );
 });

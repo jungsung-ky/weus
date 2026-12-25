@@ -669,7 +669,7 @@ function drawTabbar() {
     ['cust', '고객', 'users', 0],
     ['more', '더보기', 'grid', 0],
   ].map(([id, label, ic, n]) => `
-    <button type="button" data-act="tab" data-tab="${id}" ${S.tab === id && !S.sub ? 'aria-current="page"' : ''} ${S.tab === id ? 'aria-current="page"' : ''}>
+    <button type="button" data-act="tab" data-tab="${id}" ${S.tab === id ? 'aria-current="page"' : ''}>
       <span class="tb-ic">${icon(ic)}${n ? `<span class="dot">${n}</span>` : ''}</span><span>${label}</span>
     </button>`).join('');
 }
