@@ -1,12 +1,14 @@
 {
-  "name": "위어스 살롱 케어",
-  "short_name": "위어스케어",
-  "description": "선생님별 독립 비밀번호 1:1 헤어 스타일 상담 앱",
-  "start_url": "./index.html",
+  "name": "위어스 살롱 매니저",
+  "short_name": "위어스",
+  "description": "살롱 예약·고객·POS 결제·매출 관리를 한곳에서",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f6faff",
-  "theme_color": "#4f9cf9",
+  "background_color": "#f5f6f8",
+  "theme_color": "#f5f6f8",
   "icons": [
     {
       "src": "icon-192.png",
