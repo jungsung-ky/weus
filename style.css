@@ -94,6 +94,8 @@ b, strong { font-weight: 700; }
 @keyframes pushIn { from { transform: translateX(36px); opacity: .3; } }
 .scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 .scroll::-webkit-scrollbar { display: none; }
+#baseScroll { display: flex; flex-direction: column; }
+#baseScroll > * { flex: none; }
 
 /* ── 상단 바 ───────────────────────────────────────────── */
 .topbar {
@@ -384,7 +386,9 @@ dialog.dlg::backdrop { background: rgba(12, 16, 22, .46); -webkit-backdrop-filte
 .pos-cust b { display: block; font-size: .95rem; font-weight: 700; letter-spacing: -.02em; }
 .pos-cust p { font-size: .78rem; color: var(--sub); }
 .pos-cust .chev { color: var(--mute); width: 18px; height: 18px; }
-.pos-wrap { padding: 0 18px; }
+.pos-wrap { padding: 0 18px; flex: 1 0 auto; display: flex; flex-direction: column; }
+#baseScroll > .pos-wrap { flex: 1 0 auto; }
+.pos-wrap > *:not(.cartbar) { flex: none; }
 .pos-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 11px; }
 .pos-item { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 13px 13px 12px; background: var(--card); border-radius: 15px; box-shadow: var(--shadow-sm); text-align: left; position: relative; border: 1.5px solid transparent; transition: background .12s, border-color .12s; }
 .pos-item.on { border-color: var(--main); background: var(--main-bg); }
@@ -393,7 +397,8 @@ dialog.dlg::backdrop { background: rgba(12, 16, 22, .46); -webkit-backdrop-filte
 .pos-item .pp { margin-top: 5px; font-size: .88rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
 .pos-item .cnt { position: absolute; right: 9px; top: 9px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--main); color: #fff; font-size: .7rem; font-weight: 800; line-height: 20px; text-align: center; }
 .cartbar {
-  position: sticky; bottom: 0; z-index: 3; margin: 0 -18px calc(-28px - var(--bot)); padding: 10px 18px calc(10px + var(--bot));
+  position: sticky; bottom: 0; z-index: 3;
+  margin: auto -18px calc(-28px - var(--bot)); margin-top: auto; padding: 14px 18px calc(10px + var(--bot));
   background: linear-gradient(to top, var(--bg) 72%, transparent); display: flex; gap: 10px; align-items: center;
 }
 .cartbar .w { flex: 1; min-width: 0; }
