@@ -16,132 +16,112 @@ const lowStock = () => DB.inventory.filter(i => i.qty <= i.min);
    ═══════════════════════════════════════════════════════════ */
 TABS.home = () => {
   const t = todayStr();
-  const hs = homeStats();
-  const ck = DB.checklist;
-  const items = [
-    ['shop', '매장 정보 입력', '예약 페이지·알림톡에 보이는 매장 이름과 연락처'],
-    ['hours', '영업시간 설정', '기본값(10~20시) 대신 실제 시간으로'],
-    ['online', '온라인 예약 링크 켜기', '인스타·카톡에 링크만 걸면 24시간 예약'],
-    ['booking', '첫 예약 등록', '오늘 손님부터 예약으로 남겨보세요'],
-    ['sale', '첫 매출 기록', '매출을 넣으면 예상 부가세가 바로 보여요'],
-    ['services', '시술 메뉴 등록', '가격·소요 시간을 넣어 두면 예약이 빨라요'],
-  ];
-  const doneN = items.filter(([k]) => ck[k]).length;
-  const pendingBk = DB.bookings.filter(b => b.date === t && b.status !== 'canceled').sort((a, b) => (a.time > b.time ? 1 : -1));
-  const doneBk = pendingBk.filter(b => b.status === 'done').length;
-  const planD = Math.max(0, monthsBetweenDays(t, DB.plan.trialEnd));
+  const d = parseYmd(t);
+  const bks = DB.bookings.filter(b => b.date === t && b.status !== 'canceled').sort((a, b) => (a.time > b.time ? 1 : -1));
+  const next = bks.find(b => b.status === 'pending');
+  const unread = unreadChats();
+  const due = dueContacts(4);
 
-  let checklistHtml = '';
-  if (!ck.hidden) {
-    if (doneN >= items.length) {
-      checklistHtml = `<div class="checklist" style="padding-bottom:14px">
-        <div class="cl-head">
-          ${chari(44, 'happy')}
-          <div class="w"><h3>설정을 모두 마쳤어요</h3><p>이제 손님을 맞을 준비가 끝났어요. 오늘도 좋은 하루!</p></div>
-          <button class="ib" data-act="checklist-hide" aria-label="체크리스트 닫기">${icon('x')}</button>
-        </div></div>`;
-    } else {
-      const sorted = items.slice().sort((a, b) => (ck[a[0]] ? 1 : 0) - (ck[b[0]] ? 1 : 0));
-      checklistHtml = `<div class="checklist">
-        <div class="cl-head">
-          <div class="w">
-            <h3>시작 체크리스트 <em>${doneN}/6</em></h3>
-            <p>매장 정보·메뉴·영업시간·예약 링크를 한 화면에서</p>
-          </div>
-          <button class="ib" data-act="checklist-hide" aria-label="체크리스트 닫기">${icon('x')}</button>
-        </div>
-        <div class="bar"><i style="width:${(doneN / items.length) * 100}%"></i></div>
-        <button class="btn main full" data-act="quick-setup">${icon('plus')}1분 빠른 설정 시작</button>
-        <div class="cl-items">
-          ${sorted.map(([k, title, sub]) => `
-            <button class="cl-item ${ck[k] ? 'done' : ''}" data-act="checklist-go" data-key="${k}">
-              <span class="ck">${icon('check')}</span>
-              <span class="w"><b>${title}</b><p>${sub}</p></span>
-              ${icon('chev', 'chev')}
-            </button>`).join('')}
-        </div>
-      </div>`;
-    }
-  }
+  const nextCard = next ? `
+    <section class="next-card" aria-label="다음 손님">
+      <div class="next-label"><span class="dot-live"></span>다음 손님</div>
+      <div class="next-time">${timeLabel(next.time)}</div>
+      <button class="next-who" data-act="bk-open" data-id="${next.id}">
+        <span class="w"><b>${e(next.customerName)}</b><p>${e(next.serviceName)}${next.memo ? ' · ' + e(next.memo) : ''}</p></span>
+        ${icon('chev', 'chev')}
+      </button>
+      <button class="btn main full next-go" data-act="bk-pay" data-id="${next.id}">${icon('check')}시술 완료 · 결제</button>
+    </section>` : `<section class="next-card empty-card">
+      ${chari(58, bks.length ? 'happy' : 'idle')}
+      <h2>${bks.length ? '오늘 손님은 모두 마쳤어요' : '오늘 예약이 없어요'}</h2>
+      <p>${bks.length ? '수고하셨어요. 다음 손님은 예약에서 볼 수 있어요.' : '여유로운 하루예요. 손님이 오시면 예약을 하나 남겨 두세요.'}</p>
+      <button class="btn soft-blue" data-act="new-booking">${icon('plus')}예약 추가</button>
+    </section>`;
 
-  const statCard = (label, dot, val, sub, delta) => `
-    <div class="stat">
-      <div class="lb"><i class="${dot}"></i>${label}</div>
-      <div class="val">${val}</div>
-      <div class="sub">${sub}</div>
-      ${delta}
-    </div>`;
+  const line = bks.length ? `<ol class="today-line">${bks.map(b => {
+    const done = b.status === 'done';
+    return `<li class="${done ? 'done' : ''}">
+      <button data-act="bk-open" data-id="${b.id}">
+        <time>${e(b.time || '--:--')}</time>
+        <span class="tl-dot"></span>
+        <span class="w"><b>${e(b.customerName)}</b><p>${e(b.serviceName)}${done ? ' · 완료' : ''}</p></span>
+        <span class="tl-st ${done ? '' : 'wait'}">${done ? '완료' : '예정'}</span>
+      </button>
+    </li>`;
+  }).join('')}</ol>` : `<div class="today-none">오늘은 남은 예약이 없어요.</div>`;
+
+  const dueHtml = due.length ? `<div class="list due-list">${due.map(({ c, n }) => `
+      <div class="row due-row">
+        ${avatar(c.name)}
+        <span class="w"><b>${e(c.name)} <small>${agoPhrase(n.last)}</small></b><p>${e(tagsOfCustomer(c).join(' · ') || '방문 기록')} · 주기 ${n.cycle}일</p></span>
+        <button class="btn xs soft-blue" data-act="due-contact" data-id="${c.id}">연락하기</button>
+      </div>`).join('')}</div>` : `<div class="card empty sm"><p>지금 연락할 손님이 없어요. 손님이 오시면 주기에 맞춰 여기에 알려드려요.</p></div>`;
 
   return `
-  <div class="home-top">
-    <div class="hello">
-      <small>안녕하세요</small>
-      <h1>${e(DB.shop.name)}</h1>
-      <time>${dayLabel(t)}</time>
+  <header class="v6-head">
+    <div class="w">
+      <p class="v6-date">${d.getMonth() + 1}월 ${d.getDate()}일 ${weekday(t)}요일</p>
+      <h1>오늘 손님 <b>${bks.length}명</b></h1>
     </div>
-    <div class="home-chari">${chari(54)}</div>
-    <div class="acts">
-      <button class="ib soft" data-act="toggle-theme" aria-label="다크 모드 전환">${icon(DB.settings.dark ? 'moon' : 'sun')}</button>
-      <button class="ib soft" data-act="notif" aria-label="알림">${icon('bell')}</button>
-    </div>
-  </div>
+    <button class="ib soft" data-act="toggle-theme" aria-label="다크 모드">${icon(DB.settings.dark ? 'moon' : 'sun')}</button>
+  </header>
+  <div class="v6-wrap">
+    ${nextCard}
 
-  ${checklistHtml}
-
-  <div class="stat-grid">
-    ${statCard('오늘 매출', '', wonShort(hs.todayRev), `이번 달 ${wonShort(hs.monthRev)}`, deltaHtml(hs.todayRev, hs.todayRevPrev))}
-    ${statCard('오늘 예약', 'v', `${hs.todayBk}건`, `완료 ${doneBk} · 예정 ${pendingBk.length - doneBk}`, deltaHtml(hs.todayBk, hs.todayBkPrev))}
-    ${statCard('신규 고객', 'g', `${hs.newThisMonth}명`, `누계 ${hs.totalNew}명`, deltaHtml(hs.newThisMonth, hs.newLastMonth))}
-    ${statCard('재방문율', 'a', `${hs.revisit}%`, '이번 달 결제 고객 기준', deltaHtml(hs.revisit, hs.revisitPrev))}
-  </div>
-
-  <div class="sec-t"><h2>빠른 메뉴</h2></div>
-  <div class="quick-grid">
-    <button data-act="new-booking" aria-label="예약 추가"><span class="qi">${icon('cal')}</span>예약 추가</button>
-    <button data-act="go-pay" aria-label="결제 시작"><span class="qi v">${icon('card')}</span>결제 시작</button>
-    <button data-act="open-online" aria-label="온라인 예약"><span class="qi g">${icon('globe')}</span>온라인 예약</button>
-    <button data-act="new-customer" aria-label="고객 추가"><span class="qi a">${icon('user')}</span>고객 추가</button>
-  </div>
-
-  <div class="sum3">
-    <div><b>${hs.todayBk}</b><span>오늘 예약</span></div>
-    <div><b>${DB.customers.length}</b><span>총 고객</span></div>
-    <div><b>${activeStaff().length}</b><span>근무 직원</span></div>
-  </div>
-
-  <div class="sec-t"><h2>오늘 예약</h2><button data-act="go-book">전체보기 ${icon('chev', 'chev')}</button></div>
-  <div class="home-sec">
-    ${pendingBk.length ? `<div class="list">
-      ${pendingBk.map(b => bookingRow(b, true)).join('')}
-    </div>` : `<div class="card empty sm">
-      ${chari(52)}
-      <h3>오늘 예약이 없어요</h3>
-      <p>여유로운 하루네요. 손님이 오시면 예약을 남겨 두세요.</p>
-      <div class="row-btn"><button class="btn soft-blue sm" data-act="new-booking">${icon('plus')}예약 추가</button></div>
-    </div>`}
-  </div>
-
-  <div class="sec-t"><h2>온라인 예약</h2></div>
-  <div class="home-sec">
-    <button class="banner-row" data-act="open-online">
-      <span class="bi">${icon('globe')}</span>
-      <span class="w"><b>온라인 예약 관리</b><p>${DB.online.enabled ? '예약 링크가 켜져 있어요 · 예약금 · 영업시간' : '꺼져 있어요 · 예약 링크 · 예약금 · 영업시간'}</p></span>
+    <button class="chat-strip" data-act="tab" data-tab="chat">
+      <span class="cs-ic">${icon('chat')}</span>
+      <span class="w"><b>상담톡</b><p>${unread ? `읽지 않은 상담 ${unread}개가 있어요` : '새 상담이 없어요 · 손님과 주고받은 이야기'}</p></span>
+      ${unread ? `<span class="cs-badge">${unread}</span>` : ''}
       ${icon('chev', 'chev')}
     </button>
-  </div>
 
-  <div class="sec-t"><h2>플랜</h2></div>
-  <div class="home-sec">
-    <div class="plan-card" style="margin:0 0 8px">
-      <div class="top"><b>프로 플랜</b><span class="pill blue">무료체험</span></div>
-      <div class="bar"><i style="width:${clamp(100 - Math.round((planD / 31) * 100), 4, 100)}%"></i></div>
-      <div class="meta"><span>${dayLabel(DB.plan.trialStart)} 시작</span><em>D-${planD}</em></div>
-      <button class="btn line full sm" data-act="open-plan">플랜 관리 및 업그레이드</button>
-    </div>
-  </div>
-  <div style="height:12px"></div>
-  `;
+    <section class="v6-sec">
+      <div class="v6-sec-h"><h2>오늘의 줄</h2><button data-act="go-book">예약 전체 ${icon('chev', 'chev')}</button></div>
+      ${line}
+    </section>
+
+    <section class="v6-sec">
+      <div class="v6-sec-h"><h2>연락할 때가 된 손님</h2><span>${due.length}명</span></div>
+      ${dueHtml}
+    </section>
+    <div class="v6-foot-note">${e(CUR ? CUR.name + ' 선생님' : '')}의 수첩 · 기록은 이 기기에 저장돼요</div>
+  </div>`;
 };
+
+ACT['due-contact'] = el => {
+  const c = custById(el.dataset.id); if (!c) return;
+  const n = nextContactOf(c); const tags = tagsOfCustomer(c);
+  const msg = `${c.name}님 안녕하세요! ${CUR ? CUR.name : ''}입니다.\n지난번 ${tags.join('·') || '시술'} 받으신 지 ${agoPhrase(n.last)} 지났어요.\n편하실 때 예약해 주세요 :)`;
+  openSheet(`${c.name}님께 연락하기`, `
+    <p class="lead">마지막 방문 ${dayLabel(n.last)} · ${tags.join(' · ') || '시술'} 주기 ${CYCLE_LABEL[tags[0]] || n.cycle + '일'}</p>
+    <label class="f"><span>보낼 문구 (복사해서 카톡·문자로)</span><textarea id="dueMsg" style="min-height:110px">${e(msg)}</textarea></label>
+    <div class="row-btn" style="margin-top:14px">
+      <button class="btn main" data-act="due-copy">${icon('copy')}문구 복사</button>
+      <button class="btn line" data-act="due-chat" data-id="${c.id}">${icon('chat')}상담톡</button>
+    </div>
+    <div class="row-btn" style="margin-top:8px">
+      ${c.phone ? `<a class="btn line" href="tel:${e(c.phone.replace(/[^\d+]/g, ''))}">${icon('phone')}전화 걸기</a>` : ''}
+      <button class="btn line" data-act="due-book" data-id="${c.id}">${icon('cal')}예약 잡기</button>
+    </div>`);
+};
+ACT['due-copy'] = () => { const el = $('#dueMsg'); if (el) copyText(el.value, '문구를 복사했어요. 카톡·문자에 붙여 넣으세요'); };
+ACT['due-chat'] = el => {
+  const c = custById(el.dataset.id); if (!c) return;
+  closeSheet();
+  const room = ensureChatFor(c.id);
+  openSub('chatroom', { id: room.id });
+};
+ACT['due-book'] = el => { const cid = el.dataset.id; closeSheet(); S.bkDate = todayStr(); openBookingForm(null, { customerId: cid }); };
+
+function ensureChatFor(customerId) {
+  const c = custById(customerId);
+  let ch = chatOfCustomer(customerId);
+  if (!ch) {
+    ch = { id: uid('ch'), customerId, name: c ? c.name : '손님', memo: c ? c.memo : '', unread: 0, messages: [] };
+    DB.chats.unshift(ch); save();
+  }
+  return ch;
+}
 
 function bookingRow(b, compact = false) {
   const st = b.status;
@@ -216,15 +196,17 @@ function openQuickSetup() {
 ACT['notif'] = () => {
   const t = todayStr();
   const list = [];
+  const unread = unreadChats();
+  if (unread) list.push({ ic: 'chat', title: `읽지 않은 상담 ${unread}개`, sub: '손님이 남긴 이야기를 확인해 보세요', act: 'notif-chat' });
+  const due = dueContacts(3);
+  if (due.length) list.push({ ic: 'clock', title: `연락할 때가 된 손님 ${due.length}명`, sub: due.map(x => x.c.name).join(', '), act: 'notif-due' });
   const pend = DB.bookings.filter(b => b.date === t && b.status === 'pending').sort((a, b) => (a.time > b.time ? 1 : -1));
   if (pend.length) list.push({ ic: 'cal', title: `오늘 예약 ${pend.length}건이 남았어요`, sub: `다음 예약 ${timeLabel(pend[0].time)} · ${pend[0].customerName} ${pend[0].serviceName}`, act: 'notif-book' });
   const lows = lowStock();
   if (lows.length) list.push({ ic: 'box', title: `재고가 부족한 품목 ${lows.length}개`, sub: lows.map(i => i.name).slice(0, 2).join(', ') + (lows.length > 2 ? ' 외' : ''), act: 'open-inventory' });
-  const planD = Math.max(0, monthsBetweenDays(t, DB.plan.trialEnd));
-  list.push({ ic: 'star', title: `프로 플랜 무료체험 D-${planD}`, sub: '체험이 끝나기 전에 플랜을 확인해 보세요', act: 'open-plan' });
   const unused = DB.issued.filter(x => !x.used).length;
   if (unused) list.push({ ic: 'coupon', title: `아직 쓰지 않은 쿠폰 ${unused}장`, sub: '고객에게 발급된 쿠폰이 남아 있어요', act: 'open-coupons' });
-  if (!list.length) list.push({ ic: 'bell', title: '새 알림이 없어요', sub: '예약과 매출이 생기면 여기서 알려드릴게요' });
+  if (!list.length) list.push({ ic: 'bell', title: '새 알림이 없어요', sub: '예약과 상담이 생기면 여기서 알려드릴게요' });
   openSheet('알림', `<div class="list" style="margin-top:12px">
     ${list.map(x => `<button class="row" data-act="${x.act}">
       <span class="ri soft">${icon(x.ic)}</span>
@@ -233,6 +215,8 @@ ACT['notif'] = () => {
     </button>`).join('')}
   </div>`);
 };
+ACT['notif-chat'] = () => { closeSheet(); goTab('chat'); };
+ACT['notif-due'] = () => { closeSheet(); goTab('home'); };
 ACT['notif-book'] = () => { closeSheet(); goTab('book'); };
 ACT['open-inventory'] = () => { closeSheet(); openSub('inventory'); };
 ACT['open-coupons'] = () => { closeSheet(); openSub('coupons'); };
@@ -258,8 +242,12 @@ TABS.book = () => {
 
   return `
   <div class="topbar">
-    <h1>예약 관리</h1>
+    <h1>예약</h1>
     <div class="acts"><button class="btn sm main" data-act="new-booking">${icon('plus')}예약</button></div>
+  </div>
+  <div class="naver-strip">
+    <button class="ns-btn" data-act="naver-open"><span class="ns-ic">${icon('globe')}</span><span class="w"><b>내 네이버 예약 페이지</b><small>${DB.naver.link ? '눌러서 열기' : '주소를 넣으면 여기서 바로 열려요'}</small></span></button>
+    <button class="btn xs main" data-act="open-page" data-p="naver">${icon('download')}붙여넣기</button>
   </div>
   <div class="pad" style="padding-bottom:0;padding-top:2px">
     <div class="seg">
@@ -331,6 +319,11 @@ function filterBookList() {
 }
 
 ACT['new-booking'] = () => openBookingForm();
+ACT['naver-open'] = () => {
+  const url = (DB.naver.link || DB.naver.placeUrl || '').trim();
+  if (!url) { toast('먼저 네이버 예약 주소를 넣어 주세요'); return openSub('naver'); }
+  try { window.open(url, '_blank', 'noopener'); } catch (_) { location.href = url; }
+};
 
 function openBookingForm(editId = null, opts = {}) {
   const bk = editId ? DB.bookings.find(b => b.id === editId) : null;
@@ -553,7 +546,8 @@ TABS.pay = () => {
 
   return `
   <div class="topbar">
-    <h1>POS 결제</h1>
+    <button class="ib back" data-act="go-home" aria-label="오늘로 돌아가기">${icon('back')}</button>
+    <h1>결제</h1>
     <div class="acts"><button class="btn sm line" data-act="new-customer">${icon('plus')}고객</button></div>
   </div>
   <div class="pos-wrap" style="padding-top:2px">
@@ -985,7 +979,7 @@ ACT['sample-load'] = () => {
 };
 ACT['sample-yes'] = () => { closeSheet(); loadSample(); applyPrefs(); toast('샘플 데이터를 불러왔어요'); draw(); };
 
-/* 고객 상세 (서브 페이지) */
+/* 고객 상세 (서브 페이지) — v6 손님 카드 */
 PAGES.cust = {
   title: p => { const c = custById(p.id); return c ? c.name : '고객'; },
   right: p => `<button class="ib r" data-act="cust-edit" data-id="${p.id}" aria-label="수정">${icon('edit')}</button>`,
@@ -996,28 +990,63 @@ PAGES.cust = {
     const ps = paymentsOf(c.id);
     const cps = DB.customerPasses.filter(x => x.customerId === c.id);
     const coupons = DB.issued.filter(x => x.customerId === c.id).map(x => ({ x, cp: DB.coupons.find(k => k.id === x.couponId) })).filter(o => o.cp);
+    const tags = tagsOfCustomer(c);
+    const nc = nextContactOf(c);
+    const photos = c.photos || {};
+    const chat = chatOfCustomer(c.id);
+    const lastLine = lastTreatmentLine(c) || '아직 시술 기록이 없어요';
+    const dueTxt = nc ? (nc.diff < 0 ? `연락할 때가 됐어요 · ${Math.abs(nc.diff)}일 지남` : nc.diff === 0 ? '오늘 연락할 날이에요' : `D-${nc.diff} · ${CYCLE_LABEL[tags[0]] || ''}`) : '방문 기록이 있으면 자동으로 계산돼요';
     return `
-    <div class="page">
-      <div class="card" style="display:flex;align-items:center;gap:14px">
+    <div class="page v6-cust">
+      <div class="cc-head">
         ${avatar(c.name)}
-        <div style="flex:1;min-width:0">
-          <div style="display:flex;align-items:center;gap:7px"><b style="font-size:1.12rem;letter-spacing:-.03em">${e(c.name)}</b>${gradePill(g)}</div>
-          <p class="tiny muted" style="margin-top:2px">${phoneFmt(c.phone) || '전화번호 없음'} · ${ymd(new Date(c.createdAt))} 등록${c.channel ? ' · ' + e(c.channel) : ''}</p>
+        <div class="w">
+          <div class="cc-name"><b>${e(c.name)}</b>${gradePill(g)}</div>
+          <p>${phoneFmt(c.phone) || '전화번호 없음'}${c.channel ? ' · ' + e(c.channel) : ''}</p>
         </div>
       </div>
-      <div class="grid2" style="margin-top:10px">
-        <div class="metric"><small>방문</small><b>${a.visits}회</b><p>${a.lastVisit ? '최근 ' + dayShort(a.lastVisit) : '아직 방문 전'}</p></div>
-        <div class="metric"><small>누적 결제</small><b>${wonShort(a.total)}</b><p>객단가 ${a.visits ? wonShort(Math.round(a.total / a.visits)) : '—'}</p></div>
-        <div class="metric"><small>보유 포인트</small><b>${num(c.points)}P</b><p>${DB.points.rate}% 적립</p></div>
-        <div class="metric"><small>잔여 회원권</small><b>${cps.reduce((s, x) => s + x.remaining, 0)}회</b><p>${cps.length ? cps.length + '개 보유' : '없음'}</p></div>
+      ${c.allergy ? `<div class="allergy"><b>알레르기</b><span>${e(c.allergy)}</span></div>` : ''}
+
+      <div class="cc-last">
+        <small>지난 시술</small>
+        <b>${e(lastLine)}</b>
+        ${a.lastVisit ? `<span>${dayLabel(a.lastVisit)} · ${agoPhrase(a.lastVisit)}</span>` : ''}
       </div>
-      <div class="card" style="margin-top:10px">
-        <div style="display:flex;align-items:center;justify-content:space-between"><b class="tiny muted" style="font-weight:700">메모</b><button class="tiny" style="color:var(--main);font-weight:700" data-act="cust-memo" data-id="${c.id}">수정</button></div>
-        <p style="margin-top:6px;font-size:.9rem;line-height:1.6;white-space:pre-line">${e(c.memo || '메모가 없어요. 모발 상태나 선호 스타일을 적어 두세요.')}</p>
+
+      <div class="cc-photos">
+        ${[['before', '전'], ['after', '후']].map(([slot, lb]) => `
+          <label class="cc-photo ${photos[slot] ? 'has' : ''}">
+            ${photos[slot] ? `<img src="${photos[slot]}" alt="${lb} 사진">` : `<span class="ph-empty">${icon('palette')}<em>${lb} 사진<br>눌러서 추가</em></span>`}
+            <span class="ph-tag">${lb}</span>
+            <input type="file" accept="image/*" hidden data-chg="cust-photo" data-id="${c.id}" data-slot="${slot}">
+          </label>`).join('')}
       </div>
-      <div class="row-btn" style="margin-top:12px">
-        <button class="btn soft-blue" data-act="cust-book" data-id="${c.id}">${icon('cal')}예약 잡기</button>
+
+      <div class="cc-block">
+        <div class="cc-row-t"><small>시술 태그</small><button data-act="cust-tags" data-id="${c.id}">바꾸기</button></div>
+        <div class="chips">${tags.length ? tags.map(t => `<span class="chip on">${e(t)}</span>`).join('') : `<span class="tiny muted">태그를 고르면 다음 연락일이 정해져요</span>`}</div>
+      </div>
+
+      <div class="cc-next">
+        <span class="ri">${icon('clock')}</span>
+        <div class="w"><small>다음 연락일</small><b>${nc ? dayLabel(nc.date) : '—'}</b><p>${dueTxt}</p></div>
+        ${nc && nc.diff <= 7 ? `<button class="btn xs soft-blue" data-act="due-contact" data-id="${c.id}">연락하기</button>` : ''}
+      </div>
+
+      <div class="row-btn" style="margin-top:10px">
         <button class="btn main" data-act="cust-pay" data-id="${c.id}">${icon('card')}결제하기</button>
+        <button class="btn soft-blue" data-act="cust-book" data-id="${c.id}">${icon('cal')}예약 잡기</button>
+      </div>
+      <button class="btn line full" style="margin-top:8px" data-act="cust-same" data-id="${c.id}">${icon('copy')}지난번과 같음 (시술·배합 복사)</button>
+
+      <div class="cc-block">
+        <div class="cc-row-t"><small>메모</small><button data-act="cust-memo" data-id="${c.id}">수정</button></div>
+        <p class="cc-memo">${e(c.memo || '메모가 없어요. 모발 상태나 선호 스타일을 적어 두세요.')}</p>
+      </div>
+
+      <div class="cc-block">
+        <div class="cc-row-t"><small>상담톡</small><button data-act="cust-chat" data-id="${c.id}">${chat ? '대화 열기' : '상담 시작'}</button></div>
+        ${chat && chat.messages.length ? chat.messages.slice(-2).map(m => `<p class="cc-chat ${m.from === 'me' ? 'me' : ''}">${m.type === 'photo' ? '사진' : e(m.text)}</p>`).join('') : '<p class="tiny muted">아직 상담 기록이 없어요.</p>'}
       </div>
 
       ${cps.length ? `<div class="sec-t" style="padding-left:2px;padding-right:2px"><h2>잔여 회원권</h2></div>
@@ -1046,6 +1075,46 @@ PAGES.cust = {
   },
 };
 
+CHG['cust-photo'] = el => {
+  const file = el.files && el.files[0]; if (!file) return;
+  const c = custById(el.dataset.id); if (!c) return;
+  const slot = el.dataset.slot;
+  fileToPhoto(file, data => {
+    if (!data) { toast('사진을 읽지 못했어요'); return; }
+    c.photos = c.photos || {};
+    c.photos[slot] = data;
+    save(); toast(slot === 'before' ? '시술 전 사진을 넣었어요' : '시술 후 사진을 넣었어요');
+    draw();
+  });
+};
+ACT['cust-tags'] = el => {
+  const c = custById(el.dataset.id); if (!c) return;
+  const cur = tagsOfCustomer(c);
+  openSheet('시술 태그 · 주기', `
+    <p class="lead">태그를 고르면 마지막 방문일에 주기를 더해 다음 연락일을 자동으로 계산해요.</p>
+    <form id="shf">
+      ${Object.keys(CYCLE_DAYS).map(t => `<label class="tickrow" style="padding:10px 2px">
+        <span class="w"><b>${t}</b><p>${CYCLE_LABEL[t]} · ${CYCLE_DAYS[t]}일</p></span>
+        <input type="checkbox" name="tag" value="${t}" ${cur.includes(t) ? 'checked' : ''} style="width:24px;height:24px;accent-color:var(--main)">
+      </label>`).join('')}
+      <div class="ft"><button type="button" class="btn" data-act="sheet-close">취소</button><button type="submit" class="btn main">저장</button></div>
+    </form>`, (fd, form) => {
+    const picked = [...form.querySelectorAll('input[name="tag"]:checked')].map(x => x.value);
+    c.tags = picked; save(); toast('시술 태그를 저장했어요'); draw();
+  });
+};
+ACT['cust-same'] = el => {
+  const c = custById(el.dataset.id); if (!c) return;
+  const ps = paymentsOf(c.id);
+  const items = ps[0] ? ps[0].items.map(i => i.name).join(' + ') : '';
+  const text = `${c.name}님 지난 시술\n· 시술: ${items || lastTreatmentLine(c) || ''}\n· 배합: ${c.recipe || ''}\n· 메모: ${c.memo || ''}`;
+  copyText(text, '지난 시술 내용을 복사했어요');
+};
+ACT['cust-chat'] = el => {
+  const c = custById(el.dataset.id); if (!c) return;
+  const room = ensureChatFor(c.id);
+  openSub('chatroom', { id: room.id });
+};
 ACT['cust-memo'] = el => {
   const c = custById(el.dataset.id); if (!c) return;
   openSheet('메모 수정', `<form id="shf"><label class="f"><span>메모</span><textarea name="memo" placeholder="모발 상태, 선호 스타일, 알레르기 등">${e(c.memo || '')}</textarea></label>
@@ -1111,109 +1180,201 @@ ACT['pay-open'] = el => {
 };
 
 /* ═══════════════════════════════════════════════════════════
-   더보기
+   상담톡 (v6 복원 — 1:1 상담 기록)
    ═══════════════════════════════════════════════════════════ */
-const MORE_ADMIN = [
-  ['stats', '통계 분석', '매출, 예약, 고객 추이', 'chart', ''],
-  ['marketing', '마케팅 분석', 'RFM 세그먼트, 유입채널, 쿠폰, 리텐션', 'target', ''],
-  ['ai', 'AI 예측 분석', '매출 예측, 이탈 감지, 수요 예측', 'ai', 'lock', '유료'],
-  ['tax', '세무 관리', '부가세·종소세·인사이트 한곳에서', 'receipt', ''],
-  ['expenses', '경비 관리', '지출 기록 및 카테고리별 분석', 'wallet', ''],
-  ['services', '서비스 관리', '시술 메뉴 및 카테고리 설정', 'scissors', ''],
-  ['inventory', '재고 관리', '재고 현황', 'box', ''],
-  ['staff', '직원 관리', '재직중', 'user', ''],
-  ['passes', '회원권 관리', '회원권 상품 및 판매 관리', 'ticket', ''],
-  ['coupons', '쿠폰 관리', '쿠폰 생성, 발급, POS 적용', 'coupon', ''],
-  ['points', '포인트 적립 설정', '적립률, 최소금액, 제외수단', 'diamond', ''],
-  ['grades', '등급 설정', '이름·색·자동 승급·할인율', 'medal', ''],
-  ['franchise', '프랜차이즈', '지점 통합 관리', 'building', ''],
+function chatSorted() {
+  return (DB.chats || []).slice().sort((a, b) => {
+    const la = (a.messages[a.messages.length - 1] || {}).at || 0;
+    const lb = (b.messages[b.messages.length - 1] || {}).at || 0;
+    return (b.unread ? 1 : 0) - (a.unread ? 1 : 0) || lb - la;
+  });
+}
+TABS.chat = () => {
+  const chats = chatSorted();
+  const unread = unreadChats();
+  return `
+  <div class="topbar">
+    <h1>상담톡</h1>
+    <div class="acts"><button class="btn sm main" data-act="chat-new">${icon('plus')}상담</button></div>
+  </div>
+  <div class="chat-note">${icon('info')}<span>이 기기에 저장되는 상담 기록이에요. 손님에게는 문구·링크를 복사해 카톡·문자로 보내요. <b>실시간 전송은 서버를 연결하면 됩니다.</b></span></div>
+  <div style="padding:12px 18px calc(28px + var(--bot))">
+    ${chats.length ? `<div class="chat-list">${chats.map(ch => {
+      const last = ch.messages[ch.messages.length - 1];
+      const preview = !last ? '아직 대화가 없어요' : last.type === 'photo' ? '사진을 보냈어요' : (last.from === 'me' ? '나: ' : '') + last.text;
+      return `<button class="chat-row" data-act="chat-room" data-id="${ch.id}">
+        ${avatar(ch.name)}
+        <span class="w">
+          <b>${e(ch.name)}${ch.unread ? `<span class="unread">${ch.unread}</span>` : ''}</b>
+          <p>${e(preview)}</p>
+        </span>
+        <time>${last ? e(last.time || '') : ''}</time>
+      </button>`;
+    }).join('')}</div>` : `<div class="card empty">
+      ${chari(58)}
+      <h3>아직 상담이 없어요</h3>
+      <p>손님이 물어본 내용이나 답장을 손님별로 적어 둘 수 있어요.</p>
+      <div class="row-btn"><button class="btn main" data-act="chat-new">${icon('plus')}첫 상담 시작</button></div>
+    </div>`}
+    ${unread ? `<p class="hint" style="text-align:center;margin-top:12px">읽지 않은 상담 ${unread}개</p>` : ''}
+  </div>`;
+};
+ACT['chat-new'] = () => {
+  if (!DB.customers.length) { toast('먼저 고객을 등록해 주세요'); return goTab('cust'); }
+  openSheet('새 상담방', `<p class="lead">어느 손님과의 상담을 적을까요?</p>
+    <form id="shf"><label class="f"><span>손님</span><select name="cid">
+      ${DB.customers.slice().sort((a, b) => a.name.localeCompare(b.name, 'ko')).map(c => `<option value="${c.id}">${e(c.name)} · ${phoneFmt(c.phone)}</option>`).join('')}
+    </select></label>
+    <div class="ft"><button type="button" class="btn" data-act="sheet-close">취소</button><button type="submit" class="btn main">열기</button></div></form>`, fd => {
+    const ch = ensureChatFor(fd.get('cid'));
+    openSub('chatroom', { id: ch.id });
+  });
+};
+ACT['chat-room'] = el => openSub('chatroom', { id: el.dataset.id });
+
+PAGES.chatroom = {
+  title: p => { const ch = (DB.chats || []).find(x => x.id === p.id); return ch ? ch.name : '상담톡'; },
+  right: p => { const ch = (DB.chats || []).find(x => x.id === p.id); return ch && ch.customerId ? `<button class="ib r" data-act="chat-cust" data-id="${ch.customerId}" aria-label="고객 카드">${icon('user')}</button>` : ''; },
+  render(p) {
+    const ch = (DB.chats || []).find(x => x.id === p.id);
+    if (!ch) return `<div class="page"><div class="empty"><h3>상담방을 찾을 수 없어요</h3></div></div>`;
+    const c = ch.customerId ? custById(ch.customerId) : null;
+    const msgs = ch.messages || [];
+    return `
+    <div class="chatroom">
+      <div class="chat-honest">${icon('info')}<p>지금은 <b>이 기기 안에만 기록</b>돼요. 손님께는 아래 <b>링크·문구 복사</b>로 카톡·문자에 붙여 넣어 보내세요. <b>실시간 상담은 서버 연결이 필요해요.</b></p></div>
+      <div class="chat-log">
+        <div class="chat-day">${e(ch.name)}님과의 상담${ch.memo ? ' · ' + e(ch.memo) : ''}</div>
+        ${msgs.map(m => m.type === 'photo'
+          ? `<div class="bub-row ${m.from === 'me' ? 'me' : ''}"><div class="bub photo"><img src="${m.src}" alt="상담 사진"></div><time>${e(m.time || '')}</time></div>`
+          : `<div class="bub-row ${m.from === 'me' ? 'me' : ''}"><div class="bub">${e(m.text)}</div><time>${e(m.time || '')}</time></div>`).join('')}
+        ${msgs.length ? '' : `<div class="chat-empty">아직 대화가 없어요. 손님이 물어본 내용이나 보낼 답장을 적어 두세요.</div>`}
+      </div>
+      <div class="chat-quick">
+        <label class="chip">${icon('palette')}사진 넣기<input type="file" accept="image/*" hidden data-chg="chat-photo" data-id="${ch.id}"></label>
+        <button class="chip" data-act="chat-copy-reply" data-id="${ch.id}">${icon('copy')}마지막 답장 복사</button>
+        <button class="chip" data-act="chat-copy-link" data-id="${ch.id}">${icon('link')}손님 링크·문구 복사</button>
+      </div>
+      <div class="chat-compose">
+        <input id="chatInput" type="text" placeholder="손님에게 보낼 답장을 적어 두세요" enterkeyhint="send">
+        <button class="btn main" data-act="chat-send" data-id="${ch.id}" aria-label="기록하기">${icon('plus')}기록</button>
+      </div>
+      <p class="chat-foot">손님 폰 번호는 링크에 들어가지 않아요.${c ? '' : ' (연결된 고객 정보 없음)'}</p>
+    </div>`;
+  },
+  after(p) {
+    const ch = (DB.chats || []).find(x => x.id === p.id);
+    if (ch && ch.unread) { ch.unread = 0; save(); drawTabbar(); }
+    const os = $('#overScroll'); if (os) os.scrollTop = os.scrollHeight;
+  },
+};
+ACT['chat-cust'] = el => openSub('cust', { id: el.dataset.id });
+ACT['chat-send'] = el => {
+  const ch = (DB.chats || []).find(x => x.id === el.dataset.id); if (!ch) return;
+  const inp = $('#chatInput'); const txt = inp ? inp.value.trim() : '';
+  if (!txt) { toast('내용을 적어 주세요'); return; }
+  ch.messages.push({ id: uid('m'), from: 'me', type: 'text', text: txt, time: chatTimeNow(), at: Date.now() });
+  save(); draw();
+  const os = $('#overScroll'); if (os) os.scrollTop = os.scrollHeight;
+};
+CHG['chat-photo'] = el => {
+  const ch = (DB.chats || []).find(x => x.id === el.dataset.id); if (!ch) return;
+  const file = el.files && el.files[0]; if (!file) return;
+  fileToPhoto(file, data => {
+    if (!data) { toast('사진을 읽지 못했어요'); return; }
+    ch.messages.push({ id: uid('m'), from: 'me', type: 'photo', src: data, time: chatTimeNow(), at: Date.now() });
+    save(); toast('사진을 상담 기록에 넣었어요'); draw();
+    const os = $('#overScroll'); if (os) os.scrollTop = os.scrollHeight;
+  });
+};
+ACT['chat-copy-reply'] = el => {
+  const ch = (DB.chats || []).find(x => x.id === el.dataset.id); if (!ch) return;
+  const lastMe = ch.messages.slice().reverse().find(m => m.from === 'me' && m.type === 'text');
+  if (!lastMe) { toast('복사할 답장이 아직 없어요'); return; }
+  copyText(lastMe.text, '마지막 답장을 복사했어요');
+};
+ACT['chat-copy-link'] = el => {
+  const ch = (DB.chats || []).find(x => x.id === el.dataset.id); if (!ch) return;
+  const base = `${location.origin}${location.pathname}`;
+  const url = `${base}#chat=${ch.id}`;
+  const text = `${ch.name}님, ${CUR ? CUR.name : ''}입니다.\n상담 남겨 주신 내용 확인했어요. 위어스 상담 페이지: ${url}\n※ 지금은 실시간 전송 전이라 기록용 링크예요. 답장은 이 메시지로 보내 주세요.`;
+  copyText(text, '손님에게 보낼 링크·문구를 복사했어요');
+};
+
+/* ═══════════════════════════════════════════════════════════
+   더보기 — 필요한 것만 앞에, 나머지는 아래로 차분히
+   ═══════════════════════════════════════════════════════════ */
+const MORE_LINK = [
+  ['naver', '네이버 예약 연동', '내 예약 페이지 열기 · 알림 붙여넣기 · 외부 예약 링크', 'globe'],
+  ['online', '온라인 예약 관리', '예약 링크 · 예약금 · 영업시간', 'cal'],
+  ['alimtalk', '알림톡 문구', '예약·방문 안내에 쓸 문구 미리 써 두기', 'chat'],
+  ['callerid', '고객 전화 식별', '수신 전화 고객 자동 표시 (준비 중)', 'phone'],
 ];
-const MORE_SETUP = [
-  ['settings', '설정', '글씨 크기, 다크모드, 알림, 매장 정보', 'gear'],
+const MORE_CUST = [
+  ['services', '시술 메뉴', '이름 · 가격 · 소요 시간', 'scissors'],
+  ['coupons', '쿠폰', '쿠폰 만들기 · 발급 · 사용', 'coupon'],
+  ['passes', '회원권', '회원권 상품 및 판매 관리', 'ticket'],
+  ['points', '포인트 적립', '적립률, 최소금액, 제외수단', 'diamond'],
+  ['grades', '등급 설정', '이름·색·자동 승급·할인율', 'medal'],
+];
+const MORE_SHOP = [
+  ['stats', '통계 분석', '매출, 예약, 고객 추이', 'chart'],
+  ['marketing', '마케팅 분석', 'RFM 세그먼트, 유입채널, 쿠폰, 리텐션', 'target'],
+  ['ai', 'AI 예측 분석', '매출 예측, 이탈 감지, 수요 예측 · 무료', 'ai'],
+  ['tax', '세무 관리', '부가세·종소세 한곳에서', 'receipt'],
+  ['expenses', '경비 관리', '지출 기록 및 카테고리별 분석', 'wallet'],
+  ['inventory', '재고 관리', '재고 현황', 'box'],
   ['docs', '서류 관리', '사업자등록증·계약서 등 기록 보관', 'folder'],
-  ['export', '데이터 내보내기', '고객·예약·매출 등 CSV로 받기', 'download'],
-  ['naver', '네이버 예약 연동', '스마트플레이스 연동 관리', 'globe'],
-  ['alimtalk', '알림톡 자동 발송', '예약·방문 안내 자동 발송 설정', 'chat'],
-  ['callerid', '고객 전화 식별', '수신 전화 고객 자동 표시', 'phone'],
-  ['guide', '사용 가이드', '기능별 상세 사용법', 'book'],
+  ['export', '데이터 내보내기', '고객·예약·매출 CSV로 받기', 'download'],
+  ['staff', '직원 관리', '재직 중 직원과 급여 정산', 'user'],
+  ['franchise', '프랜차이즈', '여러 지점 통합 관리', 'building'],
+];
+const MORE_HELP = [
+  ['settings', '설정', '백업/복원, 글씨 크기, 다크모드, 매장 정보', 'gear'],
+  ['guide', '사용 가이드', '기능별 사용법', 'book'],
   ['feedback', '버그 신고·건의', '불편한 점·있으면 하는 기능', 'bug'],
   ['review', '앱 리뷰 남기기', '한 줄 응원이 큰 힘이 돼요', 'star'],
 ];
 
 TABS.more = () => {
-  const t = todayStr();
-  const planD = Math.max(0, monthsBetweenDays(t, DB.plan.trialEnd));
-  const totalDays = Math.max(1, monthsBetweenDays(DB.plan.trialStart, DB.plan.trialEnd));
-  const usedDays = clamp(totalDays - planD, 0, totalDays);
-  const todayBk = DB.bookings.filter(b => b.date === t && b.status !== 'canceled').length;
-  const lowN = lowStock().length;
-  const adminRows = MORE_ADMIN.map(([key, title, sub, ic, lock, tag]) => {
-    let s = sub;
-    if (key === 'inventory') s = lowN ? `부족 ${lowN}개 · 전체 ${DB.inventory.length}개` : `전체 ${DB.inventory.length}개 · 재고 정상`;
-    if (key === 'staff') s = `재직중 ${activeStaff().length}명`;
-    return `<button class="row" data-act="open-page" data-p="${key}">
-      <span class="ri ${lock ? 'soft' : ''}">${icon(ic)}</span>
-      <span class="w"><b>${title}</b><p>${s}</p></span>
-      ${lock ? `<span class="pill amber" style="margin-right:2px">${tag || 'PRO'}</span>${icon('lock', 'lock')}` : ''}
-      ${icon('chev', 'chev')}
-    </button>`;
-  }).join('');
-  const setupRows = MORE_SETUP.map(([key, title, sub, ic]) =>
-    `<button class="row" data-act="open-page" data-p="${key}">
+  const row = ([key, title, sub, ic]) => `<button class="row" data-act="open-page" data-p="${key}">
       <span class="ri soft">${icon(ic)}</span>
       <span class="w"><b>${title}</b><p>${sub}</p></span>
       ${icon('chev', 'chev')}
-    </button>`).join('');
-
+    </button>`;
   return `
   <div class="more-head">
     <div class="w">
-      <small>매장</small>
-      <h1>${e(DB.shop.name)}</h1>
-      <p>${DB.plan.name} 플랜 · 무료체험 ${planD}일 남음</p>
+      <small>${e(CUR ? CUR.role || '디자이너' : '디자이너')}</small>
+      <h1>${e(CUR ? CUR.name : '')} 선생님</h1>
+      <p>${e(DB.shop.name)} · 고객 ${DB.customers.length}명</p>
     </div>
-    <button class="trial" data-act="open-page" data-p="plan">체험 D-${planD}</button>
+    <button class="ib soft" data-act="lock" aria-label="잠금">${icon('lock')}</button>
   </div>
-
-  <div class="ref-card">
-    <div class="top">
-      <div class="w"><b>내 추천인 코드</b><p>친구도 나도 1개월 추가 무료</p></div>
-      <span class="code">${e(DB.referrer)}</span>
-    </div>
-    <div class="row-btn">
-      <button class="btn main sm" data-act="ref-share">${icon('share')}친구에게 공유</button>
-      <button class="btn line sm" data-act="ref-copy">코드만 복사</button>
-    </div>
-  </div>
-
-  <div style="padding:10px 18px 0">
-    <button class="banner-row" data-act="open-online">
-      <span class="bi">${icon('globe')}</span>
-      <span class="w"><b>온라인 예약 관리</b><p>예약 링크 · 예약금 · 영업시간</p></span>
+  <div class="more-wrap">
+    <button class="backup-banner" data-act="open-page" data-p="settings">
+      <span class="bi">${icon('download')}</span>
+      <span class="w"><b>백업하고 내보내기</b><p>폰을 바꾸거나 브라우저를 지우면 기록이 사라져요</p></span>
       ${icon('chev', 'chev')}
     </button>
-  </div>
 
-  <div class="sum3">
-    <div><b>${todayBk}</b><span>오늘 예약</span></div>
-    <div><b>${DB.customers.length}</b><span>총 고객</span></div>
-    <div><b>${activeStaff().length}</b><span>근무 직원</span></div>
-  </div>
+    <div class="sec-t"><h2>예약·연동</h2></div>
+    <div class="list">${MORE_LINK.map(row).join('')}</div>
 
-  <div class="sec-t"><h2>관리</h2></div>
-  <div style="padding:0 18px"><div class="list">${adminRows}</div></div>
+    <div class="sec-t"><h2>손님 관리</h2></div>
+    <div class="list">${MORE_CUST.map(row).join('')}</div>
 
-  <div class="sec-t"><h2>설정 및 연동</h2></div>
-  <div style="padding:0 18px"><div class="list">${setupRows}</div></div>
+    <div class="sec-t"><h2>매장과 기록</h2></div>
+    <div class="list">${MORE_SHOP.map(row).join('')}</div>
 
-  <div class="sec-t"><h2>플랜</h2></div>
-  <div class="plan-card" style="margin-top:0">
-    <div class="top"><b>프로 플랜</b><span class="pill blue">무료체험</span></div>
-    <div class="bar"><i style="width:${clamp(Math.round((usedDays / totalDays) * 100), 4, 100)}%"></i></div>
-    <div class="meta"><span>${dayLabel(DB.plan.trialStart)} 시작</span><em>D-${planD}</em></div>
-    <button class="btn line full sm" data-act="open-page" data-p="plan">플랜 관리 및 업그레이드</button>
-  </div>
-  <div style="height:6px"></div>`;
+    <div class="sec-t"><h2>설정과 도움</h2></div>
+    <div class="list">${MORE_HELP.map(row).join('')}</div>
+
+    <div class="row-btn" style="margin-top:18px">
+      <button class="btn line" data-act="switch-designer">${icon('users')}다른 선생님으로 바꾸기</button>
+    </div>
+    <p class="hint" style="text-align:center;margin-top:12px">위어스 살롱 수첩 v6 · 서버에 연결하면 여러 기기에서도 같은 데이터를 봅니다.</p>
+  </div>`;
 };
 
 ACT['open-page'] = el => openSub(el.dataset.p);

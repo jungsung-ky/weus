@@ -216,28 +216,58 @@ function avgReturnDays() {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   3. AI 예측 분석 (유료 · 잠금)
+   3. 예측 분석 (v6: 잠금 없이 기록으로 계산)
    ═══════════════════════════════════════════════════════════ */
 PAGES.ai = {
-  title: () => 'AI 예측 분석',
+  title: () => '예측 분석',
   render() {
-    return `
-    <div class="page">
-      <div class="lock-hero">
-        <span class="lb">${icon('lock')}</span>
-        <h2>AI 예측 분석은 유료 기능이에요</h2>
-        <p>쌓인 매출과 예약 데이터를 바탕으로 앞날을 미리 내다보는<br>프로 플랜 전용 기능이에요.</p>
+    const t = todayStr();
+    const ps = paidPayments();
+    const mRev = k => ps.filter(p => monthKey(isoDay(p.at)) === k).reduce((a, p) => a + p.total, 0);
+    const months = [addMonths(t, -1), addMonths(t, -2), addMonths(t, -3)].map(x => monthKey(x));
+    const revs = months.map(mRev);
+    const nz = revs.filter(x => x > 0);
+    const avg = nz.length ? Math.round(nz.reduce((a, b) => a + b, 0) / nz.length) : 0;
+    const thisM = mRev(monthKey(t));
+    const due = dueContacts(8);
+    const wd = [0, 0, 0, 0, 0, 0, 0];
+    const hrs = { '오전 (12시 전)': 0, '오후 (12~5시)': 0, '저녁 (5시 후)': 0 };
+    ps.forEach(p => {
+      const d = new Date(p.at); wd[d.getDay()]++;
+      const h = d.getHours(); if (h < 12) hrs['오전 (12시 전)']++; else if (h < 17) hrs['오후 (12~5시)']++; else hrs['저녁 (5시 후)']++;
+    });
+    const wdName = ['일', '월', '화', '수', '목', '금', '토'];
+    const wdTop = wd.indexOf(Math.max(...wd));
+    const hrTop = Object.keys(hrs).sort((a, b) => hrs[b] - hrs[a])[0];
+    const totalBk = DB.bookings.filter(b => b.status !== 'canceled').length;
+    return `<div class="page">
+      <p class="hint" style="margin:0 2px 8px">지금까지 쌓인 결제·예약 기록으로 계산한 예측이에요. 무료 기능이며, 기록이 쌓일수록 더 맞아요.</p>
+      <div class="card">
+        <small class="tiny muted">다음 달 예상 매출</small>
+        <div class="big-num" style="margin-top:4px">${avg ? wonShort(avg) : '—'}</div>
+        <p class="hint">최근 3개월 매출 평균 기준 · 이번 달은 지금까지 ${wonShort(thisM)}</p>
       </div>
-      <div class="list">
-        <div class="lock-feat"><span class="ri">${icon('chart')}</span><div><b>매출 예측</b><p>다음 달 예상 매출과 목표 달성 가능성</p></div>${icon('lock', 'lk')}</div>
-        <div class="lock-feat"><span class="ri">${icon('users')}</span><div><b>이탈 감지</b><p>방문이 뜸해진 단골을 미리 알려 주는 알림</p></div>${icon('lock', 'lk')}</div>
-        <div class="lock-feat"><span class="ri">${icon('clock')}</span><div><b>수요 예측</b><p>요일·시간대별로 손님이 몰리는 때 예측</p></div>${icon('lock', 'lk')}</div>
+      <div class="card">
+        <div style="display:flex;align-items:baseline;justify-content:space-between"><b>연락할 손님</b><span class="pill ${due.length ? 'blue' : ''}">${due.length}명</span></div>
+        <p class="hint">시술 주기가 지나 연락할 때가 된 손님이에요.</p>
+        ${due.length ? `<div class="list" style="box-shadow:none;margin-top:10px;background:var(--soft)">${due.map(({ c, n }) => `<button class="row" data-act="due-contact" data-id="${c.id}">
+          <span class="w"><b>${e(c.name)}</b><p>마지막 방문 ${agoPhrase(n.last)} · ${e(tagsOfCustomer(c).join(' · ') || '방문')}</p></span>
+          <span class="pill amber">연락</span>
+        </button>`).join('')}</div>` : `<p class="hint">지금은 연락할 손님이 없어요.</p>`}
       </div>
-      <button class="btn main full" style="margin-top:16px" data-act="open-plan">프로 플랜 안내 보기</button>
-      <p class="hint" style="text-align:center">통계·마케팅 분석은 무료로 쓸 수 있어요.</p>
+      <div class="card">
+        <b>손님이 많은 요일·시간</b>
+        <p class="hint">결제 ${ps.length}건 기준 · 예약 ${totalBk}건</p>
+        <div style="margin-top:8px">
+          ${['일', '월', '화', '수', '목', '금', '토'].map((n, i) => `<div class="hbar"><span class="lb">${n}요일</span><span class="tr"><i style="width:${Math.round((wd[i] / (Math.max(...wd) || 1)) * 100)}%"></i></span><span class="vl">${wd[i]}건</span></div>`).join('')}
+        </div>
+        <p class="hint">가장 많은 요일은 <b>${wd[wdTop] ? wdName[wdTop] + '요일' : '—'}</b>, 많은 시간대는 <b>${hoursTopLabel(hrs)}</b>예요.</p>
+      </div>
+      <p class="hint" style="text-align:center;margin-top:10px">매출·고객 통계는 [더보기 → 통계 분석]에서 자세히 볼 수 있어요.</p>
     </div>`;
   },
 };
+function hoursTopLabel(hrs) { const k = Object.keys(hrs).sort((a, b) => hrs[b] - hrs[a])[0]; return hrs[k] ? k : '—'; }
 
 /* ═══════════════════════════════════════════════════════════
    4. 세무 관리
@@ -946,6 +976,16 @@ PAGES.settings = {
     const st = DB.settings, sh = DB.shop;
     return `
     <div class="page">
+      <div class="sec-t" style="padding-left:2px;padding-right:2px"><h2>백업 · 내보내기</h2></div>
+      <div class="card">
+        <p class="hint" style="margin-top:0">기록은 이 기기 브라우저에만 저장돼요. <b>폰을 바꾸거나 브라우저를 지우면 사라져요.</b> 가끔 백업 파일을 받아 두세요.</p>
+        <div class="row-btn" style="margin-top:12px">
+          <button class="btn main sm" data-act="export-all">${icon('download')}JSON 백업 받기</button>
+          <label class="btn line sm">${icon('share')}JSON 복원<input type="file" accept="application/json,.json" hidden data-chg="backup-restore"></label>
+        </div>
+        <button class="btn line full sm" style="margin-top:8px" data-act="open-page" data-p="export">${icon('receipt')}CSV로 내보내기 (고객·예약·결제·경비)</button>
+      </div>
+
       <div class="sec-t" style="padding-left:2px;padding-right:2px"><h2>화면</h2></div>
       <div class="card">
         <div class="f" style="margin-top:0"><span>글씨 크기</span>
@@ -979,9 +1019,64 @@ PAGES.settings = {
         <label class="f"><span>매장 메모</span><textarea id="shMemo" placeholder="주차 안내, 찾아오는 길 등">${e(sh.memo)}</textarea></label>
         <button class="btn main full" style="margin-top:16px" data-act="shop-save">매장 정보 저장</button>
       </div>
-      <p class="hint" style="text-align:center;margin-top:12px">위어스 살롱 매니저 v5 · 데이터는 이 기기에만 저장돼요</p>
+      <div class="sec-t" style="padding-left:2px;padding-right:2px"><h2>선생님 · 잠금</h2></div>
+      <div class="list">
+        <div class="row">
+          <span class="ri soft">${icon('user')}</span>
+          <span class="w"><b>${e(CUR ? CUR.name : '')}</b><p>${e(CUR ? CUR.role || '디자이너' : '')} · ${e(DB.shop.name)}</p></span>
+        </div>
+        <button class="row" data-act="pin-change">
+          <span class="ri soft">${icon('lock')}</span>
+          <span class="w"><b>비밀번호 바꾸기</b><p>4자리 PIN</p></span>
+          ${icon('chev', 'chev')}
+        </button>
+        <button class="row" data-act="switch-designer">
+          <span class="ri soft">${icon('users')}</span>
+          <span class="w"><b>다른 선생님으로 바꾸기</b><p>잠그고 첫 화면으로 돌아가요</p></span>
+          ${icon('chev', 'chev')}
+        </button>
+      </div>
+      <p class="hint" style="text-align:center;margin-top:12px">위어스 살롱 수첩 v6 · 데이터는 이 기기에만 저장돼요<br>서버에 연결하면 여러 기기에서도 같은 데이터를 봅니다.</p>
     </div>`;
   },
+};
+let pendingRestore = null;
+CHG['backup-restore'] = el => {
+  const file = el.files && el.files[0]; if (!file) return;
+  const fr = new FileReader();
+  fr.onload = () => {
+    try {
+      const d = JSON.parse(fr.result);
+      if (!d || typeof d !== 'object' || !Array.isArray(d.customers) || !Array.isArray(d.bookings)) { toast('위어스 백업 파일이 아니에요'); return; }
+      pendingRestore = d;
+      openSheet('백업에서 되돌릴까요?', `<p class="lead">지금 ${CUR ? CUR.name : ''} 선생님 수첩의 기록이 백업 파일 내용으로 바뀌어요.</p>
+        <div class="ft"><button class="btn" data-act="sheet-close">취소</button><button class="btn main" data-act="backup-restore-yes">되돌리기</button></div>`);
+    } catch (_) { toast('파일을 읽지 못했어요'); }
+  };
+  fr.readAsText(file);
+  el.value = '';
+};
+ACT['backup-restore-yes'] = () => {
+  if (!pendingRestore) return;
+  DB = normalizeDB(pendingRestore); pendingRestore = null;
+  save(); closeSheet(); applyPrefs(); toast('백업에서 되돌렸어요'); draw();
+};
+ACT['pin-change'] = () => {
+  openSheet('비밀번호 바꾸기', `<form id="shf" novalidate>
+    <label class="f"><span>지금 비밀번호</span><input name="old" inputmode="numeric" maxlength="4" placeholder="0000"></label>
+    <div class="two">
+      <label class="f"><span>새 비밀번호</span><input name="pin" inputmode="numeric" maxlength="4" placeholder="0000"></label>
+      <label class="f"><span>한 번 더</span><input name="pin2" inputmode="numeric" maxlength="4" placeholder="0000"></label>
+    </div>
+    <div class="ft"><button type="button" class="btn" data-act="sheet-close">취소</button><button type="submit" class="btn main">바꾸기</button></div>
+  </form>`, fd => {
+    const old = String(fd.get('old') || '').trim(), pin = String(fd.get('pin') || '').trim(), pin2 = String(fd.get('pin2') || '').trim();
+    if (!CUR || old !== String(CUR.pin)) { toast('지금 비밀번호가 맞지 않아요'); return false; }
+    if (!/^\d{4}$/.test(pin)) { toast('새 비밀번호는 숫자 4자리로 넣어 주세요'); return false; }
+    if (pin !== pin2) { toast('새 비밀번호가 서로 달라요'); return false; }
+    const list = getDesigners(); const d = list.find(x => x.id === CUR.id); if (d) d.pin = pin;
+    saveDesigners(list); CUR.pin = pin; toast('비밀번호를 바꿨어요'); draw();
+  });
 };
 ACT['set-font'] = el => { DB.settings.font = el.dataset.f; save(); applyPrefs(); draw(); };
 ACT['set-dark'] = () => { DB.settings.dark = !DB.settings.dark; save(); applyPrefs(); draw(); };
@@ -1114,34 +1209,204 @@ ACT['export-all'] = () => {
 /* ═══════════════════════════════════════════════════════════
    17. 네이버 예약 연동
    ═══════════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════
+   17. 네이버 예약 연동 (v6)
+   ═══════════════════════════════════════════════════════════ */
+function parseNaverReservation(text) {
+  const raw = String(text || '').replace(/\r/g, '').trim();
+  if (!raw) return null;
+  const out = { name: '', date: '', time: '', service: '', phone: '', memo: '네이버 예약 붙여넣기' };
+  const nameM = raw.match(/(?:예약자|고객명|이름|성함|예약자명)\s*[:：]?\s*([가-힣]{2,5})(?:\s*님)?/) || raw.match(/([가-힣]{2,5})\s*님/) || raw.match(/([가-힣]{2,4})\s*$/m);
+  if (nameM) out.name = nameM[1];
+  const phM = raw.match(/(01[016789])[-.\s]?(\d{3,4})[-.\s]?(\d{4})/);
+  if (phM) out.phone = `${phM[1]}-${phM[2]}-${phM[3]}`;
+  // 날짜
+  const t = todayStr();
+  const iso = raw.match(/(20\d{2})[-./]\s*(\d{1,2})[-./]\s*(\d{1,2})/);
+  const ko = raw.match(/(?:(\d{4})년\s*)?(\d{1,2})월\s*(\d{1,2})일/);
+  const md = raw.match(/(?:^|\s|\D)(\d{1,2})[./](\d{1,2})(?=\s|\(|\)|$)/);
+  if (/오늘/.test(raw)) out.date = t;
+  else if (/내일/.test(raw)) out.date = addDays(t, 1);
+  else if (/모레/.test(raw)) out.date = addDays(t, 2);
+  else if (iso) out.date = `${iso[1]}-${p2(+iso[2])}-${p2(+iso[3])}`;
+  else if (ko) out.date = `${ko[1] || t.slice(0, 4)}-${p2(+ko[2])}-${p2(+ko[3])}`;
+  else if (md) out.date = `${t.slice(0, 4)}-${p2(+md[1])}-${p2(+md[2])}`;
+  // 오늘보다 한참 지난 날짜(연도 없는 '1월 3일' 등)는 내년으로 넘긴다
+  if (out.date && out.date < addDays(t, -30)) out.date = `${Number(out.date.slice(0, 4)) + 1}${out.date.slice(4)}`;
+  // 시간
+  const tm = raw.match(/(오전|오후|AM|PM|am|pm)?\s*(\d{1,2})\s*(?::|시)\s*(\d{1,2})?\s*분?/);
+  if (tm) {
+    let hh = +tm[2], mm = +(tm[3] || 0);
+    const ap = (tm[1] || '').toLowerCase();
+    if ((ap === '오후' || ap === 'pm') && hh < 12) hh += 12;
+    if ((ap === '오전' || ap === 'am') && hh === 12) hh = 0;
+    if (hh >= 0 && hh < 24 && mm < 60) out.time = `${p2(hh)}:${p2(mm)}`;
+  }
+  // 시술: 등록된 시술 이름을 먼저 찾고, 없으면 '시술:' 줄이나 키워드로
+  const svcs = (DB.services || []).slice().sort((a, b) => b.name.length - a.name.length);
+  const found = svcs.find(x => raw.includes(x.name));
+  if (found) out.service = found.name;
+  else {
+    const sm = raw.match(/(?:시술|메뉴|상품|서비스명?)\s*[:：]\s*([^\n|]+)/);
+    if (sm) out.service = sm[1].trim().slice(0, 30);
+    else {
+      const kw = raw.match(/(뿌리\s?염색|염색|클리닉|다운펌|펌|커트)/);
+      if (kw) out.service = kw[1].replace(/\s/g, '');
+    }
+  }
+  const memoM = raw.match(/(?:요청|메모|남기신\s?말)\s*[:：]\s*([^\n]+)/);
+  if (memoM) out.memo = memoM[1].trim().slice(0, 60);
+  if (!out.name && !out.date) return null;
+  return out;
+}
+function bookingOverlaps(date, time, serviceId) {
+  const toMin = tm => { const [h, m] = String(tm || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+  const dur = (svcById(serviceId) || {}).min || 60;
+  const a1 = toMin(time), a2 = a1 + dur;
+  return DB.bookings.filter(b => b.date === date && b.status !== 'canceled').filter(b => {
+    const d2 = (svcById(b.serviceId) || {}).min || 60;
+    const b1 = toMin(b.time), b2 = b1 + d2;
+    return a1 < b2 && b1 < a2;
+  });
+}
 PAGES.naver = {
   title: () => '네이버 예약 연동',
   render() {
     const n = DB.naver;
+    const pv = S.naverParse;
+    let preview = '';
+    if (pv && pv !== 'fail') {
+      const matchSvc = (DB.services || []).find(x => x.name === pv.service || (pv.service && (x.name.includes(pv.service) || pv.service.includes(x.name))));
+      const svcId = matchSvc ? matchSvc.id : (DB.services[0] || {}).id;
+      const over = pv.date && pv.time ? bookingOverlaps(pv.date, pv.time, svcId) : [];
+      preview = `<div class="nv-preview">
+        <b>이렇게 읽었어요. 틀린 곳은 고쳐 주세요.</b>
+        <label class="f"><span>손님 이름</span><input id="nvName" value="${e(pv.name || '')}" placeholder="이름"></label>
+        <div class="two">
+          <label class="f"><span>날짜</span><input id="nvDate" type="date" value="${e(pv.date || '')}"></label>
+          <label class="f"><span>시간</span><input id="nvTime" type="time" value="${e(pv.time || '')}"></label>
+        </div>
+        <label class="f"><span>시술</span><select id="nvSvc">
+          ${(DB.services || []).map(x => `<option value="${x.id}" data-name="${e(x.name)}" ${matchSvc && matchSvc.id === x.id ? 'selected' : ''}>${e(x.name)} · ${won(x.price)}</option>`).join('')}
+          ${!matchSvc && pv.service ? `<option value="__custom" data-name="${e(pv.service)}" selected>${e(pv.service)} (목록에 없음)</option>` : ''}
+        </select></label>
+        <label class="f"><span>전화번호</span><input id="nvPhone" type="tel" value="${e(pv.phone || '')}"></label>
+        <label class="f"><span>메모</span><input id="nvMemo" value="${e(pv.memo || '')}"></label>
+        ${over.length ? `<div class="nv-warn">${icon('info')}<p><b>같은 시간에 이미 예약이 있어요.</b> ${over.map(b => `${e(b.time)} ${e(b.customerName)} ${e(b.serviceName)}`).join(' / ')}</p></div>` : `<p class="hint" style="color:var(--green)">시간이 겹치는 예약은 없어요.</p>`}
+        <button class="btn ${over.length ? 'line' : 'main'} full" style="margin-top:10px" data-act="naver-import">${over.length ? '겹쳐도 그대로 등록' : '예약으로 등록'}</button>
+      </div>`;
+    } else if (pv === 'fail') {
+      preview = `<div class="nv-warn" style="margin-top:12px">${icon('info')}<p>날짜와 손님 이름을 찾지 못했어요. 직접 입력해서 등록해 주세요.</p></div>
+        <button class="btn line full" style="margin-top:10px" data-act="naver-manual">직접 입력으로 등록</button>`;
+    }
     return `
     <div class="page">
-      <div class="card" style="display:flex;align-items:center;gap:12px">
-        <span class="ri" style="width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#03c75a1f;color:#03a94d">${icon('globe')}</span>
-        <div style="flex:1"><b style="font-size:.98rem">네이버 스마트플레이스 예약</b><p class="tiny muted">${n.linked ? '연동 표시 중' : '아직 연동되지 않았어요'}</p></div>
-        <button class="switch" role="switch" aria-checked="${!!n.linked}" data-act="naver-toggle" aria-label="네이버 예약 연동"></button>
+      <div class="card">
+        <b class="nv-t">내 네이버 예약 페이지</b>
+        <label class="f"><span>네이버 예약 또는 스마트플레이스 주소</span><input id="nvLink" type="url" value="${e(n.link || '')}" placeholder="https://booking.naver.com/... 또는 https://m.place.naver.com/..."></label>
+        <div class="row-btn" style="margin-top:10px">
+          <button class="btn main" data-act="naver-open">${icon('globe')}페이지 열기</button>
+          <button class="btn line" data-act="naver-save">${icon('check')}주소 저장</button>
+        </div>
       </div>
-      <div class="card" style="margin-top:10px">
-        <label class="f" style="margin-top:0"><span>네이버 예약 링크</span><input id="nvLink" type="url" value="${e(n.link || '')}" placeholder="https://booking.naver.com/booking/13/bizes/..."></label>
-        <label class="f"><span>예약 안내 문구</span><textarea id="nvNotice" placeholder="네이버 예약 손님께 보여 줄 안내">${e(n.notice || '')}</textarea></label>
-        <button class="btn main full" style="margin-top:14px" data-act="naver-save">저장</button>
+
+      <div class="sec-t" style="padding-left:2px;padding-right:2px"><h2>① 지금 바로: 예약 알림 붙여넣기</h2></div>
+      <div class="card">
+        <p class="hint" style="margin-top:0">네이버에서 예약 알림 문자·메일이 오면 아래에 붙여넣고 <b>예약 읽기</b>를 누르세요. 날짜·시간·이름·시술을 읽어 예약으로 옮겨요. 잘못 읽으면 다음 화면에서 고칠 수 있어요.</p>
+        <textarea id="nvText" class="nv-paste" placeholder="예) [네이버] 예약이 접수되었습니다.
+예약일시: 2026.12.30(수) 14:00
+시술: 레이어드 컷
+예약자: 김민지">${e(S.nvText || '')}</textarea>
+        <button class="btn main full" style="margin-top:10px" data-act="naver-parse">${icon('download')}예약 읽기</button>
+        ${preview}
       </div>
-      <div class="card" style="margin-top:10px;background:var(--main-bg);box-shadow:none">
-        <b class="tiny" style="color:var(--main-dark)">이렇게 쓸 수 있어요</b>
-        <p class="hint" style="margin-top:6px">네이버 예약 자동 수집은 네이버 예약 API 승인이 있어야 해요. 지금은 스마트플레이스에 올려 둔 예약 링크와 안내 문구를 한곳에 적어 두고, 온라인 예약 관리에서 받은 예약은 손님 이름과 시간을 보고 앱에 바로 등록할 수 있어요.</p>
+
+      <div class="sec-t" style="padding-left:2px;padding-right:2px"><h2>② 심사 없이: 네이버 지도에 예약 버튼 달기</h2></div>
+      <div class="card">
+        <ol class="nv-steps">
+          <li><b>smartplace.naver.com</b> 로그인 → <b>내 업체</b></li>
+          <li><b>업체정보 → 부가정보</b>로 이동</li>
+          <li><b>+ URL 추가</b> → 분류에서 <b>예약</b> 고르기</li>
+          <li><b>외부 예약 링크</b>에 위어스 예약 주소를 붙여넣고 저장</li>
+          <li>보통 하루 안에 네이버 지도·검색에 <b>예약</b> 버튼이 생겨요</li>
+        </ol>
+        <p class="hint">※ 이 방법은 네이버의 '네이버 예약'과 따로 움직여요. 둘 다 켜면 예약이 두 갈래로 나뉘니 한쪽만 쓰세요. 네이버페이 결제·네이버 예약 알림은 쓸 수 없어요.</p>
+        <div class="row-btn" style="margin-top:10px">
+          <a class="btn line sm" href="https://smartplace.naver.com" target="_blank" rel="noopener">스마트플레이스 열기</a>
+          <button class="btn line sm" data-act="online-copy">위어스 예약 주소 복사</button>
+        </div>
       </div>
-      <button class="btn line full" style="margin-top:12px" data-act="open-page" data-p="online">온라인 예약 관리로 이동</button>
+
+      <div class="sec-t" style="padding-left:2px;padding-right:2px"><h2>③ 서버·제휴 승인 후: 자동으로 받기</h2></div>
+      <div class="card">
+        <p style="font-weight:700;font-size:.95rem;letter-spacing:-.02em">목표: 손님은 따로 로그인하지 않고 네이버에서 예약만 하면 위어스에 자동으로 올라오게</p>
+        <p class="hint">지금은 위어스가 서버 없이 내 폰 브라우저에만 저장되는 앱이라 자동으로 받을 수 없어요. 네이버 예약 공개 API도 없어서 네이버와 제휴·심사를 거친 앱(공비서·콜라보 등)만 자동으로 받아요.</p>
+        <p class="hint">서버를 붙이면 ① 외부 예약 링크로 들어온 예약 자동 반영, ② 제휴 승인 후 공식 연동으로 손님 로그인 없이 자동 수집이 가능해져요.</p>
+        <div class="list" style="box-shadow:none;margin-top:10px;background:var(--soft)">
+          <a class="row" href="https://developers.naver.com/openapi/cooperation" target="_blank" rel="noopener">
+            <span class="ri soft">${icon('link')}</span>
+            <span class="w"><b>네이버 개발자 제휴 신청</b><p>developers.naver.com/openapi/cooperation</p></span>${icon('chev', 'chev')}
+          </a>
+          <a class="row" href="https://navercorp.com/company/partnership" target="_blank" rel="noopener">
+            <span class="ri soft">${icon('link')}</span>
+            <span class="w"><b>네이버 제휴 문의</b><p>navercorp.com/company/partnership</p></span>${icon('chev', 'chev')}
+          </a>
+        </div>
+        <p class="hint">스마트플레이스 사업주 고객센터 <b>1599-0309</b> (ARS 2번 · 평일 09:00~18:00, 점심 12~13시)</p>
+      </div>
+
+      <div class="card" style="margin-top:10px;background:var(--soft);box-shadow:none">
+        <b class="tiny">아직 확인되지 않은 것</b>
+        <p class="hint">알림 메일 자동으로 읽기, iCal 캘린더 내보내기, 문자 자동 수집은 아직 확인되지 않았어요. 위의 <b>붙여넣기 파싱</b>은 지금 바로 동작해요.</p>
+      </div>
+      ${n.lastImport ? `<p class="hint" style="text-align:center;margin-top:10px">마지막으로 옮긴 예약: ${e(n.lastImport)}</p>` : ''}
     </div>`;
   },
 };
 ACT['naver-toggle'] = () => { DB.naver.linked = !DB.naver.linked; save(); draw(); toast(DB.naver.linked ? '연동 표시를 켰어요' : '연동 표시를 껐어요'); };
 ACT['naver-save'] = () => {
-  DB.naver.link = $('#nvLink').value.trim(); DB.naver.notice = $('#nvNotice').value.trim();
-  save(); toast('네이버 예약 설정을 저장했어요'); draw();
+  const el = $('#nvLink');
+  if (el) DB.naver.link = el.value.trim();
+  save(); toast('네이버 예약 주소를 저장했어요'); draw();
+};
+INP['nv-text'] = el => { S.nvText = el.value; };
+ACT['naver-parse'] = () => {
+  const el = $('#nvText'); const text = el ? el.value : (S.nvText || '');
+  S.nvText = text;
+  if (!text.trim()) { toast('붙여넣을 내용이 없어요'); return; }
+  const parsed = parseNaverReservation(text);
+  S.naverParse = parsed || 'fail';
+  draw(); toast(parsed ? '예약 내용을 읽었어요' : '예약 내용을 찾지 못했어요');
+};
+ACT['naver-manual'] = () => { S.naverParse = null; openBookingForm(); };
+ACT['naver-import'] = () => {
+  const name = ($('#nvName') || {}).value ? $('#nvName').value.trim() : '';
+  const date = ($('#nvDate') || {}).value || '';
+  const time = ($('#nvTime') || {}).value || '';
+  const phone = ($('#nvPhone') || {}).value ? $('#nvPhone').value.trim() : '';
+  const memo = ($('#nvMemo') || {}).value ? $('#nvMemo').value.trim() : '';
+  if (!name) { toast('손님 이름을 넣어 주세요'); return; }
+  if (!date || !time) { toast('날짜와 시간을 넣어 주세요'); return; }
+  const sel = $('#nvSvc');
+  const svcId = sel ? sel.value : '';
+  const svc = svcById(svcId);
+  const opt = sel ? sel.selectedOptions[0] : null;
+  const svcName = svc ? svc.name : (opt ? (opt.dataset.name || opt.textContent) : '시술');
+  let c = phone ? DB.customers.find(x => x.phone && x.phone.replace(/\D/g, '') === phone.replace(/\D/g, '')) : null;
+  if (!c) c = DB.customers.find(x => x.name === name);
+  if (!c) {
+    c = { id: uid('c'), name, phone, channel: '네이버', memo: '', points: 0, createdAt: Date.now(), gradeManual: null, tags: tagsFromNames(svcName) };
+    DB.customers.unshift(c);
+  }
+  const st = activeStaff()[0];
+  DB.bookings.push({
+    id: uid('b'), date, time, customerId: c.id, customerName: c.name,
+    serviceId: svc ? svc.id : null, serviceName: svcName, price: svc ? svc.price : 0,
+    staffId: st ? st.id : null, status: 'pending', memo, channel: '네이버', createdAt: Date.now(),
+  });
+  DB.naver.lastImport = `${dayLabel(date)} ${timeLabel(time)} · ${c.name}`;
+  S.naverParse = null; S.nvText = ''; S.bkDate = date;
+  save(); toast('네이버 예약을 예약 목록에 옮겼어요'); draw();
 };
 
 /* ═══════════════════════════════════════════════════════════
@@ -1218,13 +1483,17 @@ ACT['cust-open-from-cid'] = el => openSub('cust', { id: el.dataset.id });
    20. 사용 가이드
    ═══════════════════════════════════════════════════════════ */
 const GUIDE = [
-  ['처음 시작하기', '· 홈 위의 "1분 빠른 설정"에서 매장 이름, 영업시간, 온라인 예약 링크를 한 번에 정할 수 있어요.\n· 시술 메뉴는 [더보기 → 서비스 관리]에서 가격과 소요 시간을 고칠 수 있어요.\n· 샘플 손님과 예약으로 먼저 둘러보고 싶으면 [고객 → 가져오기]를 눌러 보세요.'],
-  ['예약 관리', '· [예약 → + 예약]으로 고객·시술·날짜·시간·담당을 골라 예약을 만듭니다.\n· 예약을 누르면 상태를 예정 / 완료 / 취소로 바꿀 수 있고, "결제하기"를 누르면 그 예약의 고객과 시술이 POS에 그대로 담겨요.\n· 결제가 끝나면 예약은 자동으로 완료로 바뀝니다.'],
-  ['POS 결제', '· 고객을 고르고(또는 워크인) 시술·상품·회원권을 담아요.\n· 결제 창에서 등급 할인, 쿠폰, 포인트, 직접 할인을 적용하고 결제 수단을 고른 뒤 아래 버튼을 오른쪽으로 밀면 결제가 끝나요.\n· 결제하면 매출·포인트·재방문율·통계가 바로 바뀌고, 고객의 등급도 자동으로 올라가요.'],
-  ['고객 · 등급 · 포인트', '· 고객은 이름·전화번호로 찾고 등급 칩으로 걸러 볼 수 있어요.\n· 등급은 누적 결제 금액이나 방문 횟수로 자동으로 정해지고, [등급 설정]에서 기준과 할인율을 바꿀 수 있어요.\n· 포인트 적립률과 최소 금액은 [포인트 적립 설정]에서 정해요.'],
-  ['쿠폰 · 회원권', '· [쿠폰 관리]에서 쿠폰을 만들고 고객에게 발급하면 POS 결제 때 고를 수 있어요.\n· [회원권 관리]에서 상품을 만들고 판매하면 고객에게 잔여 횟수가 생겨요. POS에서 시술을 담을 때 "회원권 1회 사용"을 누르면 그 시술이 0원이 되고 횟수가 하나 줄어요.'],
-  ['통계 · 세무 · 경비', '· [통계 분석]은 매출·예약·신규 고객 추이를 기간별로 보여 줘요.\n· [세무 관리]는 이번 분기 예상 부가세와 올해 종합소득세 간이 추정을 계산해요.\n· [경비 관리]에 지출을 적어 두면 카테고리별로 얼마를 썼는지 보여요.'],
-  ['데이터 · 백업', '· 데이터는 이 기기(브라우저)에만 저장돼요. 다른 기기로 옮기거나 보관하려면 [데이터 내보내기 → 전체 백업 파일]을 받아 두세요.\n· 앱처럼 쓰려면 사파리에서 공유 → "홈 화면에 추가"를 누르면 돼요.'],
+  ['처음 시작하기', '· 첫 화면에서 선생님을 고르고 4자리 비밀번호를 누르면 내 손님 수첩이 열려요.\n· 선생님마다 고객·예약·상담 기록이 따로 저장돼 서로 섞이지 않아요.\n· 새 선생님은 [첫 화면 → 새 선생님 등록]으로 추가하면 돼요.\n· 시술 메뉴는 [더보기 → 시술 메뉴]에서 바꿀 수 있어요.'],
+  ['오늘 (홈)', '· 맨 위에 오늘 날짜와 오늘 손님 수가 나와요.\n· 가장 큰 카드는 다음 손님이에요. 시술이 끝나면 [시술 완료 · 결제]를 누르세요.\n· 오늘의 줄에서 오늘 예약을 시간순으로 봐요.\n· 아래 연락할 때가 된 손님은 시술 주기(커트 6~8주, 뿌리염색 4~8주, 펌 2~4개월, 클리닉 3~4주, 남성커트 3~5주)로 자동 계산해요.'],
+  ['상담톡', '· 손님별 1:1 상담 기록이에요. 사진도 넣을 수 있어요.\n· 지금은 이 기기에만 저장돼요. 손님에게는 [손님 링크·문구 복사]로 카톡·문자에 붙여 넣어 보내요.\n· 실시간으로 주고받으려면 서버 연결이 필요해요.\n· 읽지 않은 상담은 홈과 대화 탭에 숫자로 표시돼요.'],
+  ['손님 카드', '· 손님을 누르면 지난 시술·배합, 전/후 사진, 알레르기, 다음 연락일을 한 화면에 봐요.\n· 사진 칸을 누르면 폰에서 사진을 바로 고를 수 있어요.\n· [지난번과 같음]을 누르면 지난 시술 내용을 복사해요.'],
+  ['네이버 예약', '· [예약 → 붙여넣기]에서 네이버 예약 알림 문자·메일을 붙여넣으면 날짜·시간·이름·시술을 읽어 예약으로 옮겨요.\n· 시간이 겹치면 경고가 떠요.\n· 심사 없이 스마트플레이스에 외부 예약 링크를 달는 방법과, 서버·제휴 승인 후 자동으로 받는 방법은 [더보기 → 네이버 예약 연동]에 정리했어요.'],
+  ['예약 관리', '· [예약 → + 예약]으로 고객·시술·날짜·시간·담당을 골라 예약을 만듭니다.\n· 예약을 누르면 상태를 예정 / 완료 / 취소로 바꿀 수 있고, 결제로 바로 이어집니다.'],
+  ['결제', '· 오늘 손님 카드의 [시술 완료 · 결제]나 고객 카드의 [결제하기]로 들어와 시술·상품·회원권을 담아요.\n· 결제 창에서 등급 할인, 쿠폰, 포인트, 직접 할인을 적용하고 결제 수단을 고른 뒤 밀어서 결제해요.'],
+  ['고객 · 등급 · 포인트', '· 고객은 이름·전화번호로 찾고 등급 칩으로 걸러 볼 수 있어요.\n· 등급은 누적 결제 금액이나 방문 횟수로 자동으로 정해지고, [더보기 → 등급 설정]에서 바꿀 수 있어요.'],
+  ['쿠폰 · 회원권', '· [더보기 → 쿠폰]에서 쿠폰을 만들고 고객에게 발급하면 POS 결제 때 고를 수 있어요.\n· [더보기 → 회원권]에서 상품을 만들고 판매하면 고객에게 잔여 횟수가 생겨요.'],
+  ['통계 · 세무 · 경비', '· [더보기 → 통계 분석]은 매출·예약·신규 고객 추이를 기간별로 보여 줘요.\n· [더보기 → 예측 분석]은 다음 달 예상 매출과 연락할 손님, 손님이 많은 요일·시간을 무료로 보여 줘요.'],
+  ['데이터 · 백업', '· 데이터는 이 기기(브라우저)에만 저장돼요. 폰을 바꾸거나 브라우저를 지우면 사라져요.\n· [더보기 → 설정] 맨 위에서 JSON 백업을 받고 복원할 수 있어요. CSV 내보내기도 있어요.'],
 ];
 PAGES.guide = {
   title: () => '사용 가이드',

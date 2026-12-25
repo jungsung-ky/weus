@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════
-   위어스 살롱 매니저 v5 · 핵심 (도구 · 햅틱 · 캐릭터 · 저장소 · 계산 · 라우터)
+   위어스 살롱 수첩 v6 · 핵심 (도구 · 햅틱 · 캐릭터 · 선생님 분리 저장소 · 계산 · 라우터)
    ═══════════════════════════════════════════════════════════ */
 'use strict';
 
@@ -208,9 +208,25 @@ function haptic(kind = 'tap') {
   return 'audio';
 }
 
-/* ── 저장소 ────────────────────────────────────────────── */
-const KEY = 'weus_v5';
+/* ── 저장소 · 선생님(디자이너)별 분리 ─────────────────── */
+const DES_KEY = 'weus_v6_designers';
+const SESSION_KEY = 'weus_v6_session';
+const DEFAULT_DESIGNERS = [
+  { id: 'd_seong', name: '정성군', role: '대표 원장', shop: '성균 정님의 샵', pin: '7778', sample: true },
+  { id: 'd_haneul', name: '김하늘', role: '디자이너', shop: '하늘 헤어', pin: '1111', sample: true },
+];
+let CUR = null;   // 지금 로그인한 선생님
 let DB = null;
+function getDesigners() {
+  try {
+    const raw = localStorage.getItem(DES_KEY);
+    if (raw) { const arr = JSON.parse(raw); if (Array.isArray(arr) && arr.length) return arr; }
+  } catch (_) {}
+  try { localStorage.setItem(DES_KEY, JSON.stringify(DEFAULT_DESIGNERS)); } catch (_) {}
+  return DEFAULT_DESIGNERS.slice();
+}
+function saveDesigners(list) { try { localStorage.setItem(DES_KEY, JSON.stringify(list)); } catch (_) {} }
+function dbKey(id) { return 'weus_v6_' + id; }
 
 function defaultGrades() {
   return [
@@ -234,10 +250,13 @@ function defaultServices() {
 }
 function freshDB() {
   const t = todayStr();
+  const who = CUR || { id: 'd_seong', name: '정성군', shop: '성균 정님의 샵' };
   return {
-    v: 5,
+    v: 6,
+    designerId: who.id,
+    designerName: who.name,
     createdAt: Date.now(),
-    shop: { name: '성균 정님의 샵', owner: '성균', phone: '', address: '', bizNo: '', memo: '' },
+    shop: { name: who.shop || (who.name + '님의 샵'), owner: who.name, phone: '', address: '', bizNo: '', memo: '' },
     hours: { open: '10:00', close: '20:00', closedDays: [0] },
     online: { enabled: false, slug: 'seonggyun', deposit: false, depositAmount: 10000, notice: '예약을 남겨 주시면 매장에서 확인 후 연락드려요.' },
     settings: { dark: false, font: 'normal', haptics: true, notif: true },
@@ -263,7 +282,8 @@ function freshDB() {
     branches: [],
     feedback: [],
     reviews: [],
-    naver: { linked: false, notice: '네이버 예약으로 들어온 예약은 매장 확인 후 확정됩니다.' },
+    naver: { linked: false, link: '', placeUrl: '', notice: '네이버 예약으로 들어온 예약은 매장 확인 후 확정됩니다.', lastImport: '' },
+    chats: [],
     alimtalk: {
       enabled: false,
       templates: [
@@ -288,33 +308,121 @@ function normalizeDB(d) {
   out.naver = Object.assign(base.naver, (d && d.naver) || {});
   out.callerId = Object.assign(base.callerId, (d && d.callerId) || {});
   if (d && d.alimtalk) out.alimtalk = Object.assign(base.alimtalk, d.alimtalk);
-  ['services', 'serviceCats', 'products', 'customers', 'bookings', 'payments', 'expenses', 'inventory', 'passes', 'customerPasses', 'coupons', 'issued', 'staff', 'grades', 'docs', 'branches', 'feedback', 'reviews'].forEach(k => { if (!Array.isArray(out[k])) out[k] = base[k]; });
-  out.v = 5;
+  ['services', 'serviceCats', 'products', 'customers', 'bookings', 'payments', 'expenses', 'inventory', 'passes', 'customerPasses', 'coupons', 'issued', 'staff', 'grades', 'docs', 'branches', 'feedback', 'reviews', 'chats'].forEach(k => { if (!Array.isArray(out[k])) out[k] = base[k]; });
+  out.v = 6;
   return out;
 }
 function persist() {
-  try { localStorage.setItem(KEY, JSON.stringify(DB)); return true; }
-  catch (_) { toast('이 기기의 저장 공간이 부족해요'); return false; }
+  if (!CUR) return false;
+  try { localStorage.setItem(dbKey(CUR.id), JSON.stringify(DB)); return true; }
+  catch (_) { toast('이 기기의 저장 공간이 부족해요 (사진이 많으면 저장이 안 될 수 있어요)'); return false; }
 }
-function loadDB() {
+function loadDB(id) {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(dbKey(id));
     if (raw) { const d = JSON.parse(raw); if (d) return normalizeDB(d); }
   } catch (_) {}
   const d = freshDB();
-  try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (_) {}
+  try { localStorage.setItem(dbKey(id), JSON.stringify(d)); } catch (_) {}
   return d;
 }
 const save = () => persist();
 
 /* ── 취향 설정 적용 ────────────────────────────────────── */
 function applyPrefs() {
+  if (!DB) return;
   const html = document.documentElement;
   html.dataset.theme = DB.settings.dark ? 'dark' : 'light';
   html.dataset.font = DB.settings.font || 'normal';
   const tc = DB.settings.dark ? '#0e1014' : '#f5f6f8';
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', tc);
+}
+
+/* ── 재방문 주기 · 상담톡 · 사진 (v6) ─────────────────── */
+const CYCLE_DAYS = { '커트': 49, '남성커트': 35, '뿌리염색': 42, '염색': 56, '펌': 84, '다운펌': 49, '클리닉': 28 };
+const CYCLE_LABEL = { '커트': '6~8주', '남성커트': '3~5주', '뿌리염색': '4~8주', '염색': '6~8주', '펌': '2~4개월', '다운펌': '6~8주', '클리닉': '3~4주' };
+function tagsFromNames(names) {
+  const out = [];
+  String(names || '').split(/[+,·/\n]/).forEach(n => {
+    const s = n.trim(); if (!s) return;
+    let t = null;
+    if (/뿌리/.test(s)) t = '뿌리염색';
+    else if (/다운펌/.test(s)) t = '다운펌';
+    else if (/펌/.test(s)) t = '펌';
+    else if (/클리닉/.test(s)) t = '클리닉';
+    else if (/염색|컬러/.test(s)) t = '염색';
+    else if (/커트/.test(s)) t = (/남성|가일|남자/.test(s) ? '남성커트' : '커트');
+    if (t && !out.includes(t)) out.push(t);
+  });
+  return out;
+}
+function tagsOfCustomer(c) {
+  if (!c) return [];
+  if (Array.isArray(c.tags) && c.tags.length) return c.tags.slice();
+  const ps = paymentsOf(c.id);
+  if (!ps.length) return [];
+  return tagsFromNames(ps[0].items.map(i => i.name).join(','));
+}
+function cycleDaysOf(c) {
+  const tags = tagsOfCustomer(c);
+  const ds = tags.map(t => CYCLE_DAYS[t]).filter(Boolean);
+  return ds.length ? Math.round(ds.reduce((a, b) => a + b, 0) / ds.length) : 42;
+}
+function nextContactOf(c) {
+  const a = custAgg(c.id);
+  if (!a.lastVisit) return null;
+  const cycle = cycleDaysOf(c);
+  const date = c.nextContact || addDays(a.lastVisit, cycle);
+  return { date, cycle, last: a.lastVisit, diff: monthsBetweenDays(todayStr(), date) };
+}
+function dueContacts(limit = 6) {
+  const t = todayStr();
+  const list = [];
+  DB.customers.forEach(c => {
+    const n = nextContactOf(c); if (!n) return;
+    if (n.date <= addDays(t, 7)) list.push({ c, n });
+  });
+  list.sort((a, b) => (a.n.date > b.n.date ? 1 : -1));
+  return list.slice(0, limit);
+}
+function agoPhrase(fromYmd, toYmd) {
+  const d = monthsBetweenDays(fromYmd, toYmd || todayStr());
+  if (d < 0) return `D-${Math.abs(d)}`;
+  if (d < 14) return `${d}일 전`;
+  if (d < 60) return `${Math.round(d / 7)}주 전`;
+  return `${Math.max(1, Math.round(d / 30))}개월 전`;
+}
+function lastTreatmentLine(c) {
+  if (c && c.recipe) return c.recipe;
+  const ps = paymentsOf(c.id);
+  if (!ps.length) return '';
+  return ps[0].items.filter(i => i.type !== 'pass').map(i => i.name).join(' + ');
+}
+function unreadChats() { return (DB.chats || []).reduce((a, ch) => a + (ch.unread || 0), 0); }
+function chatOfCustomer(cid) { return (DB.chats || []).find(ch => ch.customerId === cid) || null; }
+function chatTimeNow() { const d = new Date(); const h = d.getHours(); return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${p2(d.getMinutes())}`; }
+
+// 사진을 작게 줄여 dataURL 로 (저장 공간 절약)
+function fileToPhoto(file, cb) {
+  if (!file) return;
+  const fr = new FileReader();
+  fr.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const max = 720;
+        const sc = Math.min(1, max / Math.max(img.width, img.height));
+        const cv = document.createElement('canvas');
+        cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        cb(cv.toDataURL('image/jpeg', 0.72));
+      } catch (_) { cb(fr.result); }
+    };
+    img.onerror = () => cb(null);
+    img.src = fr.result;
+  };
+  fr.readAsDataURL(file);
 }
 
 /* ── 계산: 고객 · 등급 · 통계 ───────────────────────────── */
@@ -426,12 +534,27 @@ function loadSample() {
     ['조은비', '010-1122-3344', 4, '인스타그램', '뿌리염색 자주 함'],
     ['신하은', '010-2233-4455', 2, '워크인', '첫 방문 · 상담 예정'],
     ['오세훈', '010-3344-5566', 0, '네이버', '첫 방문 예약'],
+    ['박서윤', '010-5555-6666', 96, '인스타그램', '뿌리염색 자주 함 · 두피 예민'],
+    ['서지안', '010-6666-7777', 92, '네이버', '손상모 · 펌 주기 3개월'],
+    ['정다은', '010-7777-8888', 45, '지인소개', '클리닉 단골'],
   ].map(([name, phone, ago, channel, memo], i) => ({
     id: 'c' + (i + 1), name, phone, channel, memo, points: 0,
     createdAt: parseYmd(addDays(t, -ago)).getTime() + 3600000, gradeManual: null,
   }));
   const C = i => custs[i];
   const cname = i => custs[i].name, cid = i => custs[i].id;
+  // 사진 자리(예시 그림) · 시술 태그 · 배합 메모 · 알레르기
+  const samplePhoto = (label, c1, c2) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 380"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="300" height="380" fill="url(#g)"/><circle cx="150" cy="160" r="70" fill="#f6d7c6"/><path d="M80 160c0-62 30-98 70-98s70 36 70 98c0 26-8 44-16 54-6-42-18-68-54-68s-48 26-54 68c-8-10-16-28-16-54z" fill="${label === '후' ? '#b98d62' : '#2b2523'}"/><rect x="100" y="234" width="100" height="116" rx="22" fill="#ffffff" opacity=".82"/><text x="150" y="360" font-size="22" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="700">${label}</text></svg>`);
+  custs[0].tags = ['커트', '뿌리염색']; custs[0].recipe = '뿌리 7.0+7.1 / 3% / 애쉬 브라운'; custs[0].allergy = '염색약 알레르기 (가려움)';
+  custs[0].photos = { before: samplePhoto('전', '#8d93a1', '#4c5566'), after: samplePhoto('후', '#d6bda0', '#9b7a55') };
+  custs[1].tags = ['클리닉', '커트']; custs[1].recipe = '수분 클리닉 2제 · 열 6분'; custs[1].allergy = '';
+  custs[1].photos = { before: samplePhoto('전', '#9aa3ad', '#5a6674'), after: samplePhoto('후', '#c9e3e8', '#7aa9b5') };
+  custs[2].tags = ['남성커트', '다운펌']; custs[2].recipe = '옆미리 6mm · 다운펌 6분'; custs[2].allergy = ''; custs[2].photos = { before: '', after: '' };
+  custs[3].tags = ['펌']; custs[3].recipe = '젤리펌 2제 · 중간 물결'; custs[3].allergy = ''; custs[3].photos = { before: '', after: '' };
+  custs[4].tags = ['커트']; custs[4].recipe = '레이어드 1단계 · 앞머리 컬링'; custs[4].allergy = ''; custs[4].photos = { before: samplePhoto('전', '#a8a29b', '#6e675f'), after: samplePhoto('후', '#e2d2bf', '#b0936e') };
+  custs[11].tags = ['뿌리염색']; custs[11].recipe = '뿌리 5.5 / 6%'; custs[11].allergy = ''; custs[11].photos = { before: '', after: '' };
+  custs[12].tags = ['펌']; custs[12].recipe = '빌드펌 2제 · 손상모'; custs[12].allergy = ''; custs[12].photos = { before: '', after: '' };
+  custs[13].tags = ['클리닉']; custs[13].recipe = '단백질 클리닉'; custs[13].allergy = ''; custs[13].photos = { before: '', after: '' };
 
   const payments = [];
   const add = (ci, ago, time, items, opt) => payments.push(mkPay(cid(ci), cname(ci), ago, time, items, opt));
@@ -474,6 +597,10 @@ function loadSample() {
   // 오늘 결제 2건
   add(0, 0, '11:30', [item('레이어드 컷')]);
   add(1, 0, '15:00', [item('수분 클리닉')]);
+  // 3개월 이상 지난 손님 (연락할 때가 된 손님 예시)
+  add(11, 96, '14:00', [item('뿌리염색')]);
+  add(12, 92, '13:00', [item('소프트 젤리펌')]);
+  add(13, 45, '11:00', [item('수분 클리닉'), item('레이어드 컷')]);
   payments.sort((a, b) => (a.at < b.at ? 1 : -1));
 
   // 쿠폰
@@ -559,6 +686,22 @@ function loadSample() {
   ];
   DB.branches = [{ id: uid('br'), name: '위어스 성수점', owner: '김하늘', phone: '02-1234-5678', memo: '주 6일 영업' }];
   Object.assign(DB.checklist, { services: true, shop: true, hours: true, online: true, booking: true, sale: true });
+  // 상담톡 (샘플 대화 3곳)
+  const now = Date.now();
+  DB.chats = [
+    { id: 'ch1', customerId: cid(0), name: cname(0), memo: custs[0].memo, unread: 2, messages: [
+      { id: 'm1', from: 'me', type: 'text', text: '민지님, 지난번 레이어드 컷 잘 어울렸어요! 다음에 뿌리염색 할 때 보여 주세요.', time: '어제 오후 3:10', at: now - 86400000 * 1 },
+      { id: 'm2', from: 'cust', type: 'text', text: '원장님, 다음 주 화요일 오후에 뿌리염색 가능할까요?', time: '오전 8:12', at: now - 3600000 * 2 },
+      { id: 'm3', from: 'cust', type: 'text', text: '가격은 그대로예요?', time: '오전 8:15', at: now - 3600000 },
+    ] },
+    { id: 'ch2', customerId: cid(4), name: cname(4), memo: custs[4].memo, unread: 1, messages: [
+      { id: 'm4', from: 'cust', type: 'text', text: '안녕하세요! 지난번보다 조금만 짧게 잘라 주실 수 있을까요?', time: '어제 오후 7:40', at: now - 86400000 },
+    ] },
+    { id: 'ch3', customerId: cid(2), name: cname(2), memo: custs[2].memo, unread: 0, messages: [
+      { id: 'm5', from: 'me', type: 'text', text: '준호님, 옆미리 다운펌 하고 한 달쯤 지나서 한 번 더 와 주세요.', time: '3일 전 오후 1:20', at: now - 86400000 * 3 },
+      { id: 'm6', from: 'cust', type: 'text', text: '네 이번 주 금요일 저녁에 갈게요!', time: '3일 전 오후 1:35', at: now - 86400000 * 3 },
+    ] },
+  ];
   DB.builtinSample = true;
   save();
 }
@@ -662,14 +805,15 @@ function draw(anim = false) {
 function drawTabbar() {
   const tb = $('#tabbar');
   const todayBk = DB.bookings.filter(b => b.date === todayStr() && b.status === 'pending').length;
+  const unread = unreadChats();
   tb.innerHTML = [
-    ['home', '홈', 'home', 0],
-    ['book', '예약', 'cal', todayBk],
-    ['pay', '결제', 'card', 0],
+    ['home', '오늘', 'home', 0],
+    ['chat', '대화', 'chat', unread],
     ['cust', '고객', 'users', 0],
+    ['book', '예약', 'cal', todayBk],
     ['more', '더보기', 'grid', 0],
   ].map(([id, label, ic, n]) => `
-    <button type="button" data-act="tab" data-tab="${id}" ${S.tab === id ? 'aria-current="page"' : ''}>
+    <button type="button" data-act="tab" data-tab="${id}" ${S.tab === id || (id === 'home' && S.tab === 'pay') ? 'aria-current="page"' : ''}>
       <span class="tb-ic">${icon(ic)}${n ? `<span class="dot">${n}</span>` : ''}</span><span>${label}</span>
     </button>`).join('');
 }
@@ -706,6 +850,46 @@ ACT['tab'] = el => goTab(el.dataset.tab);
 ACT['back'] = () => backSub();
 ACT['sheet-close'] = () => closeSheet();
 ACT.toast = el => toast(el.dataset.msg || '');
+ACT['gate-pick'] = el => { gatePick = el.dataset.id; pinBuf = ''; pinErr = ''; showGate(); };
+ACT['gate-back'] = () => { gatePick = null; pinBuf = ''; pinErr = ''; showGate(); };
+ACT['pin-key'] = el => {
+  const k = el.dataset.k;
+  if (k === 'clear') pinBuf = '';
+  else if (k === 'back') pinBuf = pinBuf.slice(0, -1);
+  else if (pinBuf.length < 4) pinBuf += k;
+  pinErr = '';
+  if (pinBuf.length === 4) { showGate(); setTimeout(tryUnlock, 120); return; }
+  showGate();
+};
+ACT['gate-add'] = () => {
+  openSheet('새 선생님 등록', `<p class="lead">이 기기에서 이 선생님만의 수첩을 따로 만듭니다.</p>
+    <form id="shf" novalidate>
+      <label class="f"><span>이름</span><input name="name" placeholder="예) 이지은"></label>
+      <div class="two">
+        <label class="f"><span>직함</span><input name="role" value="디자이너"></label>
+        <label class="f"><span>매장 이름</span><input name="shop" placeholder="예) 지은 헤어"></label>
+      </div>
+      <div class="two">
+        <label class="f"><span>4자리 비밀번호</span><input name="pin" inputmode="numeric" maxlength="4" placeholder="0000"></label>
+        <label class="f"><span>한 번 더</span><input name="pin2" inputmode="numeric" maxlength="4" placeholder="0000"></label>
+      </div>
+      <div class="ft"><button type="button" class="btn" data-act="sheet-close">취소</button><button type="submit" class="btn main">만들기</button></div>
+    </form>`, fd => {
+    const name = String(fd.get('name') || '').trim();
+    const pin = String(fd.get('pin') || '').trim(), pin2 = String(fd.get('pin2') || '').trim();
+    if (!name) { toast('이름을 넣어 주세요'); return false; }
+    if (!/^\d{4}$/.test(pin)) { toast('비밀번호는 숫자 4자리로 넣어 주세요'); return false; }
+    if (pin !== pin2) { toast('비밀번호가 서로 달라요'); return false; }
+    const list = getDesigners();
+    const d = { id: uid('d'), name, role: String(fd.get('role') || '디자이너').trim() || '디자이너', shop: String(fd.get('shop') || '').trim() || (name + '님의 샵'), pin, sample: false };
+    list.push(d); saveDesigners(list);
+    closeSheet(); toast('선생님을 등록했어요');
+    gatePick = d.id; openDesigner(d.id);
+  });
+};
+ACT['lock'] = () => lockApp();
+ACT['switch-designer'] = () => lockApp();
+ACT['go-home'] = () => goTab('home');
 
 let pdTimer = null;
 document.addEventListener('pointerdown', ev => {
@@ -756,17 +940,93 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 }
 
 /* ── 부팅 ──────────────────────────────────────────────── */
-function boot() {
-  DB = loadDB();
+/* ── 첫 화면: 선생님 고르기 · 4자리 PIN ─────────────────── */
+let gatePick = null, pinBuf = '', pinErr = '';
+function showGate() {
+  const g = $('#gate'); if (!g) return;
+  g.hidden = false;
+  const list = getDesigners();
+  if (!gatePick) {
+    g.innerHTML = `<div class="gate">
+      <div class="gate-top">${chari(72, 'idle')}<h1>위어스 살롱 수첩</h1><p>선생님을 고르면 내 손님 수첩이 열려요</p></div>
+      <div class="gate-list">
+        ${list.map(d => `<button class="gate-des" data-act="gate-pick" data-id="${e(d.id)}">
+          <span class="gate-av">${initialOf(d.name)}</span>
+          <span class="w"><b>${e(d.name)}</b><p>${e(d.role || '디자이너')}${d.shop ? ' · ' + e(d.shop) : ''}</p></span>
+          ${icon('chev', 'chev')}
+        </button>`).join('')}
+      </div>
+      <button class="btn line full" data-act="gate-add">${icon('plus')}새 선생님 등록</button>
+      <p class="gate-note">선생님마다 4자리 비밀번호가 따로 있어요.<br>고객·예약·상담 기록은 선생님끼리 섞이지 않아요.</p>
+      <p class="gate-note">샘플: 정성군 7778 · 김하늘 1111<br>서버에 연결하면 여러 기기에서도 같은 데이터를 봅니다.</p>
+    </div>`;
+    return;
+  }
+  const d = list.find(x => x.id === gatePick);
+  if (!d) { gatePick = null; return showGate(); }
+  g.innerHTML = `<div class="gate">
+    <div class="gate-top">${chari(64, 'idle')}<h1>${e(d.name)}</h1><p>${e(d.role || '디자이너')} · 비밀번호 4자리를 눌러 주세요</p></div>
+    <div class="pin-dots">${[0, 1, 2, 3].map(i => `<i class="${pinBuf.length > i ? 'on' : ''}"></i>`).join('')}</div>
+    <p class="pin-err" id="pinErr">${pinErr ? e(pinErr) : ''}</p>
+    <div class="pin-pad">
+      ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-act="pin-key" data-k="${n}">${n}</button>`).join('')}
+      <button class="sub" data-act="pin-key" data-k="clear">지움</button>
+      <button data-act="pin-key" data-k="0">0</button>
+      <button class="sub" data-act="pin-key" data-k="back">←</button>
+    </div>
+    <button class="btn line full" style="margin-top:18px" data-act="gate-back">다른 선생님 고르기</button>
+  </div>`;
+}
+function tryUnlock() {
+  const d = getDesigners().find(x => x.id === gatePick);
+  if (!d) return;
+  if (pinBuf === String(d.pin)) {
+    pinBuf = ''; pinErr = '';
+    try { localStorage.setItem(SESSION_KEY, d.id); } catch (_) {}
+    openDesigner(d.id);
+  } else {
+    pinErr = '비밀번호가 맞지 않아요. 다시 눌러 주세요.';
+    pinBuf = ''; haptic('error');
+    showGate();
+  }
+}
+function openDesigner(id, first = false) {
+  const list = getDesigners();
+  const d = list.find(x => x.id === id);
+  if (!d) { gatePick = null; return showGate(); }
+  CUR = d; gatePick = null; pinBuf = ''; pinErr = '';
+  const existing = localStorage.getItem(dbKey(id));
+  DB = loadDB(id);
+  // 샘플 선생님을 처음 열면 바로 체험할 수 있게 예시 손님을 채워 둔다
+  if (!existing && d.sample) {
+    loadSample();
+    const nameMap = id === 'd_haneul' ? '하늘 헤어' : '성균 정님의 샵';
+    DB.shop.name = nameMap; DB.shop.owner = d.name; save();
+  }
+  const gate = $('#gate'); if (gate) gate.hidden = true;
   applyPrefs();
+  if (!history.state) history.replaceState({ tab: 'home', sub: null, params: {} }, '');
+  S.tab = 'home'; S.sub = null; S.params = {};
+  prevOverKey = null;
+  draw(false);
+  if (first) setTimeout(() => { const b = $('#boot'); if (b) { b.classList.add('off'); setTimeout(() => b.remove(), 500); } }, 300);
+}
+function lockApp() {
+  try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
+  CUR = null; DB = null; S.sub = null; S.tab = 'home'; gatePick = null; pinBuf = ''; pinErr = '';
+  showGate();
+}
+
+function boot() {
   const b = $('#boot');
   if (b) {
     b.insertAdjacentHTML('afterbegin', chari(84, 'idle'));
     setTimeout(() => b.classList.add('off'), 380);
     setTimeout(() => b.remove(), 900);
   }
-  if (!history.state) history.replaceState({ tab: 'home', sub: null, params: {} }, '');
-  prevOverKey = null;
-  draw(false);
+  let sid = null;
+  try { sid = localStorage.getItem(SESSION_KEY); } catch (_) {}
+  if (sid && getDesigners().some(d => d.id === sid)) { openDesigner(sid, true); }
+  else { showGate(); if (b) setTimeout(() => { b.classList.add('off'); setTimeout(() => b.remove(), 500); }, 380); }
 }
 document.addEventListener('DOMContentLoaded', boot);

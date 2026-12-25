@@ -1,14 +1,14 @@
 {
-  "name": "위어스 살롱 매니저",
+  "name": "위어스 살롱 수첩",
   "short_name": "위어스",
-  "description": "살롱 예약·고객·POS 결제·매출 관리를 한곳에서",
+  "description": "헤어 디자이너의 오늘 손님 수첩 · 예약·상담·시술 기록·결제",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f5f6f8",
-  "theme_color": "#f5f6f8",
+  "background_color": "#f7f8fa",
+  "theme_color": "#f7f8fa",
   "icons": [
     {
       "src": "icon-192.png",
