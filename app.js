@@ -56,8 +56,8 @@ const deltaHtml = (cur, base) => {
   const p = pct(cur, base);
   if (p === null) return `<div class="delta">전월 대비 —</div>`;
   const cls = p > 0 ? 'up' : p < 0 ? 'down' : '';
-  const arrow = p > 0 ? '▲' : p < 0 ? '▼' : '■';
-  return `<div class="delta ${cls}">${arrow} ${Math.abs(p)}% 전월 대비</div>`;
+  const arrow = p > 0 ? '▲ ' : p < 0 ? '▼ ' : '';
+  return `<div class="delta ${cls}">${arrow}${Math.abs(p)}% 전월 대비</div>`;
 };
 const phoneFmt = v => { const d = String(v || '').replace(/\D/g, ''); if (d.length === 11) return `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}`; if (d.length === 10) return `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`; return String(v || ''); };
 

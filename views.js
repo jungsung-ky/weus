@@ -97,10 +97,10 @@ TABS.home = () => {
 
   <div class="sec-t"><h2>빠른 메뉴</h2></div>
   <div class="quick-grid">
-    <button data-act="new-booking"><span class="qi">${icon('cal')}</span>예약 추가</button>
-    <button data-act="go-pay"><span class="qi v">${icon('card')}</span>결제 시작</button>
-    <button data-act="open-online"><span class="qi g">${icon('globe')}</span>온라인 예약</button>
-    <button data-act="new-customer"><span class="qi a">${icon('user')}</span>고객 추가</button>
+    <button data-act="new-booking" aria-label="예약 추가"><span class="qi">${icon('cal')}</span>예약 추가</button>
+    <button data-act="go-pay" aria-label="결제 시작"><span class="qi v">${icon('card')}</span>결제 시작</button>
+    <button data-act="open-online" aria-label="온라인 예약"><span class="qi g">${icon('globe')}</span>온라인 예약</button>
+    <button data-act="new-customer" aria-label="고객 추가"><span class="qi a">${icon('user')}</span>고객 추가</button>
   </div>
 
   <div class="sum3">
