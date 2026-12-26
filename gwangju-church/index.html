@@ -867,6 +867,42 @@ textarea.field{resize:none;line-height:1.65;min-height:150px;overflow:hidden}
   .libtabs-dots span,.swipe-hint{color:#A79C88}
 }
 
+
+/* ═════════ 신자 관리 앱 (관리자 전용) ═════════ */
+.t-rust{background:#6E4A2A}
+.mc-card{position:relative;display:flex;align-items:center;gap:11px;width:100%;min-height:70px;padding:12px 14px;text-align:left;background:var(--paper);border:1px solid var(--line-soft);border-radius:18px;box-shadow:0 6px 16px rgba(90,70,30,.06);cursor:pointer}
+.mc-card + .mc-card{margin-top:8px}
+.mc-card:active{transform:scale(.985)}
+.mc-av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-weight:800;font-size:17px;color:#F7E5B7;background:linear-gradient(180deg,#2A4169,#16253F)}
+.mc-main{flex:1;min-width:0}
+.mc-name{display:block;font-family:var(--serif);font-weight:800;font-size:18px;color:#241F19;word-break:keep-all}
+.mc-name small{font-family:var(--sans);font-size:12.5px;font-weight:700;color:#6A5F50;margin-left:5px}
+.mc-sub{display:block;margin-top:2px;font-size:13px;font-weight:600;color:#5B5142;word-break:keep-all}
+.mc-tag{flex:none;padding:4px 9px;border-radius:999px;background:rgba(28,71,80,.10);color:#1C4750;font-size:11.5px;font-weight:800}
+.bud-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border-radius:14px;background:var(--paper);border:1px solid var(--line-soft)}
+.bud-row + .bud-row{margin-top:7px}
+.bud-l{min-width:0}
+.bud-l b{display:block;font-size:15.5px;font-weight:800;color:#241F19;word-break:keep-all}
+.bud-l span{display:block;margin-top:2px;font-size:12.5px;font-weight:600;color:#5B5142}
+.bud-v{flex:none;font-family:var(--serif);font-weight:800;font-size:17px;white-space:nowrap}
+.bud-v.in{color:#1D6B45}.bud-v.out{color:#8E2B2B}
+.bud-sum{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:4px}
+.bud-box{padding:12px 8px;border-radius:16px;background:var(--paper);border:1px solid var(--line-soft);text-align:center}
+.bud-box small{display:block;font-size:11.5px;font-weight:800;color:#6A5F50;letter-spacing:.01em}
+.bud-box b{display:block;margin-top:4px;font-family:var(--serif);font-size:16px;font-weight:800;color:var(--navy);word-break:keep-all}
+.bud-box.in b{color:#1D6B45}.bud-box.out b{color:#8E2B2B}
+.bud-chart{display:flex;align-items:flex-end;gap:9px;height:110px;margin-top:8px;padding:10px 12px;border-radius:16px;background:var(--paper);border:1px solid var(--line-soft)}
+.bud-chart .bc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
+.bud-chart .bc i{width:100%;max-width:26px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#C9A227,#8A6420);display:block;min-height:3px}
+.bud-chart .bc span{font-size:10.5px;font-weight:800;color:#6A5F50;white-space:nowrap}
+@media (prefers-color-scheme:dark){
+  .mc-name,.bud-l b{color:#F1EAD9}
+  .mc-sub,.bud-l span,.bud-box small,.bud-chart .bc span{color:#A79C88}
+  .mc-tag{background:rgba(240,216,152,.14);color:#F0D898}
+  .bud-box b{color:#F3E3B8}.bud-box.in b{color:#9FE0B0}.bud-box.out b{color:#F0A8A8}
+  .bud-v.in{color:#9FE0B0}.bud-v.out{color:#F0A8A8}
+}
+
 </style>
 </head>
 <body>
@@ -1031,6 +1067,17 @@ textarea.field{resize:none;line-height:1.65;min-height:150px;overflow:hidden}
           </svg>
         </span>
         <span class="lbl">신도 문자 보내기</span>
+      </button>
+
+      <button class="appicon" data-screen="members" type="button" aria-label="신자 관리">
+        <span class="icon-tile t-rust">
+          <svg viewBox="0 0 40 40" fill="none" stroke="#F1D48C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="15" cy="14.6" r="4.6"/><path d="M6.6 31.4c0-4.8 3.8-7.9 8.4-7.9s8.4 3.1 8.4 7.9"/>
+            <circle cx="27.6" cy="16.6" r="3.6" stroke-width="1.4"/><path d="M25.2 23.8c3.9-.6 8 2 8 7.2" stroke-width="1.4"/>
+            <path d="M31.2 7.2v5.2M28.6 9.8h5.2" stroke-width="1.5"/>
+          </svg>
+        </span>
+        <span class="lbl">신자 관리</span>
       </button>
 
       <button class="appicon" data-screen="me" type="button" aria-label="내 정보">
@@ -4199,6 +4246,267 @@ function smsScreen(){
   };
 }
 
+
+/* ═════════ 신자 관리 앱 (관리자 전용) — 신자 카드 · 사목 기록 · 일정 · 예산 ═════════ */
+var uiMemTab = 'cards', uiBudMonth = '';
+function parseJsonBody(p){ try{ var o = JSON.parse(p.body); return (o && typeof o === 'object') ? o : {}; }catch(e){ return {}; } }
+function memCards(){
+  var list = [];
+  (state.members || []).forEach(function(m){
+    if(!m || !m.name) return;
+    list.push({ id:'mb:' + (m.id || m.phone || m.name), name:m.name, bap:(m.baptismal_name || m.baptismal || ''), phone:(m.phone || m.phone_masked || ''), addr:m.address || '', dist:(m.district || '') + (m.ban ? ' ' + m.ban : ''), stage:'신자', memo:m.note || '', src:'member' });
+  });
+  postsByCat('신자카드').forEach(function(p){
+    var d = parseJsonBody(p);
+    list.push({ id:p.id, name:d.name || p.title, bap:d.baptismal || '', phone:d.phone || '', addr:d.address || '', dist:d.district || '', stage:d.stage || '예비신자', memo:d.memo || '', src:'card' });
+  });
+  return list;
+}
+function memRecords(){ return postsByCat('사목기록'); }
+function memSched(){ return postsByCat('사목일정').slice().sort(function(a,b){ var da=parseJsonBody(a).date||a.date, db=parseJsonBody(b).date||b.date; return String(da).localeCompare(String(db)); }); }
+function budItems(){ return postsByCat('예산').map(function(p){ var d=parseJsonBody(p); return { id:p.id, src:p.src, date:d.date || p.date || '', kind:d.kind || '수입', cat:d.cat || '기타', amount:Number(d.amount || 0), memo:d.memo || '' }; }); }
+function won(n){ n = Math.round(Number(n) || 0); var s = String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); return (n < 0 ? '-' : '') + s + '원'; }
+function budMonthOf(it){ return String(it.date || '').slice(0, 7); }
+function membersScreen(){
+  return {
+    title:'신자 관리', tone:'t-rust', svg: ICON.members || '',
+    render: function(){
+      if(!isAdmin()){
+        return '<div class="sc-hero" style="--tint:rgba(110,74,42,.22)">' + iconTile('members') +
+          '<h2>신자 관리</h2><p>신부님·성당 담당자가 신자와 예비신자 카드, 사목 기록, 일정, 예산을 관리하는 곳이에요.</p>' + statusNote() + '</div>' +
+          '<div class="wrap"><div class="choir-empty"><b>관리자만 볼 수 있어요</b><span>성당 관리자(신부님·담당자)가 아이디와 비밀번호로 로그인하면 신자 카드와 사목 기록, 일정, 예산 관리를 쓸 수 있어요.</span></div>' +
+          '<div style="height:14px"></div><button class="btn btn-primary" type="button" id="memAdminLogin">' + ADM_LOCK_SVG + '관리자 로그인</button></div>';
+      }
+      var h = '<div class="sc-hero" style="--tint:rgba(110,74,42,.22)">' + iconTile('members') +
+        '<h2>신자 관리</h2><p>신자·예비신자 카드, 방문·상담·교육 기록, 일정, 이번 달 헌금과 예산을 한곳에서 관리해요. (관리자 전용)</p>' + statusNote() + '</div>' +
+        '<div class="wrap">' +
+        '<div class="seg" role="tablist" aria-label="신자 관리 메뉴">' +
+          '<button type="button" class="' + (uiMemTab === 'cards' ? 'on' : '') + '" data-memtab="cards">신자 카드</button>' +
+          '<button type="button" class="' + (uiMemTab === 'records' ? 'on' : '') + '" data-memtab="records">사목 기록</button>' +
+          '<button type="button" class="' + (uiMemTab === 'sched' ? 'on' : '') + '" data-memtab="sched">일정</button>' +
+          '<button type="button" class="' + (uiMemTab === 'budget' ? 'on' : '') + '" data-memtab="budget">예산</button>' +
+        '</div>';
+      if(uiMemTab === 'cards') h += memCardsHTML();
+      else if(uiMemTab === 'records') h += memRecordsHTML();
+      else if(uiMemTab === 'sched') h += memSchedHTML();
+      else h += memBudgetHTML();
+      return h + '</div>';
+    },
+    after: function(){
+      var lg = document.getElementById('memAdminLogin');
+      if(lg) lg.addEventListener('click', function(){ haptic(8); askPin(function(){ lsSet('gj_entry','admin'); updateModeChip(); loadMembers().then(function(){ if(state.screen) renderScreen(); }); }); });
+    }
+  };
+}
+function memCardsHTML(){
+  var cards = memCards();
+  var h = '<div class="section-h"><h3>신자 · 예비신자 카드</h3><span>' + cards.length + '명</span></div>';
+  if(!cards.length) h += '<div class="choir-empty"><b>아직 신자 카드가 없어요</b><span>아래 ‘신자 카드 추가’로 이름·연락처·과정을 적어 두면 여기에 쌓여요.</span></div>';
+  cards.forEach(function(c){
+    h += '<button class="mc-card" type="button" data-memcard="' + esc(c.id) + '">' +
+      '<span class="mc-av">' + esc(String(c.name).slice(0,1)) + '</span>' +
+      '<span class="mc-main"><span class="mc-name">' + esc(c.name) + (c.bap ? '<small>' + esc(c.bap) + '</small>' : '') + '</span>' +
+      '<span class="mc-sub">' + (c.phone ? esc(c.phone) + ' · ' : '') + (c.dist ? esc(c.dist) + ' · ' : '') + (c.memo ? esc(String(c.memo).slice(0, 24)) : (c.addr ? esc(c.addr) : '메모 없음')) + '</span></span>' +
+      '<span class="mc-tag">' + esc(c.stage) + '</span></button>';
+  });
+  h += '<div class="admin-row"><button class="btn btn-primary" type="button" data-add-memcard>＋ 신자 카드 추가</button></div>';
+  h += '<p class="src-line">회원가입으로 들어온 신도 명단도 함께 보여요. 카드는 성당 서버에 저장돼 다시 열어도 그대로 유지돼요.</p>';
+  return h;
+}
+function memRecordsHTML(){
+  var list = memRecords();
+  var h = '<div class="section-h"><h3>방문 · 상담 · 교육 기록</h3><span>' + list.length + '건</span></div>';
+  if(!list.length) h += '<div class="choir-empty"><b>아직 기록이 없어요</b><span>방문·상담·교육 기록을 남기면 여기에 날짜순으로 쌓여요.</span></div>';
+  list.forEach(function(p){
+    var d = parseJsonBody(p);
+    h += '<div class="bud-row" style="display:block"><div class="bud-l"><b>' + esc(d.who || p.title || '기록') + ' · ' + esc(d.kind || '상담') + '</b><span>' + esc(d.date || p.date || '') + '</span></div><p style="margin:6px 0 0;font-size:15px;line-height:1.6;color:#3A332A;word-break:keep-all">' + esc(d.text || p.body || '') + '</p></div>';
+  });
+  h += '<div class="admin-row"><button class="btn btn-primary" type="button" data-add-memrecord>＋ 사목 기록 남기기</button></div>';
+  return h;
+}
+function memSchedHTML(){
+  var list = memSched();
+  var h = '<div class="section-h"><h3>일정 — 미사 · 교육 · 모임</h3><span>' + list.length + '개</span></div>';
+  if(!list.length) h += '<div class="choir-empty"><b>아직 일정이 없어요</b><span>미사·교육·모임 일정을 적어 두면 날짜순으로 보여요.</span></div>';
+  list.forEach(function(p){
+    var d = parseJsonBody(p);
+    h += '<div class="bud-row"><div class="bud-l"><b>' + esc(d.title || p.title || '일정') + '</b><span>' + esc(d.date || p.date || '') + (d.time ? ' · ' + esc(d.time) : '') + (d.place ? ' · ' + esc(d.place) : '') + (d.kind ? ' · ' + esc(d.kind) : '') + '</span></div>' +
+      '<button class="btn btn-outline btn-sm" type="button" style="width:auto;flex:none;min-height:38px;padding:0 12px;font-size:13px" data-sched-sms="' + esc(p.id) + '">문자 초안</button></div>';
+  });
+  h += '<div class="admin-row"><button class="btn btn-primary" type="button" data-add-memsched>＋ 일정 추가</button></div>';
+  return h;
+}
+function memBudgetHTML(){
+  var all = budItems();
+  var months = {};
+  all.forEach(function(it){ var m = budMonthOf(it); if(m) months[m] = 1; });
+  var curM = ymd().slice(0, 7);
+  if(!uiBudMonth) uiBudMonth = curM;
+  var ms = Object.keys(months).sort().reverse();
+  if(ms.indexOf(curM) < 0) ms.unshift(curM);
+  var list = all.filter(function(it){ return budMonthOf(it) === uiBudMonth; }).sort(function(a,b){ return String(b.date).localeCompare(String(a.date)); });
+  var inc = 0, out = 0;
+  list.forEach(function(it){ if(it.kind === '지출') out += it.amount; else inc += it.amount; });
+  var h = '<div class="section-h"><h3>예산 관리</h3><span>' + esc(uiBudMonth) + '</span></div>' +
+    '<div class="bud-sum"><div class="bud-box in"><small>이번 달 수입</small><b>' + won(inc) + '</b></div>' +
+    '<div class="bud-box out"><small>이번 달 지출</small><b>' + won(out) + '</b></div>' +
+    '<div class="bud-box"><small>잔액</small><b>' + won(inc - out) + '</b></div></div>';
+  // 월별 추이 (최근 6개월)
+  var trend = [];
+  for(var i = 5; i >= 0; i--){
+    var d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i);
+    var m = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+    var net = 0; all.forEach(function(it){ if(budMonthOf(it) === m) net += (it.kind === '지출' ? -it.amount : it.amount); });
+    trend.push({ m: m, net: net });
+  }
+  var maxV = 1; trend.forEach(function(t){ maxV = Math.max(maxV, Math.abs(t.net)); });
+  h += '<div class="section-h"><h3>월별 추이</h3><span>최근 6개월 순수입</span></div><div class="bud-chart">' + trend.map(function(t){
+    var pct = Math.max(4, Math.round(Math.abs(t.net) / maxV * 78));
+    return '<div class="bc"><i style="height:' + pct + '%;' + (t.net < 0 ? 'background:linear-gradient(180deg,#C96A6A,#8E2B2B)' : '') + '"></i><span>' + (+t.m.slice(5)) + '월</span></div>';
+  }).join('') + '</div>';
+  h += '<div class="section-h"><h3>' + esc(uiBudMonth) + ' 내역</h3><span>' + list.length + '건</span></div>';
+  if(!list.length) h += '<div class="choir-empty"><b>이 달 내역이 없어요</b><span>헌금(현금·계좌·온라인)과 지출을 기록해 보세요.</span></div>';
+  list.forEach(function(it){
+    h += '<div class="bud-row"><div class="bud-l"><b>' + esc(it.cat) + (it.memo ? ' · ' + esc(it.memo) : '') + '</b><span>' + esc(it.date) + '</span></div><span class="bud-v ' + (it.kind === '지출' ? 'out' : 'in') + '">' + (it.kind === '지출' ? '-' : '+') + won(it.amount) + '</span></div>';
+  });
+  h += '<div class="admin-row"><button class="btn btn-primary" type="button" data-add-budget>＋ 수입·지출 기록</button></div>';
+  h += '<p class="src-line">금액은 성당 서버에 저장돼요. 헌금은 현금·계좌·온라인으로 나누어 기록할 수 있어요.</p>';
+  return h;
+}
+function openMemCard(cardId){
+  var c = null; memCards().forEach(function(x){ if(String(x.id) === String(cardId)) c = x; });
+  if(!c) return;
+  var phone = String(c.phone || '').replace(/[^0-9]/g, '');
+  openSheet(
+    '<div class="sheet-head"><h3 id="sheetTitle">' + esc(c.name) + (c.bap ? ' · ' + esc(c.bap) : '') + '</h3><button class="sheet-x" type="button" data-close-sheet aria-label="닫기">' + X_SVG + '</button></div>' +
+    '<div class="bud-row"><div class="bud-l"><b>과정 · 단계</b><span>' + esc(c.stage || '예비신자') + '</span></div></div>' +
+    (c.phone ? '<div class="bud-row"><div class="bud-l"><b>연락처</b><span>' + esc(c.phone) + '</span></div></div>' : '') +
+    (c.addr ? '<div class="bud-row"><div class="bud-l"><b>주소</b><span>' + esc(c.addr) + '</span></div></div>' : '') +
+    (c.dist ? '<div class="bud-row"><div class="bud-l"><b>구역·반</b><span>' + esc(c.dist) + '</span></div></div>' : '') +
+    (c.memo ? '<div class="bud-row"><div class="bud-l"><b>메모</b><span>' + esc(c.memo) + '</span></div></div>' : '') +
+    '<div class="ed-actions" style="margin-top:12px">' +
+      (c.src === 'member' ? '<button class="btn btn-outline" type="button" id="mcToSms">문자 보내기</button>' : '') +
+      '<button class="btn btn-primary" type="button" id="mcRec">기록 남기기</button>' +
+    '</div>'
+  );
+  var sms = document.getElementById('mcToSms');
+  if(sms) sms.addEventListener('click', function(){
+    closeSheet();
+    var d = lsGet('gj_sms_drafts', []); if(!Array.isArray(d)) d = [];
+    toast('신도 문자 보내기에서 ‘' + c.name + '’ 님에게 보낼 초안을 만들어 주세요', 2600);
+    closeScreen(); setTimeout(function(){ openScreen('sms'); }, 200);
+  });
+  document.getElementById('mcRec').addEventListener('click', function(){ closeSheet(); openMemRecordForm(c.name); });
+}
+function openMemCardForm(){
+  openSheet(
+    '<div class="sheet-head"><h3 id="sheetTitle">신자 카드 추가</h3><button class="sheet-x" type="button" data-close-sheet aria-label="닫기">' + X_SVG + '</button></div>' +
+    '<div class="sheet-form">' +
+    '<label class="field-label" for="mcName">이름</label><input class="field" id="mcName" type="text" placeholder="예) 홍길동">' +
+    '<label class="field-label" for="mcBap" style="margin-top:10px">세례명 (선택)</label><input class="field" id="mcBap" type="text" placeholder="예) 안나 · 예비신자면 비워 두세요">' +
+    '<label class="field-label" for="mcPhone" style="margin-top:10px">연락처 (선택)</label><input class="field" id="mcPhone" type="tel" inputmode="tel" placeholder="010-0000-0000">' +
+    '<label class="field-label" for="mcStage" style="margin-top:10px">과정 · 단계</label>' +
+    '<select class="field" id="mcStage"><option>예비신자 이전</option><option selected>예비신자</option><option>세례 준비</option><option>세례 받음</option><option>견진 준비</option><option>신자</option></select>' +
+    '<label class="field-label" for="mcMemo" style="margin-top:10px">메모 (선택)</label><input class="field" id="mcMemo" type="text" placeholder="예) 2구역 · 성가대 관심">' +
+    '<div class="ed-actions" style="margin-top:14px"><button class="btn btn-outline" type="button" data-close-sheet>취소</button><button class="btn btn-primary" type="button" id="mcSave">저장하기</button></div></div>'
+  );
+  document.getElementById('mcSave').addEventListener('click', function(){
+    var btn = this;
+    var name = document.getElementById('mcName').value.trim();
+    if(!name){ toast('이름을 적어 주세요'); document.getElementById('mcName').focus(); return; }
+    var d = { name:name, baptismal:document.getElementById('mcBap').value.trim(), phone:document.getElementById('mcPhone').value.trim(), stage:document.getElementById('mcStage').value, memo:document.getElementById('mcMemo').value.trim() };
+    btn.disabled = true; btn.textContent = '저장 중…';
+    var payload = { title: name, body: JSON.stringify(d), author:'신자 관리', date: ymd(), category:'신자카드' };
+    upsertPost('education', payload, null, function(where){
+      btn.disabled = false; btn.textContent = '저장하기';
+      if(where === 'auth'){ askPin(function(){ openMemCardForm(); }); return; }
+      closeSheet(); toast(where === 'server' ? '신자 카드를 저장했어요' : '이 기기에 저장했어요'); haptic(12);
+      if(state.screen) renderScreen();
+    });
+  });
+}
+function openMemRecordForm(who){
+  openSheet(
+    '<div class="sheet-head"><h3 id="sheetTitle">사목 기록 남기기</h3><button class="sheet-x" type="button" data-close-sheet aria-label="닫기">' + X_SVG + '</button></div>' +
+    '<div class="sheet-form">' +
+    '<label class="field-label" for="mrWho">대상</label><input class="field" id="mrWho" type="text" placeholder="예) 홍길동 안나" value="' + esc(who || '') + '">' +
+    '<label class="field-label" for="mrKind" style="margin-top:10px">종류</label><select class="field" id="mrKind"><option>상담</option><option>방문</option><option>교육</option><option>기도</option><option>기타</option></select>' +
+    '<label class="field-label" for="mrDate" style="margin-top:10px">날짜</label><input class="field" id="mrDate" type="date" value="' + ymd() + '">' +
+    '<label class="field-label" for="mrText" style="margin-top:10px">내용</label><textarea class="field" id="mrText" placeholder="나눈 이야기, 기도 제목, 다음 약속 등을 적어 주세요."></textarea>' +
+    '<div class="ed-actions" style="margin-top:14px"><button class="btn btn-outline" type="button" data-close-sheet>취소</button><button class="btn btn-primary" type="button" id="mrSave">저장하기</button></div></div>'
+  );
+  document.getElementById('mrSave').addEventListener('click', function(){
+    var btn = this;
+    var text = document.getElementById('mrText').value.trim();
+    var who2 = document.getElementById('mrWho').value.trim() || '신자';
+    if(!text){ toast('내용을 적어 주세요'); document.getElementById('mrText').focus(); return; }
+    var d = { who:who2, kind:document.getElementById('mrKind').value, date:document.getElementById('mrDate').value || ymd(), text:text };
+    btn.disabled = true; btn.textContent = '저장 중…';
+    upsertPost('education', { title: who2 + ' · ' + d.kind, body: JSON.stringify(d), author:'신자 관리', date: d.date, category:'사목기록' }, null, function(where){
+      btn.disabled = false; btn.textContent = '저장하기';
+      if(where === 'auth'){ askPin(function(){ openMemRecordForm(who2); }); return; }
+      closeSheet(); toast(where === 'server' ? '기록을 저장했어요' : '이 기기에 저장했어요'); haptic(12);
+      if(state.screen) renderScreen();
+    });
+  });
+}
+function openMemSchedForm(){
+  openSheet(
+    '<div class="sheet-head"><h3 id="sheetTitle">일정 추가</h3><button class="sheet-x" type="button" data-close-sheet aria-label="닫기">' + X_SVG + '</button></div>' +
+    '<div class="sheet-form">' +
+    '<label class="field-label" for="msTitle">일정 이름</label><input class="field" id="msTitle" type="text" placeholder="예) 예비신자 교리 · 성가정 축일 미사">' +
+    '<label class="field-label" for="msKind" style="margin-top:10px">종류</label><select class="field" id="msKind"><option>미사</option><option selected>교육</option><option>모임</option><option>행사</option><option>기타</option></select>' +
+    '<label class="field-label" for="msDate" style="margin-top:10px">날짜</label><input class="field" id="msDate" type="date" value="' + ymd() + '">' +
+    '<label class="field-label" for="msTime" style="margin-top:10px">시간 (선택)</label><input class="field" id="msTime" type="text" placeholder="예) 오전 10시">' +
+    '<label class="field-label" for="msPlace" style="margin-top:10px">장소 (선택)</label><input class="field" id="msPlace" type="text" placeholder="예) 교리실">' +
+    '<div class="ed-actions" style="margin-top:14px"><button class="btn btn-outline" type="button" data-close-sheet>취소</button><button class="btn btn-primary" type="button" id="msSave">저장하기</button></div></div>'
+  );
+  document.getElementById('msSave').addEventListener('click', function(){
+    var btn = this;
+    var title = document.getElementById('msTitle').value.trim();
+    if(!title){ toast('일정 이름을 적어 주세요'); return; }
+    var d = { title:title, kind:document.getElementById('msKind').value, date:document.getElementById('msDate').value || ymd(), time:document.getElementById('msTime').value.trim(), place:document.getElementById('msPlace').value.trim() };
+    btn.disabled = true; btn.textContent = '저장 중…';
+    upsertPost('education', { title:title, body: JSON.stringify(d), author:'신자 관리', date:d.date, category:'사목일정' }, null, function(where){
+      btn.disabled = false; btn.textContent = '저장하기';
+      if(where === 'auth'){ askPin(function(){ openMemSchedForm(); }); return; }
+      closeSheet(); toast(where === 'server' ? '일정을 저장했어요' : '이 기기에 저장했어요'); haptic(12);
+      if(state.screen) renderScreen();
+    });
+  });
+}
+function openBudgetForm(){
+  var CATS_IN = ['헌금 · 현금', '헌금 · 계좌', '헌금 · 온라인', '교무금', '기타 수입'];
+  var CATS_OUT = ['미사 예물', '교육·교재', '시설·관리', '구제·자선', '행사', '기타 지출'];
+  openSheet(
+    '<div class="sheet-head"><h3 id="sheetTitle">수입 · 지출 기록</h3><button class="sheet-x" type="button" data-close-sheet aria-label="닫기">' + X_SVG + '</button></div>' +
+    '<div class="sheet-form">' +
+    '<label class="field-label" for="bfKind">구분</label><select class="field" id="bfKind"><option value="수입">수입 (헌금·봉헌)</option><option value="지출">지출</option></select>' +
+    '<label class="field-label" for="bfCat" style="margin-top:10px">항목</label><select class="field" id="bfCat"></select>' +
+    '<label class="field-label" for="bfAmount" style="margin-top:10px">금액 (원)</label><input class="field" id="bfAmount" type="text" inputmode="numeric" placeholder="예) 250000">' +
+    '<label class="field-label" for="bfDate" style="margin-top:10px">날짜</label><input class="field" id="bfDate" type="date" value="' + ymd() + '">' +
+    '<label class="field-label" for="bfMemo" style="margin-top:10px">메모 (선택)</label><input class="field" id="bfMemo" type="text" placeholder="예) 성가정 축일 주일 헌금">' +
+    '<div class="ed-actions" style="margin-top:14px"><button class="btn btn-outline" type="button" data-close-sheet>취소</button><button class="btn btn-primary" type="button" id="bfSave">저장하기</button></div></div>'
+  );
+  var kindSel = document.getElementById('bfKind'), catSel = document.getElementById('bfCat');
+  function fillCats(){ catSel.innerHTML = (kindSel.value === '지출' ? CATS_OUT : CATS_IN).map(function(x){ return '<option>' + x + '</option>'; }).join(''); }
+  kindSel.addEventListener('change', fillCats); fillCats();
+  document.getElementById('bfSave').addEventListener('click', function(){
+    var btn = this;
+    var amt = Number(document.getElementById('bfAmount').value.replace(/[^0-9]/g, ''));
+    if(!amt){ toast('금액을 숫자로 적어 주세요'); document.getElementById('bfAmount').focus(); return; }
+    var d = { kind:kindSel.value, cat:catSel.value, amount:amt, date:document.getElementById('bfDate').value || ymd(), memo:document.getElementById('bfMemo').value.trim() };
+    btn.disabled = true; btn.textContent = '저장 중…';
+    upsertPost('education', { title: d.cat + ' ' + won(amt), body: JSON.stringify(d), author:'신자 관리', date: d.date, category:'예산' }, null, function(where){
+      btn.disabled = false; btn.textContent = '저장하기';
+      if(where === 'auth'){ askPin(function(){ openBudgetForm(); }); return; }
+      closeSheet(); toast(where === 'server' ? '예산 기록을 저장했어요' : '이 기기에 저장했어요'); haptic(12);
+      uiBudMonth = d.date.slice(0, 7);
+      if(state.screen) renderScreen();
+    });
+  });
+}
+
 /* ───────── SCREENS 등록 (새 화면 포함) ───────── */
 SCREENS.homily = homilyScreen();
 SCREENS.education = eduScreen();
@@ -4208,6 +4516,8 @@ SCREENS.bulletin = bulletinScreen();
 SCREENS.sms = smsScreen();
 SCREENS.mass = massScreen();
 SCREENS.counsel = counselScreen();
+SCREENS.members = membersScreen();
+ICON.members = '<svg viewBox="0 0 40 40" fill="none" stroke="#F1D48C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="14.6" r="4.6"/><path d="M6.6 31.4c0-4.8 3.8-7.9 8.4-7.9s8.4 3.1 8.4 7.9"/><circle cx="27.6" cy="16.6" r="3.6" stroke-width="1.4"/><path d="M25.2 23.8c3.9-.6 8 2 8 7.2" stroke-width="1.4"/><path d="M31.2 7.2v5.2M28.6 9.8h5.2" stroke-width="1.5"/></svg>';
 
 /* ───────── 추가 이벤트 (자료실 · 성가대 · 소식 · 신부님 말씀 · 입구) ───────── */
 document.addEventListener('click', function(e){
@@ -4338,6 +4648,24 @@ document.addEventListener('click', function(e){
     return;
   }
 
+  var mt = t.closest('[data-memtab]');
+  if(mt){ uiMemTab = mt.getAttribute('data-memtab'); haptic(5); renderScreen(); return; }
+  var mc = t.closest('[data-memcard]');
+  if(mc){ haptic(6); openMemCard(mc.getAttribute('data-memcard')); return; }
+  var amc = t.closest('[data-add-memcard]');
+  if(amc){ haptic(8); openMemCardForm(); return; }
+  var amr = t.closest('[data-add-memrecord]');
+  if(amr){ haptic(8); openMemRecordForm(''); return; }
+  var ams = t.closest('[data-add-memsched]');
+  if(ams){ haptic(8); openMemSchedForm(); return; }
+  var ab = t.closest('[data-add-budget]');
+  if(ab){ haptic(8); openBudgetForm(); return; }
+  var ss = t.closest('[data-sched-sms]');
+  if(ss){
+    var sp = findPost('education', ss.getAttribute('data-sched-sms')); var sd = sp ? parseJsonBody(sp) : {};
+    if(sd.title){ var dl = lsGet('gj_sms_drafts', []); if(!Array.isArray(dl)) dl = []; dl.push({ date: ymd(), to:'전체 회원', message:(sd.title + ' — ' + (sd.date || '') + (sd.time ? ' ' + sd.time : '') + (sd.place ? ' (' + sd.place + ')' : '')).trim(), mark:'일정 안내' }); lsSet('gj_sms_drafts', dl.slice(-30)); toast('‘신도 문자 보내기’ 임시 목록에 일정 안내 초안으로 올렸어요', 2800); haptic(10); }
+    return;
+  }
   var os = t.closest('[data-open-screen]');
   if(os){ var sid = os.getAttribute('data-open-screen'); haptic(8); closeScreen(); setTimeout(function(){ openScreen(sid); }, 180); return; }
 
