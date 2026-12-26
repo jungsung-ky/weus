@@ -1725,8 +1725,8 @@ var SCREENS = {
 
 /* ═════════ WRITE (PIN → editor → save) ═════════ */
 var WRITE_CFG = {
-  homilies: { label:'신부님 말씀', author: AUTHOR_PRIEST, endpoint:'/api/homilies', titlePh:'제목을 적어 주세요', bodyPh:'신도분들께 전하고 싶은 말씀을 자유롭게 길게 적어 주세요.', writeTitle:'신부님 말씀 쓰기' },
-  teacher: { label:'교육 담당자님 말씀', author: AUTHOR_TEACHER, endpoint:'/api/teacher-notes', titlePh:'제목을 적어 주세요', bodyPh:'예비신자분들께 전할 말씀이나 공지를 적어 주세요.', writeTitle:'교육 담당자님 말씀 쓰기' }
+  homilies: { label:'신부님 말씀', screenId:'homily', author: AUTHOR_PRIEST, endpoint:'/api/homilies', titlePh:'제목을 적어 주세요', bodyPh:'신도분들께 전하고 싶은 말씀을 자유롭게 길게 적어 주세요.', writeTitle:'신부님 말씀 쓰기' },
+  teacher: { label:'교육 담당자님 말씀', screenId:'teacher', author: AUTHOR_TEACHER, endpoint:'/api/teacher-notes', titlePh:'제목을 적어 주세요', bodyPh:'예비신자분들께 전할 말씀이나 공지를 적어 주세요.', writeTitle:'교육 담당자님 말씀 쓰기' }
 };
 function askPin(after){
   if(state.pinOk && getPin()){ after(); return; }
@@ -1805,8 +1805,8 @@ function openEditor(kind){
       toast(savedToServer ? '저장되어 신도들에게 보여요' : '이 기기에 저장했어요');
       haptic(14);
       setTimeout(function(){
-        if(state.screen === kind){
-          state.stack = [{ view:'list' }, { kind:kind, id:post.id, view:'letter', screenTitle: SCREENS[kind].title, backLabel:'목록' }];
+        if(state.screen === cfg.screenId){
+          state.stack = [{ view:'list' }, { kind:kind, id:post.id, view:'letter', screenTitle: SCREENS[state.screen].title, backLabel:'목록' }];
           renderScreen(); screenBody.scrollTop = 0;
         }
       }, 300);
