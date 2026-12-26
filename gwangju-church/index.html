@@ -421,6 +421,377 @@ textarea.field{resize:none;line-height:1.65;min-height:150px;overflow:hidden}
   .hero-media img{max-height:340px;object-fit:cover;object-position:50% 100%}
 }
 
+/* ═════════ 추가 2: 자료실 · 성가대 · 소식 · 신부님 말씀 · 교리 이해 ═════════ */
+.t-indigo{background:#333F6B}
+.t-moss{background:#2F5244}
+.hero-mode{display:inline-flex;align-items:center;gap:5px;margin:6px auto 0;padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(240,216,152,.42);font-size:12.5px;font-weight:800;color:#F3DFA8;cursor:pointer}
+.hero-mode.admin{background:rgba(240,216,152,.92);color:#2A2008;border-color:transparent}
+.hero-mode:active{transform:scale(.96)}
+.hero-greet{margin-top:4px}
+
+/* 읽기 편하게: 낱말 단위 줄바꿈 · 글자 크기 · 진한 회색 */
+:root{--ink-3:#6A5F50}
+.letter-item h4,.li-ex,.li-author,.li-date,.section-h h3,.acc-h b,.c-who,.doc-title,.topic-title,.folder-name,.entry-txt b{word-break:keep-all}
+.letter-item h4{font-size:19.5px;line-height:1.4}
+.li-ex{font-size:15px;line-height:1.62;color:#5B5142}
+.li-author{font-size:13.5px;color:#4B4236}
+.li-date{font-size:13px}
+.li-tag{font-size:11.5px;padding:3px 8px}
+.sc-hero p{font-size:15.5px;line-height:1.68;color:#40382C}
+.section-h h3{font-size:19px}
+.section-h span{font-size:13px}
+.empty-state{font-size:15.5px;line-height:1.65;color:#5B5142;font-weight:600}
+.empty-state b{display:block;font-family:var(--serif);font-size:18px;color:var(--navy);margin-bottom:6px;font-weight:800}
+.acc-b p{font-size:17.5px}
+.c-text{font-size:16.5px}
+.c-reply p{font-size:17px;line-height:1.9}
+.toast{font-size:15px}
+.letter-body.no-drop p:first-of-type::first-letter{font-size:inherit;font-weight:400;color:inherit;line-height:inherit}
+.letter-body.no-drop p{font-family:var(--sans);font-size:16.5px;line-height:1.85;letter-spacing:-.005em}
+.sc-note{font-size:12.5px}
+.letter-body p{font-size:18px;line-height:2.0}
+.c-item{padding:16px 18px}
+
+/* 첫 화면 입구 — 신자용 / 관리자 */
+.entry-panel{background:var(--ivory)}
+.entry-body{padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
+.entry-card{display:flex;align-items:center;gap:12px;width:100%;min-height:84px;padding:15px 15px;text-align:left;border-radius:20px;border:1px solid rgba(201,162,39,.42);background:linear-gradient(180deg,#FFFFFF,#FFF8EA);box-shadow:0 10px 22px -10px rgba(31,58,95,.28),inset 0 1px 0 #fff;cursor:pointer;transition:transform .14s ease}
+.entry-card:active{transform:scale(.98)}
+.entry-card .e-ic{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(180deg,#2A4169,#16253F);color:#F3DFA8}
+.entry-card .e-ic svg{width:26px;height:26px}
+.entry-card .e-txt{flex:1;min-width:0}
+.entry-card .e-txt b{display:block;font-family:var(--serif);font-size:21px;font-weight:800;color:var(--navy);letter-spacing:.01em;word-break:keep-all}
+.entry-card .e-txt small{display:block;margin-top:4px;font-size:13.5px;line-height:1.55;font-weight:600;color:#5B5142;word-break:keep-all}
+.entry-card .e-go{flex:none;width:28px;height:28px;border-radius:50%;background:rgba(169,124,46,.12);display:grid;place-items:center;color:var(--gold)}
+.entry-card .e-go svg{width:15px;height:15px}
+.entry-or{display:flex;align-items:center;gap:10px;margin:20px 4px 12px;font-size:13px;font-weight:800;color:#6A5F50;letter-spacing:.01em}
+.entry-or::before,.entry-or::after{content:"";flex:1;height:1px;background:var(--line)}
+.entry-admin{padding:14px 14px 12px;border-radius:20px;background:var(--paper);border:1px solid var(--line-soft);box-shadow:0 6px 16px rgba(90,70,30,.06)}
+.entry-admin .field-label{margin-top:10px}
+.entry-admin .field-label:first-child{margin-top:0}
+.entry-admin .btn{margin-top:12px}
+.entry-note{margin:10px 2px 0;font-size:12.5px;line-height:1.55;color:#6A5F50;font-weight:600;text-align:center;word-break:keep-all}
+
+/* 자료실 폴더 카드 */
+.lib-folder{position:relative;display:flex;align-items:center;gap:13px;width:100%;min-height:96px;padding:16px 16px;text-align:left;border-radius:22px;border:1px solid rgba(201,162,39,.45);background:linear-gradient(160deg,#FFFFFF 0%,#FFF7E6 100%);box-shadow:0 14px 28px -14px rgba(31,58,95,.35),inset 0 1px 0 #fff;cursor:pointer;transition:transform .14s ease}
+.lib-folder:active{transform:scale(.985)}
+.lib-folder .f-ic{flex:none;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(180deg,#2A4169,#16253F);color:#F3DFA8;box-shadow:0 8px 14px -6px rgba(22,37,63,.5)}
+.lib-folder .f-ic svg{width:30px;height:30px}
+.folder-name{display:block;font-family:var(--serif);font-size:22px;font-weight:800;color:var(--navy);letter-spacing:.01em}
+.lib-folder .f-sub{display:block;margin-top:4px;font-size:13.5px;line-height:1.55;font-weight:600;color:#5B5142}
+.lib-folder .f-count{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.lib-folder .f-count span{padding:2px 8px;border-radius:999px;background:rgba(28,71,80,.09);color:#1C4750;font-size:11.5px;font-weight:800}
+.lib-folder .f-go{position:absolute;right:14px;top:50%;width:30px;height:30px;margin-top:-15px;border-radius:50%;background:rgba(169,124,46,.12);display:grid;place-items:center;color:var(--gold)}
+.lib-folder .f-go svg{width:16px;height:16px}
+.lib-lead{margin:16px 4px 0;padding:12px 14px;border-radius:16px;background:rgba(28,71,80,.07);font-size:14px;line-height:1.65;color:#3A4A48;font-weight:600;word-break:keep-all}
+
+/* 자료실 탭 */
+.libtabs{position:sticky;top:0;z-index:4;display:flex;gap:7px;overflow-x:auto;padding:9px 14px;margin:0 -14px 4px;background:rgba(251,248,241,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line-soft);scrollbar-width:none}
+.libtabs::-webkit-scrollbar{display:none}
+.libtabs button{flex:none;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(120,92,44,.22);background:#FFFDF8;color:#4B4236;font-weight:800;font-size:14.5px;letter-spacing:-.02em;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.libtabs button.on{background:linear-gradient(180deg,#2A4169,#16253F);color:#F7E5B7;border-color:transparent;box-shadow:0 6px 14px -6px rgba(22,37,63,.5)}
+.libtabs button:active{transform:scale(.97)}
+.libtab-pane{padding-top:6px}
+
+/* 자료 카드 (PDF·HWP·XLSX·PPT) */
+.doc-card{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:76px;padding:13px 14px;text-align:left;background:var(--paper);border:1px solid var(--line-soft);border-radius:18px;box-shadow:0 6px 16px rgba(90,70,30,.06),inset 0 1px 0 #fff;cursor:pointer;transition:transform .14s ease}
+.doc-card + .doc-card{margin-top:9px}
+.doc-card:active{transform:scale(.985)}
+.doc-card .d-type{flex:none;width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:11px;font-weight:900;letter-spacing:.02em;color:#fff;text-align:center;line-height:1.1}
+.doc-card .d-type.pdf{background:#8E2B2B}
+.doc-card .d-type.hwp{background:#1C5192}
+.doc-card .d-type.xlsx{background:#1D6B45}
+.doc-card .d-type.ppt{background:#B4531C}
+.doc-card .d-main{flex:1;min-width:0}
+.doc-title{display:block;font-family:var(--serif);font-weight:800;font-size:17.5px;line-height:1.4;color:#241F19;letter-spacing:-.005em}
+.doc-sub{display:block;margin-top:3px;font-size:13.5px;line-height:1.5;font-weight:600;color:#5B5142}
+.doc-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:5px;font-size:12px;font-weight:700;color:#6A5F50}
+.doc-thumb{flex:none;width:52px;height:66px;border-radius:8px;object-fit:cover;object-position:top center;border:1px solid var(--line);background:#fff}
+
+/* 자료 보기 */
+.libdoc-head{padding:16px 16px 14px;background:linear-gradient(180deg,#FBF8F1,#F6EFE0);border-bottom:1px solid var(--line-soft)}
+.libdoc-head .kicker{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:rgba(31,58,95,.08);color:var(--navy);font-size:11.5px;font-weight:800;letter-spacing:.02em}
+.libdoc-head h2{margin:8px 0 0;font-family:var(--serif);font-weight:800;font-size:22px;line-height:1.42;color:var(--navy);letter-spacing:-.005em;word-break:keep-all}
+.libdoc-head .sub{margin:5px 0 0;font-size:14px;font-weight:600;color:#5B5142;line-height:1.55;word-break:keep-all}
+.libdoc-info{margin:12px 14px 0;padding:13px 14px;border-radius:16px;background:var(--paper);border:1px solid var(--line-soft)}
+.libdoc-info p{margin:0 0 9px;font-size:15px;line-height:1.65;color:#3A332A;font-weight:500;word-break:keep-all}
+.libdoc-info .src{font-size:13px;font-weight:700;color:#5B5142;line-height:1.55}
+.libdoc-info .src a{color:var(--navy);text-decoration:underline}
+.libdoc-actions{display:flex;gap:8px;margin-top:11px}
+.libdoc-actions .btn{flex:1}
+.libpage-wrap{padding:12px 12px 0;display:flex;flex-direction:column;gap:10px}
+.libpage{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:#fff;box-shadow:0 6px 16px rgba(60,45,20,.10);display:block}
+.libpage-no{text-align:center;font-size:12px;font-weight:700;color:#6A5F50;margin-top:-2px}
+.libframe-wrap{position:relative;flex:1;min-height:0;background:#fff;margin:12px 0 0;border-top:1px solid var(--line-soft)}
+.libframe-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.screen-body.frame-body{display:flex;flex-direction:column;overflow:hidden;padding:0}
+.screen-body.frame-body .libframe-wrap{flex:1}
+.xlsx-wrap{padding:12px 12px 0;overflow-x:auto}
+.xlsx-table{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.55;background:#FFFEFA;border-radius:12px;overflow:hidden;box-shadow:0 4px 12px rgba(90,70,30,.08)}
+.xlsx-table th{background:#1F3A5F;color:#F7E5B7;font-weight:800;font-size:13.5px;padding:9px 9px;text-align:left;white-space:nowrap}
+.xlsx-table td{border-top:1px solid var(--line-soft);padding:9px 9px;vertical-align:top;color:#2B261E;word-break:keep-all;min-width:64px}
+.xlsx-table td.before{color:#8E2B2B}
+.xlsx-table td.after{color:#1D6B45;font-weight:700}
+.xlsx-sheet{margin:16px 4px 6px;font-family:var(--serif);font-weight:800;font-size:17px;color:var(--navy)}
+.xlsx-note{margin:10px 6px 0;font-size:13px;color:#5B5142;font-weight:600;line-height:1.55}
+
+/* 영상 */
+.video-card{position:relative;display:block;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line-soft);border-radius:18px;overflow:hidden;box-shadow:0 8px 18px rgba(90,70,30,.08),inset 0 1px 0 #fff;cursor:pointer;padding:0}
+.video-card + .video-card{margin-top:11px}
+.video-card:active{transform:scale(.985)}
+.video-card .v-thumb{position:relative;display:block;width:100%;aspect-ratio:16/9;background:#101827;overflow:hidden}
+.video-card .v-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.video-card .v-thumb .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:rgba(15,23,42,.72);border:2px solid rgba(240,216,152,.85);display:grid;place-items:center;color:#F6E3B4}
+.video-card .v-thumb .play svg{width:24px;height:24px;margin-left:3px}
+.video-card .v-body{padding:12px 14px 13px}
+.video-card .v-title{display:block;font-family:var(--serif);font-weight:800;font-size:18px;line-height:1.4;color:#241F19;word-break:keep-all}
+.video-card .v-desc{margin:5px 0 0;font-size:14px;line-height:1.55;color:#5B5142;font-weight:500;word-break:keep-all}
+.video-card .v-src{margin:6px 0 0;font-size:12.5px;font-weight:700;color:#6A5F50}
+.video-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;border:1px solid var(--line);box-shadow:0 10px 22px rgba(20,20,30,.18)}
+.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video-note{margin:14px 4px 0;font-size:14px;line-height:1.65;color:#4B4236;font-weight:500;word-break:keep-all}
+.src-line{margin:8px 4px 0;font-size:13px;color:#5B5142;font-weight:600;line-height:1.55;word-break:keep-all}
+.src-line a{color:var(--navy);text-decoration:underline}
+.admin-row{display:flex;gap:8px;margin-top:12px}
+.admin-row .btn{flex:1;min-height:46px;font-size:14.5px}
+.btn-danger{background:#FFF5F3;border:1px solid rgba(163,51,51,.35);color:#8E2B2B}
+
+/* 기도문 아코디언 */
+.acc-h{min-height:58px}
+.acc-h b{font-size:19px}
+
+/* 교리 이해 */
+.topic-card{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:70px;padding:13px 46px 13px 14px;text-align:left;background:var(--paper);border:1px solid var(--line-soft);border-radius:18px;box-shadow:0 6px 16px rgba(90,70,30,.06),inset 0 1px 0 #fff;cursor:pointer;transition:transform .14s ease}
+.topic-card + .topic-card{margin-top:9px}
+.topic-card:active{transform:scale(.985)}
+.topic-card .num{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-weight:800;font-size:15px;color:#8A6420;border:1px solid rgba(169,124,46,.45);background:#FFFBF2}
+.topic-title{display:block;font-family:var(--serif);font-weight:800;font-size:18px;line-height:1.4;color:#241F19;letter-spacing:-.005em}
+.topic-sub{display:block;margin-top:2px;font-size:13.5px;font-weight:600;color:#5B5142;line-height:1.5}
+.topic-card .li-arrow{right:13px}
+.doctrine-article{padding:16px 16px 18px;background:var(--paper);border:1px solid var(--line-soft);border-radius:20px;box-shadow:0 8px 20px rgba(90,70,30,.07)}
+.doctrine-article h2{margin:0 0 4px;font-family:var(--serif);font-weight:800;font-size:24px;line-height:1.4;color:var(--navy);letter-spacing:-.005em;word-break:keep-all}
+.doctrine-article .ref{display:inline-block;margin-bottom:12px;padding:3px 9px;border-radius:999px;background:rgba(31,58,95,.08);color:var(--navy);font-size:12px;font-weight:800}
+.doctrine-article p{margin:0 0 1em;font-family:var(--serif);font-size:17.5px;line-height:1.95;color:#2B261E;word-break:keep-all}
+.doctrine-article h3{margin:16px 0 6px;font-family:var(--serif);font-size:18px;font-weight:800;color:#8A6420;letter-spacing:.01em}
+.doctrine-article ul{margin:0 0 1em;padding-left:20px}
+.doctrine-article li{font-size:16.5px;line-height:1.8;color:#2B261E;word-break:keep-all;margin-bottom:4px}
+.credits{margin:14px 4px 0;padding:12px 14px;border-radius:16px;background:rgba(31,58,95,.05);font-size:13px;line-height:1.65;color:#4B4236;font-weight:600;word-break:keep-all}
+.credits a{color:var(--navy);text-decoration:underline}
+
+/* 성가대 */
+.choir-card{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:74px;padding:14px 46px 14px 14px;text-align:left;background:var(--paper);border:1px solid var(--line-soft);border-radius:18px;box-shadow:0 6px 16px rgba(90,70,30,.06),inset 0 1px 0 #fff;cursor:pointer}
+.choir-card + .choir-card{margin-top:9px}
+.choir-card:active{transform:scale(.985)}
+.choir-card .date-badge{flex:none;width:54px;text-align:center;border-radius:14px;background:linear-gradient(180deg,#2A4169,#16253F);color:#F7E5B7;padding:7px 4px 6px;line-height:1.15}
+.choir-card .date-badge b{display:block;font-family:var(--serif);font-size:22px;font-weight:800}
+.choir-card .date-badge span{display:block;font-size:11.5px;font-weight:700;letter-spacing:.02em;color:#D9C48C}
+.choir-card .c-main{flex:1;min-width:0}
+.choir-card .c-title{display:block;font-family:var(--serif);font-weight:800;font-size:18px;color:#241F19;line-height:1.4;word-break:keep-all}
+.choir-card .c-nums{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.choir-card .c-nums span{padding:2px 8px;border-radius:999px;background:rgba(51,63,107,.10);color:#333F6B;font-size:12px;font-weight:800}
+.choir-card .li-arrow{right:13px}
+.hymn-row{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:12px 14px;text-align:left;background:var(--paper);border:1px solid var(--line-soft);border-radius:16px;box-shadow:0 5px 14px rgba(90,70,30,.06);cursor:pointer}
+.hymn-row + .hymn-row{margin-top:8px}
+.hymn-row:active{transform:scale(.985)}
+.hymn-row .h-order{flex:none;min-width:64px;text-align:center;padding:5px 8px;border-radius:999px;background:rgba(201,162,39,.16);color:#6B4F1E;font-size:12.5px;font-weight:800;letter-spacing:.01em}
+.hymn-row .h-no{flex:none;min-width:52px;text-align:center;font-family:var(--serif);font-weight:800;font-size:22px;color:var(--navy)}
+.hymn-row .h-no small{font-family:var(--sans);font-size:11.5px;font-weight:800;color:#6A5F50;margin-left:1px}
+.hymn-row .h-title{flex:1;min-width:0;font-family:var(--serif);font-weight:700;font-size:17.5px;line-height:1.4;color:#241F19;word-break:keep-all}
+.hymn-row .h-arrow{flex:none;width:26px;height:26px;border-radius:50%;background:rgba(169,124,46,.10);display:grid;place-items:center;color:var(--gold)}
+.hymn-row .h-arrow svg{width:14px;height:14px}
+.choir-empty{text-align:center;padding:34px 18px;border-radius:20px;border:1px dashed rgba(120,92,44,.35);background:rgba(255,253,248,.7)}
+.choir-empty b{display:block;font-family:var(--serif);font-size:19px;color:var(--navy);margin-bottom:6px;font-weight:800}
+.choir-empty span{display:block;font-size:14.5px;line-height:1.65;color:#5B5142;font-weight:600;word-break:keep-all}
+.hymn-search{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.hymn-search .hs-box{position:relative;flex:1}
+.hymn-search input{width:100%;min-height:48px;padding:11px 14px 11px 42px;border-radius:14px;border:1px solid rgba(120,92,44,.30);background:#FFFDF8;font:inherit;font-size:16px;color:var(--ink);outline:none}
+.hymn-search input:focus{border-color:var(--gold-2);box-shadow:0 0 0 3px rgba(201,162,90,.18)}
+.hymn-search .hs-ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:19px;height:19px;color:#8A6420;pointer-events:none}
+.hymn-search .hs-fav{flex:none;min-height:48px;padding:0 13px;border-radius:14px;border:1px solid rgba(169,124,46,.45);background:#FFFBF2;color:var(--navy);font-weight:800;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.hymn-search .hs-fav.on{background:linear-gradient(180deg,#2A4169,#16253F);color:#F7E5B7;border-color:transparent}
+.hymn-search .hs-fav svg{width:15px;height:15px}
+.hymn-item{display:flex;align-items:center;gap:11px;width:100%;min-height:62px;padding:10px 13px;text-align:left;background:var(--paper);border:1px solid var(--line-soft);border-radius:14px;cursor:pointer}
+.hymn-item + .hymn-item{margin-top:7px}
+.hymn-item:active{transform:scale(.985)}
+.hymn-item .hi-no{flex:none;min-width:44px;font-family:var(--serif);font-weight:800;font-size:19px;color:var(--gold);text-align:right}
+.hymn-item .hi-main{flex:1;min-width:0}
+.hymn-item .hi-title{display:block;font-family:var(--serif);font-weight:700;font-size:17px;color:#241F19;line-height:1.4;word-break:keep-all}
+.hymn-item .hi-sub{display:block;margin-top:2px;font-size:12.5px;font-weight:600;color:#6A5F50}
+.hymn-item .hi-star{flex:none;width:38px;height:38px;border-radius:50%;border:none;background:none;display:grid;place-items:center;color:#B3A37F;cursor:pointer}
+.hymn-item .hi-star.on{color:#C9A227}
+.hymn-item .hi-star svg{width:20px;height:20px}
+.hymn-sheet{padding:18px 18px 20px;border-radius:22px;background:var(--paper);border:1px solid var(--line-soft);box-shadow:0 10px 24px rgba(90,70,30,.09),inset 0 1px 0 #fff}
+.hymn-sheet .hs-no{display:inline-flex;align-items:baseline;gap:5px;font-family:var(--serif);font-weight:800;font-size:44px;color:var(--navy);line-height:1}
+.hymn-sheet .hs-no small{font-family:var(--sans);font-size:15px;font-weight:800;color:#6A5F50}
+.hymn-sheet h2{margin:6px 0 2px;font-family:var(--serif);font-weight:800;font-size:26px;line-height:1.35;color:#211D17;letter-spacing:-.005em;word-break:keep-all}
+.hymn-sheet .hs-sub{margin:0 0 12px;font-size:13.5px;font-weight:700;color:#5B5142}
+.hymn-lyrics{margin:0;padding:14px 2px 0;border-top:1px solid var(--line-soft);font-family:var(--serif);font-size:18px;line-height:1.95;color:#2B261E;white-space:pre-line;word-break:keep-all}
+.hymn-bar{display:flex;gap:8px;margin-top:12px}
+.hymn-bar .btn{flex:1;min-height:46px;font-size:14.5px}
+
+/* 신부님 말씀 */
+.short-card{position:relative;padding:15px 16px 14px;background:var(--paper);border:1px solid var(--line-soft);border-radius:20px;box-shadow:0 8px 18px rgba(90,70,30,.07),inset 0 1px 0 #fff}
+.short-card + .short-card{margin-top:10px}
+.short-card .sc-meta{display:flex;align-items:center;gap:7px;margin-bottom:8px}
+.short-card .sc-meta time{font-size:12.5px;font-weight:800;color:var(--gold);letter-spacing:.02em}
+.short-card .sc-text{margin:0;font-family:var(--serif);font-weight:500;font-size:18px;line-height:1.85;color:#2B261E;word-break:keep-all;white-space:pre-line}
+.short-card .sc-sign{margin-top:9px;font-size:13px;font-weight:700;color:#5B5142}
+.short-card .sc-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.short-card .sc-actions button{min-height:42px;padding:0 13px;border-radius:12px;border:1px solid rgba(169,124,46,.42);background:#FFFBF2;color:var(--navy);font-weight:800;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.short-card .sc-actions button:active{transform:scale(.96)}
+.short-card .sc-actions button svg{width:15px;height:15px}
+.short-card .sc-actions .danger{border-color:rgba(163,51,51,.35);color:#8E2B2B;background:#FFF5F3}
+.homily-edit{display:flex;gap:8px;margin:14px 0 4px}
+.homily-edit .btn{flex:1;min-height:46px;font-size:14.5px}
+.homily-lead{margin:12px 4px 0;font-size:14.5px;line-height:1.68;color:#40382C;font-weight:500;word-break:keep-all}
+.for-priest{margin:10px 4px 0;font-size:12.5px;color:#6A5F50;font-weight:600;text-align:center;line-height:1.5}
+
+/* 자료실 그룹 머리 */
+.lib-group-h{display:flex;align-items:baseline;justify-content:space-between;margin:20px 6px 9px}
+.lib-group-h h3{margin:0;font-family:var(--serif);font-weight:700;font-size:19px;color:var(--navy);letter-spacing:.02em}
+.lib-group-h span{font-size:13px;color:#6A5F50;font-weight:700}
+.lib-group-desc{margin:-4px 6px 9px;font-size:13.5px;line-height:1.6;color:#5B5142;font-weight:600;word-break:keep-all}
+
+/* 폼 시트 */
+.sheet-form .row{display:flex;gap:7px;align-items:center;margin-top:8px}
+.sheet-form .row select,.sheet-form .row input{min-height:46px;padding:9px 11px;border-radius:12px;border:1px solid rgba(120,92,44,.30);background:#FFFDF8;font:inherit;font-size:15.5px;color:var(--ink);outline:none}
+.sheet-form .row select{flex:none;width:106px}
+.sheet-form .row input.no{flex:none;width:72px;text-align:center;font-weight:800}
+.sheet-form .row input.ti{flex:1;min-width:0}
+.sheet-form .row .x{flex:none;width:40px;height:40px;border-radius:50%;border:none;background:rgba(110,38,56,.08);color:var(--wine);display:grid;place-items:center;cursor:pointer}
+.sheet-form .row .x svg{width:15px;height:15px}
+.sheet-form .add-row{margin-top:9px;min-height:44px;width:100%;border-radius:12px;border:1px dashed rgba(169,124,46,.55);background:#FFFBF2;color:var(--navy);font-weight:800;font-size:14.5px;cursor:pointer}
+.sheet-form .ed-actions{margin-top:14px}
+.adm-login-note{margin:10px 2px 0;font-size:12.5px;color:#6A5F50;font-weight:600;text-align:center;line-height:1.55}
+
+@media (prefers-color-scheme:dark){
+  html,body{background:#101318}
+  :root{--ivory:#15191F;--ivory-2:#1B2028;--paper:#1C222B;--ink:#EDE7DA;--ink-2:#CFC7B6;--ink-3:#A79C88;--navy:#C9D8F2;--navy-2:#7FA0D0;--gold:#E3C078;--gold-2:#C9A227;--gold-3:#F0D898;--wine:#E7A7B6;--line:rgba(240,216,152,.22);--line-soft:rgba(240,216,152,.14)}
+  .app,.home,.screen,.onboard-panel,.entry-panel,.sheet-panel{background:#15191F}
+  .hero{background:linear-gradient(180deg,#0C1627 0%,#16253C 58%,#22344C 100%)}
+  .hero-media::after{background:linear-gradient(180deg,rgba(21,25,31,0) 0%,rgba(21,25,31,.9) 70%,#15191F 100%)}
+  .install-card{background:#1C222B;border-color:rgba(240,216,152,.35);box-shadow:none}
+  .install-txt b{color:#F0D898}
+  .install-txt span{color:#A79C88}
+  .install-btn{background:linear-gradient(180deg,#E6C56F,#C9A227 58%,#AB861D);color:#241B06}
+  .appicon .lbl{color:#E8E2D6}
+  .verse p{color:#D9D1C0}
+  .screen-bar{background:rgba(18,22,28,.9);border-bottom-color:rgba(240,216,152,.16)}
+  .back,.screen-title{color:#F3E3B8}
+  .bar-btn{background:#1E242D;color:#F0D898;border-color:rgba(240,216,152,.35)}
+  .sc-hero::before{opacity:.35}
+  .sc-hero h2{color:#F3E3B8}
+  .sc-hero p{color:#D6CEBE}
+  .card,.letter-item,.acc,.c-item,.doc-card,.lib-folder,.topic-card,.hymn-row,.choir-card,.short-card,.doctrine-article,.hymn-sheet,.entry-admin,.adm-lock-state,.draft,.libdoc-info,.video-card,.member-row{background:#1C222B;border-color:rgba(240,216,152,.18);box-shadow:none;color:#EDE7DA}
+  .letter-item:active,.doc-card:active,.topic-card:active,.choir-card:active,.hymn-row:active{background:#232A34}
+  .letter-item h4,.doc-title,.topic-title,.choir-card .c-title,.hymn-row .h-title,.hymn-item .hi-title,.short-card .sc-text,.video-card .v-title,.lib-folder .folder-name{color:#F1EAD9}
+  .lib-folder{background:linear-gradient(160deg,#1E2530,#1C222B)}
+  .lib-folder .f-ic,.entry-card .e-ic,.choir-card .date-badge,.topic-card .num{background:linear-gradient(180deg,#2A4169,#16253F);color:#F7E5B7}
+  .topic-card .num{color:#F0D898;border-color:rgba(240,216,152,.4)}
+  .lib-folder .f-sub,.doc-sub,.topic-sub,.li-ex,.li-author,.video-card .v-desc,.video-card .v-src,.choir-card .c-nums span,.libdoc-head .sub,.src-line,.libdoc-info .src,.libdoc-info p,.doctrine-article p,.doctrine-article li,.hymn-lyrics,.short-card .sc-sign,.homily-lead,.video-note{color:#CFC7B6}
+  .lib-folder .f-count span{background:rgba(240,216,152,.14);color:#F0D898}
+  .li-tag{background:rgba(240,216,152,.14);color:#F0D898}
+  .li-tag.local{background:rgba(231,167,182,.14);color:#E7A7B6}
+  .lib-lead{background:rgba(240,216,152,.08);color:#CFC7B6}
+  .libtabs{background:rgba(21,25,31,.94);border-bottom-color:rgba(240,216,152,.16)}
+  .libtabs button{background:#1E242D;border-color:rgba(240,216,152,.25);color:#CFC7B6}
+  .libtabs button.on{background:linear-gradient(180deg,#E6C56F,#C9A227 58%,#AB861D);color:#241B06}
+  .letter-sheet{background:#1C222B}
+  .letter-sheet::before,.letter-sheet::after{opacity:.35}
+  .letter h2,.hymn-sheet h2{color:#F3E3B8}
+  .letter-body p{color:#E6DFD2}
+  .letter-meta time,.li-date,.hymn-card .hi-no,.hymn-item .hi-no{color:#E3C078}
+  .letter-meta .seal{color:#E7A7B6}
+  .letter-sign{color:#F0D898}
+  .acc-h b{color:#F1EAD9}
+  .acc-b p{color:#E6DFD2}
+  .btn-outline,.hymn-search .hs-fav,.short-card .sc-actions button,.sheet-form .add-row{background:#1E242D;color:#F0D898;border-color:rgba(240,216,152,.35)}
+  .short-card .sc-actions .danger,.btn-danger{background:#2A1D1F;color:#F0A8A8;border-color:rgba(240,120,120,.35)}
+  .field,.hymn-search input,.sheet-form .row select,.sheet-form .row input{background:#1B2028;border-color:rgba(240,216,152,.28);color:#EDE7DA}
+  .notice-box{background:rgba(201,162,39,.14);border-color:rgba(201,162,39,.35);color:#EAD9A8}
+  .seg{background:rgba(240,216,152,.10)}
+  .seg button{color:#CFC7B6}
+  .seg button.on{background:#242B35;color:#F0D898}
+  .sheet-head h3{color:#F3E3B8}
+  .sheet-x{background:rgba(240,216,152,.12);color:#F0D898}
+  .member-row b{color:#F0D898}
+  .c-who{color:#F1EAD9}
+  .c-text{color:#E6DFD2}
+  .c-no{background:rgba(240,216,152,.14);color:#F0D898}
+  .c-reply{background:#20262F;border-color:rgba(240,216,152,.2)}
+  .c-reply p{color:#E6DFD2}
+  .c-reply .r-who,.c-reply .r-who time{color:#F0D898}
+  .choice{background:#1E242D;border-color:rgba(240,216,152,.25);color:#CFC7B6}
+  .choice.on{border-color:#F0D898;color:#F0D898;box-shadow:inset 0 0 0 1px #F0D898}
+  .lock-line,.credits{background:rgba(240,216,152,.08);color:#CFC7B6}
+  .mass-top,.mass-bottom{background:#1B2028;border-color:rgba(240,216,152,.16)}
+  .mass-top b{color:#F3E3B8}
+  .mass-loader{background:#15191F;color:#A79C88}
+  .libdoc-head{background:linear-gradient(180deg,#1B2028,#1C222B);border-bottom-color:rgba(240,216,152,.16)}
+  .libdoc-head h2{color:#F3E3B8}
+  .libdoc-head .kicker{background:rgba(240,216,152,.14);color:#F0D898}
+  .libframe-wrap,.mass-frame-wrap{background:#fff}
+  .xlsx-table{background:#1C222B}
+  .xlsx-table td{color:#EDE7DA;border-top-color:rgba(240,216,152,.16)}
+  .xlsx-table td.before{color:#F0A8A8}
+  .xlsx-table td.after{color:#9FE0B0}
+  .xlsx-sheet{color:#F3E3B8}
+  .xlsx-note,.doc-meta,.lib-group-h span,.lib-group-desc,.empty-state,.credits,.hymn-item .hi-sub,.hymn-sheet .hs-sub,.short-card .sc-sign,.video-card .v-src,.libdoc-info .src,.src-line,.for-priest,.adm-login-note,.entry-note,.entry-or,.libpage-no{color:#A79C88}
+  .doc-card .d-type.pdf{background:#A83A3A}
+  .doc-card .d-type.hwp{background:#2A66B0}
+  .doc-card .d-type.xlsx{background:#267F55}
+  .doc-card .d-type.ppt{background:#C2601F}
+  .hymn-row .h-order{background:rgba(240,216,152,.16);color:#F0D898}
+  .hymn-sheet .hs-no{color:#F3E3B8}
+  .hymn-search .hs-fav.on{background:linear-gradient(180deg,#E6C56F,#C9A227 58%,#AB861D);color:#241B06}
+  .hymn-item .hi-star{color:#8B8069}
+  .hymn-item .hi-star.on{color:#F0D898}
+  .choir-empty{background:rgba(28,34,43,.6);border-color:rgba(240,216,152,.28)}
+  .choir-empty b{color:#F3E3B8}
+  .choir-empty span{color:#CFC7B6}
+  .entry-card{background:linear-gradient(180deg,#1E2530,#1C222B);border-color:rgba(240,216,152,.35);box-shadow:none}
+  .entry-card .e-txt b{color:#F3E3B8}
+  .entry-card .e-txt small{color:#CFC7B6}
+  .entry-or{color:#A79C88}
+  .ob-head{background:linear-gradient(180deg,#0C1627 0%,#16253C 68%,#22344C 100%)}
+  .toast{background:rgba(240,216,152,.95);color:#1B1405}
+  .libpage{box-shadow:none;border-color:rgba(240,216,152,.2)}
+  .doctrine-article h2,.doctrine-article h3{color:#F3E3B8}
+  .doctrine-article h3{color:#E3C078}
+  .doctrine-article .ref{background:rgba(240,216,152,.14);color:#F0D898}
+  .lib-group-h h3{color:#F3E3B8}
+  .adm-msg.warn{color:#EAD9A8}
+  .adm-msg.err{color:#F0A8A8;background:rgba(240,120,120,.10);border-color:rgba(240,120,120,.3)}
+  .draft b,.draft .dot{color:#E3C078}
+  .draft p{color:#CFC7B6}
+  .bubble-wrap{background:linear-gradient(180deg,#1E2530,#1B2028);border-color:rgba(240,216,152,.16)}
+  .bubble-lbl{color:#A79C88}
+  .bubble{background:linear-gradient(180deg,#2C436C,#1B2C4B);color:#FBF4E4}
+  .bubble.empty{background:#1E242D;color:#A79C88}
+  .ob-privacy{background:rgba(240,216,152,.08);color:#CFC7B6}
+  .step,.linklist a,.draft,.sheet-panel .card{background:#1C222B;border-color:rgba(240,216,152,.18);color:#EDE7DA}
+  .step b{color:#F1EAD9}
+  .step span{color:#A79C88}
+  .url-box{background:#1B2028;border-color:rgba(240,216,152,.25)}
+  .url-box code{color:#CFC7B6}
+  .ios-tip{background:rgba(240,216,152,.10);color:#E3C078}
+  .pin-ico{background:radial-gradient(circle at 50% 30%,#2A3038,#1C222B);border-color:rgba(240,216,152,.35)}
+  .pin-input{background:#1B2028;color:#F0D898;border-color:rgba(240,216,152,.3)}
+  .ed-title,.ed-body{color:#EDE7DA;border-bottom-color:rgba(240,216,152,.25)}
+  .ed-title::placeholder,.ed-body::placeholder{color:#8B8069}
+  .phone-demo{background:linear-gradient(180deg,#1C222B,#15191F);border-color:#0a0c10}
+  .phone-demo .toolbar{background:rgba(28,34,43,.94)}
+  .phone-demo .toolbar svg{color:#CFC7B6}
+  .qr-card{background:#fff}
+  .qr-card span{color:#5B5142}
+  .ob-head p{color:rgba(255,247,230,.84)}
+  .ob-body{background:#15191F}
+  .hero-date,.hero-sub{color:rgba(255,249,236,.92)}
+  .onboard-panel .ob-body .field{background:#1B2028}
+  .kakao-btn{background:#FEE500;color:#3A1D1D}
+  .kakao-note{color:#A79C88}
+}
+
 </style>
 </head>
 <body>
@@ -453,6 +824,7 @@ textarea.field{resize:none;line-height:1.65;min-height:150px;overflow:hidden}
         <p class="hero-sub">수원교구 · 경기도 광주시</p>
         <p class="hero-date" id="todayDate">12월 27일 일요일 · 예수, 마리아, 요셉의 성가정 축일</p>
         <button class="hero-greet" id="heroGreet" type="button" hidden></button>
+        <button class="hero-mode" id="heroMode" type="button" hidden></button>
       </div>
       <div class="hero-media">
         <img src="assets/hero.jpg" width="756" height="807" alt="새벽빛이 비치는 광주성당과 성모 마리아상" draggable="false">
@@ -471,7 +843,7 @@ textarea.field{resize:none;line-height:1.65;min-height:150px;overflow:hidden}
       <button class="install-btn" id="btnInstall" type="button">설치하기</button>
     </div>
 
-    <!-- 아이콘 8개 (7개 기능 + 내 정보) -->
+    <!-- 아이콘 10개 -->
     <nav class="grid" id="iconGrid" aria-label="광주성당 주요 메뉴">
       <button class="appicon" data-screen="homily" type="button" aria-label="신부님 말씀">
         <span class="icon-tile t-navy">
@@ -507,7 +879,7 @@ textarea.field{resize:none;line-height:1.65;min-height:150px;overflow:hidden}
         <span class="lbl">신부님 상담</span>
       </button>
 
-      <button class="appicon" data-screen="education" type="button" aria-label="예비신자 교육 자료">
+      <button class="appicon" data-screen="education" type="button" aria-label="예비신자 자료실">
         <span class="icon-tile t-teal">
           <svg viewBox="0 0 40 40" fill="none" stroke="#D9B665" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M10.2 8.4h17.2a2.6 2.6 0 0 1 2.6 2.6v20.4H12.8a2.6 2.6 0 0 1-2.6-2.6z"/>
@@ -516,7 +888,7 @@ textarea.field{resize:none;line-height:1.65;min-height:150px;overflow:hidden}
             <path d="M23.4 22.6h3.8M23.4 26h3.8" stroke-width="1.2" opacity=".85"/>
           </svg>
         </span>
-        <span class="lbl">예비신자 교육 자료</span>
+        <span class="lbl">예비신자 자료실</span>
       </button>
 
       <button class="appicon" data-screen="teacher" type="button" aria-label="교육 담당자님 말씀">
@@ -540,6 +912,29 @@ textarea.field{resize:none;line-height:1.65;min-height:150px;overflow:hidden}
           </svg>
         </span>
         <span class="lbl">광주성당 소식지</span>
+      </button>
+
+      <button class="appicon" data-screen="news" type="button" aria-label="광주성당 소식">
+        <span class="icon-tile t-moss">
+          <svg viewBox="0 0 40 40" fill="none" stroke="#D9B665" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8.4 15.8h3.4l11.6-5.4a1.1 1.1 0 0 1 1.6 1v16.2a1.1 1.1 0 0 1-1.6 1l-11.6-5.4H8.4a2.6 2.6 0 0 1-2.6-2.6v-2.2a2.6 2.6 0 0 1 2.6-2.6z"/>
+            <path d="M11.2 23.2v5.6a1.6 1.6 0 0 0 1.6 1.6h1.6a1.6 1.6 0 0 0 1.6-1.6v-4.6" stroke-width="1.5"/>
+            <path d="M28.4 14.2a5.6 5.6 0 0 1 0 8.6" stroke-width="1.5" opacity=".85"/>
+          </svg>
+        </span>
+        <span class="lbl">광주성당 소식</span>
+      </button>
+
+      <button class="appicon" data-screen="choir" type="button" aria-label="성가대">
+        <span class="icon-tile t-indigo">
+          <svg viewBox="0 0 40 40" fill="none" stroke="#D9B665" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16.6 26.2V10.4l12.8-2.6v15.4"/>
+            <ellipse cx="13.4" cy="26.4" rx="3.4" ry="2.6"/>
+            <ellipse cx="26.2" cy="23.4" rx="3.2" ry="2.5"/>
+            <path d="M16.6 14.2l12.8-2.6" stroke-width="1.4"/>
+          </svg>
+        </span>
+        <span class="lbl">성가대</span>
       </button>
 
       <button class="appicon" data-screen="sms" type="button" aria-label="신도 문자 보내기">
@@ -584,30 +979,32 @@ textarea.field{resize:none;line-height:1.65;min-height:150px;overflow:hidden}
   </section>
 </div>
 
-<!-- ═════════ 회원 가입 (첫 진입) ═════════ -->
+<!-- ═════════ 첫 진입 입구: 신자용(그냥 입장) / 관리자 ═════════ -->
 <div class="onboard" id="onboard" hidden>
-  <div class="onboard-panel">
+  <div class="onboard-panel entry-panel">
     <div class="ob-head">
       <svg class="ob-cross" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 2.5v19M6.2 9h11.6"/></svg>
       <h2>광주성당</h2>
-      <p>처음 오셨나요? 몇 가지만 적어 주시면<br>성당 소식을 이름으로 받아 보실 수 있어요.</p>
+      <p>주님의 평화가 함께하시길 바랍니다.<br>어떻게 들어오시겠어요?</p>
     </div>
-    <form class="ob-body" id="obForm" novalidate>
-      <div id="obFields"></div>
-      <div class="ob-privacy">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
-        <span>이 정보는 성당에서만 씁니다. 다른 신도에게는 이름·세례명만 보이고, 전화번호는 관리자만 봐요.</span>
+    <div class="ob-body entry-body">
+      <button class="entry-card" type="button" id="entryMember">
+        <span class="e-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg></span>
+        <span class="e-txt"><b>신자용으로 입장</b><small>회원가입·로그인 없이 바로 들어와요.<br>신부님께 질문하기와 교육 질문을 남길 수 있어요.</small></span>
+        <span class="e-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
+      </button>
+      <button class="btn btn-outline btn-sm" type="button" id="gateInstall" style="margin-top:10px">홈 화면에 설치하기</button>
+      <div class="entry-or"><span>운영진 (신부님 · 성당 담당자)</span></div>
+      <div class="entry-admin">
+        <label class="field-label" for="gateId">관리자 아이디</label>
+        <input class="field" id="gateId" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="30" placeholder="관리자 아이디">
+        <label class="field-label" for="gatePw">비밀번호</label>
+        <input class="field" id="gatePw" type="password" autocomplete="current-password" maxlength="100" placeholder="비밀번호">
+        <div class="adm-msg err" id="gateErr" role="alert" hidden></div>
+        <button class="btn btn-primary" type="button" id="gateLogin">관리자로 입장</button>
+        <p class="entry-note">관리자만 글쓰기·자료 올리기·수정·삭제·답변을 할 수 있어요.<br>아이디·비밀번호는 성당 사무실에 문의해 주세요.</p>
       </div>
-      <button class="btn btn-gold" type="submit" id="obSubmit">회원으로 시작하기</button>
-      <div class="ob-kakao">
-        <button class="kakao-btn" type="button" data-kakao>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#3A1D1D" d="M12 3.2c-5.1 0-9.2 3.2-9.2 7.2 0 2.5 1.6 4.7 4 6.1l-.9 3.3c-.1.4.3.7.6.5l3.9-2.6c.5.1 1 .1 1.6.1 5.1 0 9.2-3.2 9.2-7.3S17.1 3.2 12 3.2z"/></svg>
-          카카오톡으로 성당 소식 받기
-        </button>
-        <p class="kakao-note" data-kakao-note></p>
-      </div>
-      <button class="ob-skip" type="button" id="obSkip">건너뛰고 둘러볼게요</button>
-    </form>
+    </div>
   </div>
 </div>
 
@@ -623,6 +1020,8 @@ textarea.field{resize:none;line-height:1.65;min-height:150px;overflow:hidden}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><p style="padding:24px;text-align:center">자바스크립트를 켜야 광주성당 앱을 사용할 수 있어요.</p></noscript>
 
+<script src="library/lib-data.js"></script>
+<script src="library/sungga-data.js"></script>
 <script>
 (function(){
 'use strict';
@@ -2160,6 +2559,1696 @@ function openSettings(){
     initHome();
     loadRemote().then(function(){ loadMembers(); loadCounsel(); if(state.screen) renderScreen(); });
   });
+}
+
+/* ═════════ NEW 2: 입구(신자용/관리자) · 예비신자 자료실 · 성가대 · 광주성당 소식 · 신부님 말씀 · 교리 이해 ═════════ */
+var LIB = (window.GJ_LIB || []);
+var SUNGGA = (window.GJ_SUNGGA || []);
+var SUNGGA_BY_NO = {};
+SUNGGA.forEach(function(s){ SUNGGA_BY_NO[s.n] = s; });
+var PEN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+var ARROW_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
+var PLAY_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>';
+var STAR_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z"/></svg>';
+var STAR_ON_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z"/></svg>';
+var SEND_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>';
+var FOLDER_SVG = '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13.2a2.6 2.6 0 0 1 2.6-2.6h7.3l3 3.4h12.5a2.6 2.6 0 0 1 2.6 2.6v12.2a2.6 2.6 0 0 1-2.6 2.6H8.6A2.6 2.6 0 0 1 6 28.8z"/><path d="M6 18.2h28" stroke-width="1.3" opacity=".7"/></svg>';
+
+function isAdmin(){ return !!(state.pinOk && getToken()); }
+
+/* ── 예시 콘텐츠(자료실 영상 · 강사님 못다 한 말 · 광주성당 소식) ── */
+FALLBACK.education = FALLBACK.education || [];
+FALLBACK.homilies = FALLBACK.homilies || [];
+FALLBACK.homilies.push({ id:'hs1', date:'2026-12-27', title:'성가정 축일 한마디', author: AUTHOR_PRIEST, source_name:'한마디', body:'오늘 예수, 마리아, 요셉의 성가정 축일입니다. 가족 모두와 평안한 주일 보내시길 바랍니다.\n다음 주일 미사에서 뵙겠습니다.' });
+[
+  { id:'n1', category:'소식', date:'2026-12-27', title:'예수, 마리아, 요셉의 성가정 축일 미사 안내', author:'광주성당 사무실',
+    body:'오늘(12월 27일)은 예수, 마리아, 요셉의 성가정 축일입니다. 가정 성화 주간의 첫 주일을 맞아 가족이 함께 미사에 참례하시길 권해 드립니다.\n미사 시간은 본당 주보와 게시판을 확인해 주세요.' },
+  { id:'n2', category:'소식', date:'2026-12-26', title:'한 해를 마무리하며 — 연말 감사 미사 안내', author:'광주성당 사무실',
+    body:'한 해를 돌아보며 하느님께 감사하는 마음으로 연말 감사 미사를 봉헌합니다. 참례하시어 한 해 동안 베풀어 주신 은혜에 감사드리시기 바랍니다.\n미사 일시와 장소는 본당 주보와 게시판을 확인해 주세요.' },
+  { id:'n3', category:'소식', date:'2026-12-24', title:'천주의 성모 마리아 대축일 · 신년 미사 안내', author:'광주성당 사무실',
+    body:'1월 1일은 천주의 성모 마리아 대축일입니다. 새해 첫날 미사에 참례하시어 한 해를 주님께 봉헌하시길 바랍니다.\n자세한 시간은 본당 주보를 확인해 주세요.' },
+  { id:'v1', category:'영상', date:'2026-12-27', title:'예비 신자를 위한 미사 해설 영상', author:'서울대교구 사목국',
+    source_name:'서울대교구 사목국 · 각 과 참고자료 (2과 부록)',
+    source_url:'https://www.youtube.com/watch?v=VU8fGqoueNk',
+    body:'예비 신자들이 미사에 참례했을 때 당황하지 않고 편안한 마음으로 미사를 봉헌할 수 있도록 미사의 각 부분을 쉽게 설명한 영상입니다.' },
+  { id:'v2', category:'영상', date:'2026-12-27', title:'성당 둘러보기 — 성당 내부 소개 영상', author:'서울대교구 사목국',
+    source_name:'서울대교구 사목국 · 각 과 참고자료 (2과 부록)',
+    source_url:'https://www.youtube.com/watch?v=GIPGY_PSUEk',
+    body:'예비 신자들이 본당을 더 사랑하고 하느님이 머무시는 성전의 거룩함을 느끼도록 본당을 소개하는 영상입니다.' },
+  { id:'v3', category:'영상', date:'2026-12-27', title:'양심 성찰 안내 영상', author:'서울대교구 사목국',
+    source_name:'서울대교구 사목국 · 각 과 참고자료 (19과 부록)',
+    source_url:'https://www.youtube.com/watch?v=MUIApKcqUkM',
+    body:'예비 신자들에게 양심 성찰의 방법을 안내하는 영상입니다.' },
+  { id:'v4', category:'영상', date:'2026-12-27', title:'가톨릭 영상 교리 01 · 하느님을 찾는 사람들', author:'한국천주교주교회의',
+    source_name:'한국천주교주교회의 · 가톨릭 영상 교리 (각 과 참고자료 1과)',
+    source_url:'https://www.youtube.com/watch?v=brLgZDFZn98',
+    body:'주교회의가 만든 가톨릭 영상 교리 첫 편입니다. 사람 마음에 새겨진 ‘하느님을 향한 갈망’을 이야기합니다.' },
+  { id:'l1', category:'강사님 못다 한 말', date:'2026-12-27', title:'성가정 축일 — 오늘 강의에서 다 못 한 말', author:'예비신자 교리 강사',
+    body:'오늘은 예수, 마리아, 요셉의 성가정 축일이었습니다. 강의 시간에는 예비 신자로 받아들이는 예식의 순서까지 다루느라 가정 이야기를 짧게 넘겼어요.\n성가정은 ‘완벽한 가족’이 아니라 서로 모자란 자리를 하느님의 사랑으로 채워 가는 자리입니다. 나자렛 집안도 쉽지 않은 상황 속에서 하느님의 뜻을 두고 함께 걷는 가정이었지요.\n이번 주 가정 기도 시간에 가족을 위한 ‘주님의 기도’를 소리 내어 한 번 함께 바쳐 보시면 좋겠습니다.' },
+  { id:'l2', category:'강사님 못다 한 말', date:'2026-12-20', title:'대림 제4주일 — 예비 신자로 받아들이는 예식 미리 보기', author:'예비신자 교리 강사',
+    body:'다음 주에 있을 ‘예비 신자로 받아들이는 예식’을 미리 안내해 드립니다. 이 예식은 대화·첫 결심·구마 기도·이마와 감각 기관에 십자가 표시·복음서 수여의 순서로 진행됩니다.\n복음서를 받으실 때 “이 복음서는 하느님의 말씀입니다”라는 말씀을 듣게 되니, 미리 마음을 가다듬어 오시면 좋습니다.\n궁금한 점이 있으면 이 자료실 아래 ‘교육 중 궁금한 게 있습니다’로 편하게 질문해 주세요.' }
+].forEach(function(x){ FALLBACK.education.push(x); });
+
+/* ── 공통: 예비신자 자료실 분류 도우미 ── */
+function eduCat(p){ return (p && p.category) ? p.category : '교리 글'; }
+function postsByCat(cat){
+  return allPosts('education').filter(function(p){ return eduCat(p) === cat; });
+}
+function libDoc(id){ for(var i=0;i<LIB.length;i++) if(LIB[i].id === id) return LIB[i]; return null; }
+function ytId(u){
+  u = String(u || '').trim();
+  if(!u) return '';
+  if(/^[A-Za-z0-9_-]{11}$/.test(u)) return u;
+  var m = u.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  if(m) return m[1];
+  m = u.match(/[?&]v=([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : '';
+}
+function ytThumb(id){ return 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'; }
+function isEduQ(c){ return /^\[교육 문의\]/.test(String(c.content || '')); }
+function eduQText(c){ return String(c.content || '').replace(/^\[교육 문의\]\s*/, ''); }
+function docTypeLabel(d){
+  switch(d.kind){
+    case 'pdf': return { cls:'pdf', label:'PDF' };
+    case 'hwp': return { cls:'hwp', label:'HWP' };
+    case 'xlsx': return { cls:'xlsx', label:'XLS' };
+    case 'ppt': return { cls:'ppt', label:'PPT' };
+  }
+  return { cls:'pdf', label:'자료' };
+}
+
+/* ───────── 입구: 신자용 / 관리자 ───────── */
+function openOnboarding(){
+  var ob = document.getElementById('onboard');
+  if(!ob) return;
+  var err = document.getElementById('gateErr'); if(err){ err.hidden = true; err.innerHTML = ''; }
+  ob.hidden = false;
+  document.body.style.overflow = 'hidden';
+  setTimeout(function(){
+    var id = document.getElementById('gateId');
+    if(state.pinOk && getToken() && id && id.value.trim()){ var pw = document.getElementById('gatePw'); if(pw) pw.focus(); }
+  }, 300);
+}
+function gateLoginSubmit(){
+  var idInp = document.getElementById('gateId'), pwInp = document.getElementById('gatePw');
+  var err = document.getElementById('gateErr'), btn = document.getElementById('gateLogin');
+  if(!idInp || !pwInp || !btn) return;
+  var id = idInp.value.trim(), pw = pwInp.value.trim();
+  function showErr(msg, html){ err.innerHTML = html || (ADM_ERR_SVG + '<span>' + esc(msg) + '</span>'); err.hidden = false; err.classList.remove('shake'); void err.offsetWidth; err.classList.add('shake'); haptic(30); }
+  if(!id){ showErr('관리자 아이디를 입력해 주세요.'); idInp.focus(); return; }
+  if(!pw){ showErr('비밀번호를 입력해 주세요.'); pwInp.focus(); return; }
+  btn.disabled = true; btn.textContent = '로그인 중…'; haptic(10);
+  function finishOk(token, adminId){
+    setAdminSession(token, adminId);
+    lsSet('gj_entry', 'admin');
+    btn.disabled = false; btn.textContent = '관리자로 입장';
+    closeOnboarding();
+    haptic(12);
+    toast((adminId || '관리자') + ' 님, 관리자로 로그인했어요', 2600);
+    updateModeChip();
+    loadMembers().then(function(){ if(state.screen) renderScreen(); });
+  }
+  if(!apiBase()){ finishOk('local', id); return; }
+  api('/api/auth/login', { method:'POST', body:{ admin_id: id, password: pw } }).then(function(d){
+    if(d && d.ok === true && d.token){ finishOk(d.token, d.admin_id || id); }
+    else { btn.disabled = false; btn.textContent = '관리자로 입장'; showErr('로그인에 실패했어요. 잠시 뒤에 다시 시도해 주세요.'); }
+  }).catch(function(e){
+    btn.disabled = false; btn.textContent = '관리자로 입장';
+    var d = e && e.data;
+    if(e && e.status === 409 && d && d.need_setup){
+      var u = apiBase() + '/admin';
+      showErr('', ADM_WARN_SVG + '<span><b>아직 관리자 첫 설정 전이에요.</b><br>성당 관리자 화면(<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(u.replace(/^https?:\/\//,'')) + '</a>)에서 아이디와 비밀번호로 첫 설정을 먼저 해 주세요.</span>');
+      return;
+    }
+    if(e && e.status === 429){ showErr((d && d.error) || '여러 번 잘못 입력하셨습니다. 10분 뒤에 다시 시도해 주세요.'); return; }
+    if(e && e.status === 401){ showErr('아이디 또는 비밀번호가 맞지 않아요. 다시 확인해 주세요.'); pwInp.value = ''; pwInp.focus(); return; }
+    showErr('서버에 닿지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.');
+  });
+}
+function bindOnboarding(){
+  var mem = document.getElementById('entryMember');
+  if(mem) mem.addEventListener('click', function(){
+    haptic(10);
+    lsSet('gj_entry', 'member');
+    closeOnboarding();
+    updateModeChip();
+    toast('환영해요. 주님의 평화가 함께하시길', 2600);
+  });
+  var go = document.getElementById('gateLogin');
+  if(go) go.addEventListener('click', gateLoginSubmit);
+  var idI = document.getElementById('gateId'), pwI = document.getElementById('gatePw');
+  if(idI) idI.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); if(pwI) pwI.focus(); } });
+  if(pwI) pwI.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); gateLoginSubmit(); } });
+  var inst = document.getElementById('gateInstall');
+  if(inst) inst.addEventListener('click', function(){ haptic(8); var b = document.getElementById('btnInstall'); if(b) b.click(); });
+  var mode = document.getElementById('heroMode');
+  if(mode) mode.addEventListener('click', function(){ haptic(8); if(isAdmin()) openMyPage(); else askPin(function(){ lsSet('gj_entry','admin'); updateModeChip(); if(state.screen) renderScreen(); toast('관리자로 로그인했어요'); }); });
+}
+function updateModeChip(){
+  var el = document.getElementById('heroMode');
+  if(!el) return;
+  el.hidden = false;
+  if(isAdmin()){ el.className = 'hero-mode admin'; el.textContent = '관리자 모드'; }
+  else { el.className = 'hero-mode'; el.textContent = '신자용 · 관리자 로그인'; }
+}
+function doLogout(){
+  clearAdminSession(); state.members = [];
+  lsSet('gj_entry', 'member');
+  haptic(8);
+  toast('신자용으로 전환했어요');
+  updateModeChip();
+  if(state.screen) renderScreen();
+}
+function renderMemberUI(){
+  var g = document.getElementById('heroGreet');
+  if(g) g.hidden = true;
+  updateModeChip();
+}
+function initHome(){
+  var today = ymd();
+  var feast = LITURGY[today] || '';
+  if(state.home && state.home.today && state.home.today.date === today && state.home.today.liturgy){
+    feast = String(state.home.today.liturgy).replace(/\s*\([^)]*\)\s*$/, '');
+  }
+  document.getElementById('todayDate').textContent = todayLabel() + (feast ? ' · ' + feast : '');
+  renderMemberUI();
+  if(!lsGet('gj_entry', '') && !(state.pinOk && getToken())) openOnboarding();
+}
+function openMyPage(){
+  var admin = isAdmin();
+  openSheet(
+    '<div class="sheet-head"><h3 id="sheetTitle">이용 모드</h3><button class="sheet-x" type="button" data-close-sheet aria-label="닫기">' + X_SVG + '</button></div>' +
+    '<div class="adm-lock-state"><div>' +
+      (admin ? '<b>관리자 모드</b><span>글쓰기·자료 올리기·수정·삭제·답변을 할 수 있어요.</span>'
+             : '<b>신자용으로 보고 있어요</b><span>누구나 볼 수 있고, 신부님께 질문하기와 교육 질문만 남길 수 있어요.</span>') +
+    '</div>' +
+    (admin ? '<button class="btn btn-outline btn-sm" type="button" id="mpLogout">신자용으로 전환</button>'
+           : '<button class="btn btn-primary btn-sm" type="button" id="mpAdmin">관리자 로그인</button>') +
+    '</div>' +
+    '<p class="sheet-lead" style="margin-top:12px">회원가입은 없어요. 신자분은 로그인 없이 바로 보시고, 운영진(신부님·성당 담당자·성가대 담당자)만 아이디와 비밀번호로 로그인해요.</p>' +
+    '<button class="kakao-btn" type="button" data-kakao>' + KAKAO_SVG + '카카오톡으로 성당 소식 받기</button>' +
+    '<p class="kakao-note" data-kakao-note></p>' +
+    '<button class="btn btn-outline" type="button" data-close-sheet style="margin-top:12px">닫기</button>'
+  );
+  refreshKakaoNotes();
+  var lg = document.getElementById('mpLogout');
+  if(lg) lg.addEventListener('click', function(){ closeSheet(); doLogout(); });
+  var ad = document.getElementById('mpAdmin');
+  if(ad) ad.addEventListener('click', function(){ closeSheet(); askPin(function(){ lsSet('gj_entry','admin'); updateModeChip(); if(state.screen) renderScreen(); toast('관리자로 로그인했어요'); }); });
+}
+
+/* ───────── 공통: 상태 배지(정상 연결이면 숨김) ───────── */
+function statusNote(){
+  if(state.connected) return '';
+  return '<span class="sc-note off"><i></i>아직 서버 연결 전 · 예시 글로 보여 드려요</span>';
+}
+
+/* ───────── 공통: 미사 카드(오늘 중복 제거) ───────── */
+function guideCardHTML(file, dateLabel, title, desc, isToday, shortTitle){
+  return '<button class="letter-item" type="button" data-guide="' + esc(file) + '" data-guide-title="' + esc(shortTitle || title) + '">' +
+    '<span class="li-top"><span class="li-date">' + esc(dateLabel) + '</span>' + (isToday ? '<span class="li-tag local">오늘</span>' : '<span class="li-tag">미사 안내</span>') + '</span>' +
+    '<h4>' + esc(title) + '</h4>' +
+    '<p class="li-ex">' + esc(desc) + '</p>' +
+    '<span class="li-arrow">' + ARROW_SVG + '</span>' +
+  '</button>';
+}
+
+/* ───────── 예비신자 자료실 (폴더) ───────── */
+function faithDocs(){ return LIB; }
+function eduScreen(){
+  return {
+    title:'자료실', tone:'t-teal', svg: ICON.education,
+    render: function(){
+      var nFaith = LIB.length, nVideo = postsByCat('영상').length, nLec = postsByCat('강사님 못다 한 말').length;
+      return '<div class="sc-hero" style="--tint:rgba(28,71,80,.22)">' +
+          iconTile('education') +
+          '<h2>예비신자 자료실</h2>' +
+          '<p>매일미사 안내부터 기도문, 교리 자료와 교안 PPT, 영상까지 한 폴더에 모았어요. 누구나 로그인 없이 볼 수 있어요.</p>' +
+          statusNote() +
+        '</div>' +
+        '<div class="wrap">' +
+          '<button class="lib-folder" type="button" data-open-library>' +
+            '<span class="f-ic">' + FOLDER_SVG + '</span>' +
+            '<span style="flex:1;min-width:0">' +
+              '<span class="folder-name">예비신자 자료실</span>' +
+              '<span class="f-sub">눌러서 폴더 안을 열어 보세요</span>' +
+              '<span class="f-count"><span>매일미사 2</span><span>기도문 ' + PRAYERS.length + '</span><span>교리 자료 ' + nFaith + '</span><span>영상 ' + nVideo + '</span><span>강사님 말 ' + nLec + '</span></span>' +
+            '</span>' +
+            '<span class="f-go">' + ARROW_SVG + '</span>' +
+          '</button>' +
+          '<p class="lib-lead">폴더 안에서 <b>매일미사 · 기도문 · 교리 자료 · 영상 · 강사님 못다 한 말 · 교리 이해</b>로 나뉘어 있어요.</p>' +
+        '</div>';
+    }
+  };
+}
+var LIB_TABS = [
+  { key:'mass', label:'매일미사' },
+  { key:'prayer', label:'기도문' },
+  { key:'faith', label:'교리 자료' },
+  { key:'video', label:'영상' },
+  { key:'lecturer', label:'강사님 못다 한 말' },
+  { key:'doctrine', label:'교리 이해' }
+];
+var uiLibTab = 'mass', uiDoctrineMode = 'easy', uiChoirTab = 'list', uiChoirFav = false, uiChoirQ = '', uiHomilyTab = 'blog';
+state.questions = [];
+function loadQuestions(){
+  if(!apiBase()) return Promise.resolve();
+  return api('/api/education-questions').then(function(d){ state.questions = (d && Array.isArray(d.items)) ? d.items : (Array.isArray(d) ? d : []); }).catch(function(){});
+}
+loadQuestions();
+
+function libTabsHTML(){
+  return '<div class="libtabs" role="tablist" aria-label="예비신자 자료실 메뉴">' + LIB_TABS.map(function(t){
+    var on = uiLibTab === t.key;
+    return '<button type="button" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" class="' + (on ? 'on' : '') + '" data-libtab="' + t.key + '">' + esc(t.label) + '</button>';
+  }).join('') + '</div>';
+}
+function viewLibrary(){
+  var h = '<div class="wrap" style="padding:0 14px">' + libTabsHTML() + '<div class="libtab-pane">';
+  if(uiLibTab === 'mass') h += libMassHTML();
+  else if(uiLibTab === 'prayer') h += libPrayerHTML();
+  else if(uiLibTab === 'faith') h += libFaithHTML();
+  else if(uiLibTab === 'video') h += libVideoHTML();
+  else if(uiLibTab === 'lecturer') h += libLecturerHTML();
+  else h += libDoctrineHTML();
+  return h + '</div></div>';
+}
+function libMassHTML(){
+  return '<div class="section-h"><h3>예비신자용 매일미사</h3><span>2편</span></div>' +
+    guideCardHTML('2026-12-27_예비신자_매일미사.html', '12월 27일', '예수, 마리아, 요셉의 성가정 축일 — 예비신자용 매일 미사', '일어섬·앉음·무릎 자세와 함께 미사 순서·독서·복음을 따라 읽어요.', true, '성가정 축일 예비신자 미사') +
+    guideCardHTML('2026-12-25_예비신자_매일미사.html', '12월 25일', '주님 성탄 대축일 (낮 미사) — 예비신자용 매일 미사', '성탄 대축일 낮 미사의 순서와 독서·복음을 함께 봐요.', false, '성탄 대축일 예비신자 미사') +
+    '<div style="height:14px"></div>' +
+    '<button class="btn btn-outline" type="button" data-open-screen="mass">오늘의 매일미사 보기</button>' +
+    '<p class="src-line">매일미사 안내는 예비신자분들이 미사 때 어디서 일어서고 앉는지, 무슨 순서로 진행되는지 함께 볼 수 있도록 만든 자료예요.</p>';
+}
+function prayerAccHTML(){
+  var h = '';
+  PRAYERS.forEach(function(pr, i){
+    h += '<div class="acc" data-acc>' +
+      '<button class="acc-h" type="button" aria-expanded="false"><span class="num">' + (i+1) + '</span><b>' + esc(pr.title) + '</b>' +
+      '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>' +
+      '<div class="acc-b"><div><p>' + esc(pr.text) + '</p></div></div></div>';
+  });
+  return h;
+}
+function docCardHTML(d){
+  var t = docTypeLabel(d);
+  var meta = d.meta || '';
+  var hint = d.kind === 'ppt' ? '눌러서 슬라이드로 보기' : (d.kind === 'xlsx' ? '눌러서 표로 보기' : (d.pages && d.pages.length ? '눌러서 앱 안에서 보기' : (d.kind === 'pdf' ? '눌러서 PDF로 보기' : '눌러서 보기')));
+  return '<button class="doc-card" type="button" data-libdoc="' + esc(d.id) + '">' +
+    '<span class="d-type ' + t.cls + '">' + t.label + '</span>' +
+    '<span class="d-main"><span class="doc-title">' + esc(d.title) + '</span>' +
+      '<span class="doc-sub">' + esc(d.sub || '') + '</span>' +
+      '<span class="doc-meta">' + esc(meta) + ' · ' + hint + '</span></span>' +
+    (d.thumb ? '<img class="doc-thumb" src="' + esc(d.thumb) + '" alt="" loading="lazy">' : '') +
+  '</button>';
+}
+function libPrayerHTML(){
+  var h = '<div class="section-h"><h3>외워야 할 기도문</h3><span>' + PRAYERS.length + '개</span></div>' + prayerAccHTML();
+  var docs = LIB.filter(function(d){ return d.id === 'lib-prayer1' || d.id === 'lib-prayer2' || d.id === 'lib-prayer3'; });
+  h += '<div class="lib-group-h"><h3>공식 기도문 (PDF)</h3><span>' + docs.length + '개</span></div>' +
+    '<p class="lib-group-desc">서울대교구에서 인준한 기도문이에요. 누르면 앱 안에서 그대로 볼 수 있어요.</p>' +
+    docs.map(docCardHTML).join('');
+  return h;
+}
+function libFaithHTML(){
+  var order = ['교리서 안내·지침', '정오표', '교리 교안 PPT', '운영·양식', '기도·부록', '예식·전례', '연구·현황 자료'];
+  var h = '';
+  order.forEach(function(g){
+    var docs = LIB.filter(function(d){ return d.group === g; });
+    if(!docs.length) return;
+    h += '<div class="lib-group-h"><h3>' + esc(g) + '</h3><span>' + docs.length + '개</span></div>';
+    if(g === '교리서 안내·지침') h += '<p class="lib-group-desc">서울대교구 사목국(samok.or.kr) 자료실에서 내려받은 공개 자료예요. 누르면 앱 안에서 열려요.</p>';
+    if(g === '교리 교안 PPT') h += '<p class="lib-group-desc">굿뉴스 자료실에 교리교사가 공개한 PPT예요. 앱 안 슬라이드 뷰어로 보고, 원본 PPTX도 내려받을 수 있어요.</p>';
+    if(g === '정오표') h += '<p class="lib-group-desc">교리서와 부교재의 고친 내용을 정리한 표예요. 눌러서 그대로 볼 수 있어요.</p>';
+    h += docs.map(docCardHTML).join('');
+  });
+  var notes = postsByCat('교리 글');
+  h += '<div class="lib-group-h"><h3>교리 글</h3><span>' + notes.length + '편</span></div>' +
+    (notes.length ? letterListHTML('education', notes, {author:true}) : '<div class="empty-state">아직 올라온 교리 글이 없어요.</div>');
+  h += '<p class="src-line">모든 자료의 출처: <a href="https://samok.or.kr/html/sub4/god.asp" target="_blank" rel="noopener">서울대교구 사목국 자료실(하느님을 찾는 사람들)</a> · <a href="https://pds.catholic.or.kr/pdsm/bbs_list.asp?menu=9380" target="_blank" rel="noopener">굿뉴스 자료실</a>. 책 본문은 넣지 않았어요.</p>';
+  return h;
+}
+function libVideoHTML(){
+  var vids = postsByCat('영상');
+  var h = '<div class="section-h"><h3>예비신자 교리 영상</h3><span>' + vids.length + '개</span></div>';
+  if(!vids.length) h += '<div class="choir-empty"><b>아직 올라온 영상이 없어요</b><span>관리자가 유튜브 링크를 넣으면 여기에 보여요.</span></div>';
+  vids.forEach(function(p){
+    var id = ytId(p.source_url || p.url || '');
+    h += '<button class="video-card" type="button" data-video="' + esc(p.id) + '">' +
+      '<span class="v-thumb">' + (id ? '<img src="' + esc(ytThumb(id)) + '" alt="" loading="lazy">' : '') + '<span class="play">' + PLAY_SVG + '</span></span>' +
+      '<span class="v-body"><span class="v-title">' + esc(p.title) + '</span>' +
+      (p.body ? '<span class="v-desc">' + esc(String(p.body).replace(/\s+/g, ' ').slice(0, 100)) + '</span>' : '') +
+      '<span class="v-src">' + esc(p.source_name || p.author || '유튜브') + '</span></span>' +
+    '</button>';
+  });
+  h += '<p class="src-line">누르면 앱 안에서 바로 재생돼요.</p>';
+  if(isAdmin()) h += '<div class="admin-row"><button class="btn btn-primary" type="button" data-add-video>＋ 영상 링크 추가</button></div>';
+  else h += '<p class="for-priest">영상 링크는 관리자만 추가·삭제할 수 있어요.</p>';
+  return h;
+}
+function eduQListHTML(qs){
+  var h = '';
+  qs.forEach(function(c){
+    var rep = (c.replies || []).length;
+    var anon = !!c.anonymous || !c.name;
+    var who = anon ? '익명의 예비신자' : (c.name || '예비신자');
+    h += '<button class="c-item" type="button" data-eduq-open="' + esc(String(c.id)) + '">' +
+      '<span class="c-top"><span class="c-who' + (anon ? ' anon' : '') + '">' + esc(who) + '</span><span class="c-date">' + esc(fmtStamp(c.created_at || c.createdAt || '')) + '</span></span>' +
+      '<p class="c-text">' + esc(String(c.content || '').replace(/\s+/g, ' ').trim()) + '</p>' +
+      '<span class="c-foot ' + (rep ? 'done' : 'wait') + '">' + (rep ? '교육 담당자님 답변 ' + rep + '개' : '답변을 기다리는 중') + '</span>' +
+    '</button>';
+  });
+  return h;
+}
+function findQuestion(id){
+  var arr = state.questions || [];
+  for(var i=0;i<arr.length;i++) if(String(arr[i].id) === String(id)) return arr[i];
+  return null;
+}
+function eduQDetail(id){
+  var c = findQuestion(id);
+  if(!c) return '<div class="empty-state">질문을 찾을 수 없어요.</div>';
+  var anon = !!c.anonymous || !c.name;
+  var who = anon ? '익명의 예비신자' : (c.name || '예비신자');
+  var rep = '';
+  (c.replies || []).forEach(function(r){
+    rep += '<div class="c-reply"><div class="r-who"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3.5v17M7 8.5h10" stroke-linecap="round"/></svg>교육 담당자<time>' + esc(fmtStamp(r.created_at || r.createdAt || '')) + '</time></div><p>' + esc(r.content || '').replace(/\n/g, '<br>') + '</p></div>';
+  });
+  return '<div class="letter" style="padding-top:16px"><article class="letter-sheet">' +
+      '<div class="counsel-head"><span class="avatar' + (anon ? ' anon' : '') + '">' + esc(anon ? '?' : String(who).slice(0,1)) + '</span>' +
+      '<div class="counsel-who"><b>' + esc(who) + '</b><span>교육 질문 · ' + esc(fmtStamp(c.created_at || c.createdAt || '')) + '</span></div></div>' +
+      '<div class="letter-body no-drop">' + paragraphsHTML(c.content) + '</div>' +
+    '</article></div>' +
+    '<div class="wrap">' +
+      ((c.replies || []).length ? '<div class="c-replies">' + rep + '</div>' : '<div class="c-wait-note">아직 교육 담당자님의 답변을 기다리고 있어요.</div>') +
+      (isAdmin() ? '<div style="height:14px"></div><button class="btn btn-outline" type="button" data-eduq-reply="' + esc(String(c.id)) + '">' + PEN_SVG + '교육 담당자님 답변 달기 (관리자)</button>' : '') +
+      '<p class="for-priest">질문과 답변은 누구나 볼 수 있어요.</p>' +
+      (isAdmin() ? '<div class="admin-row"><button class="btn btn-outline btn-danger" type="button" data-eduq-del="' + esc(String(c.id)) + '">이 질문 삭제</button></div>' : '') +
+    '</div>';
+}
+function openEduReply(id){
+  if(!isAdmin()){ askPin(function(){ openEduReply(id); }); return; }
+  openSheet(
+    '<div class="sheet-head"><h3 id="sheetTitle">교육 담당자님 답변 달기</h3><button class="sheet-x" type="button" data-close-sheet aria-label="닫기">' + X_SVG + '</button></div>' +
+    '<p class="sheet-lead">질문에 답변을 남겨 주세요. 답변은 자료실에 함께 보여요.</p>' +
+    '<label class="field-label" for="eqrText">답변 내용</label>' +
+    '<textarea class="field" id="eqrText" placeholder="답변을 적어 주세요."></textarea>' +
+    '<div style="height:12px"></div><button class="btn btn-primary" type="button" id="eqrGo">답변 남기기</button>'
+  );
+  var ta = document.getElementById('eqrText');
+  ta.addEventListener('input', function(){ ta.style.height = 'auto'; ta.style.height = Math.max(120, ta.scrollHeight) + 'px'; });
+  setTimeout(function(){ ta.focus(); }, 320);
+  var btn = document.getElementById('eqrGo');
+  btn.addEventListener('click', function(){
+    var text = ta.value.trim();
+    if(text.length < 2){ toast('답변 내용을 적어 주세요'); ta.focus(); return; }
+    btn.disabled = true; btn.textContent = '남기는 중…'; haptic(10);
+    api('/api/education-questions/' + encodeURIComponent(id) + '/replies', { method:'POST', admin:true, body:{ content: text } }).then(function(){
+      btn.disabled = false; btn.textContent = '답변 남기기';
+      closeSheet(); toast('답변을 남겼어요'); haptic(14);
+      loadQuestions().then(function(){ if(state.screen) renderScreen(); });
+    }).catch(function(e){
+      btn.disabled = false; btn.textContent = '답변 남기기';
+      if(handleAdmin401(e) || (e && e.status === 401)){ closeSheet(); askPin(function(){ openEduReply(id); }); return; }
+      toast('서버에 닿지 않아 답변을 남기지 못했어요', 2800);
+    });
+  });
+}
+function libLecturerHTML(){
+  var posts = postsByCat('강사님 못다 한 말');
+  var qs = (state.questions || []);
+  var h = '<p class="lib-lead">교육 담당자(강사) 선생님이 강의 시간에 다 못 나눈 이야기와 보충 설명을 남기는 곳이에요.</p>' +
+    '<div class="section-h"><h3>강사님 못다 한 말</h3><span>' + posts.length + '편</span></div>' +
+    (posts.length ? letterListHTML('education', posts, {author:true}) : '<div class="choir-empty"><b>아직 올라온 글이 없어요</b><span>교육 담당자님이 강의 뒤에 남긴 말씀이 여기에 쌓여요.</span></div>') +
+    (isAdmin() ? '<div class="admin-row"><button class="btn btn-primary" type="button" data-write-lecturer>＋ 강사님 못다 한 말 쓰기</button></div>' : '') +
+    '<div class="section-h"><h3>교육 중 궁금한 게 있습니다</h3><span>' + qs.length + '개</span></div>' +
+    (qs.length ? eduQListHTML(qs) : '<div class="choir-empty"><b>아직 올라온 질문이 없어요</b><span>교육 중 궁금한 점을 편하게 남겨 주세요. 교육 담당자님이 답해 주셔요.</span></div>') +
+    '<div style="height:12px"></div>' +
+    '<button class="btn btn-outline" type="button" data-edu-q>' + PEN_SVG + '교육 중 궁금한 게 있습니다 — 교육 담당자님께 묻기</button><div style="height:10px"></div>';
+  return h;
+}
+
+/* ───────── 천주교 교리 이해 (신자용 / 심화) ───────── */
+var DOCTRINE = [
+  { key:'trinity', num:'1', title:'하느님과 삼위일체', sub:'한 분 하느님, 성부·성자·성령', ref:'가톨릭 교회 교리서 198–267항',
+    p: ['가톨릭 교회는 하느님이 한 분이시며, 성부와 성자와 성령 세 위격(位格)이시라고 고백합니다. 세 위격은 서로 다른 분이지만 한 하느님이시고, 본질과 능력과 영광이 하나입니다.',
+        '하느님은 스스로 계시는 분(출애굽기 3,14 “나는 있는 나다”)이며 사랑이십니다(1요한 4,8). 하느님은 세상의 창조주이시고, 사람을 당신 모습대로 창조하시어 당신과 친교를 이루도록 부르셨습니다.',
+        '삼위일체는 사람의 논리로 다 풀어낼 수 없는 신비이지만, 예수님께서 아버지를 알려 주시고 성령을 보내 주심으로 우리는 한 하느님을 세 위격으로 고백하게 되었습니다.'],
+    list: ['성부 — 세상을 창조하시고 사랑으로 이끄시는 아버지', '성자 — 아버지의 외아들 예수 그리스도, 사람이 되어 오신 하느님', '성령 — 성부와 성자에게서 나오시어 교회를 이끄시는 하느님'] },
+  { key:'jesus', num:'2', title:'예수 그리스도', sub:'참 하느님이시고 참 사람', ref:'가톨릭 교회 교리서 422–478항',
+    p: ['예수 그리스도는 성부의 외아들로서 성령의 힘으로 동정 마리아께 잉태되어 사람이 되셨습니다. 따라서 예수님은 참 하느님이시며 참 사람이십니다.',
+        '예수님은 하느님의 나라를 선포하시고 병자를 고치시며 죄인과 식탁을 함께하셨습니다. 당신을 따르는 이들을 위해 십자가에서 자신을 내어 주시고, 사흘 만에 부활하시어 죽음의 권세를 이기셨습니다.',
+        '예수님의 이름은 “하느님께서 구원하신다”는 뜻입니다. 교회는 예수님을 통해서만 아버지께 나아갈 수 있다고 고백합니다(요한 14,6).'],
+    list: ['성탄 — 하느님이 사람이 되어 오심', '공생활 — 하느님 나라 선포', '수난·죽음·부활·승천 — 우리를 위한 구원', '재림 — 영광 가운데 다시 오심'] },
+  { key:'church', num:'3', title:'성령과 교회', sub:'교회를 이끄시는 성령, 그리스도의 몸', ref:'가톨릭 교회 교리서 748–975항',
+    p: ['성령은 성부와 성자에게서 나오시는 삼위의 제3위이십니다. 오순절에 사도들에게 내려오시어 교회가 세상에 드러났고, 오늘도 성사와 말씀으로 신자들을 거룩하게 하십니다.',
+        '교회는 그리스도의 몸이며 사도로부터 이어지는 공동체입니다. 교회의 네 가지 특징은 하나·거룩·보편(가톨릭)·사도 전승입니다.',
+        '교회 안에는 교황과 주교, 사제와 수도자, 평신도가 각자의 소명에 따라 함께합니다. 평신도는 세상 안에서 복음을 살아 내는 사명을 지닙니다.'],
+    list: ['하나 — 한 하느님, 한 신앙, 한 세례', '거룩 — 성령으로 거룩하게 되어 있음', '보편 — 모든 민족을 위한 교회', '사도 — 사도들의 전통 위에 세워진 교회'] },
+  { key:'sacraments', num:'4', title:'일곱 성사', sub:'보이지 않는 은총을 보이는 표징으로', ref:'가톨릭 교회 교리서 1113–1666항',
+    p: ['성사는 그리스도께서 세우신 은총의 표징입니다. 보이는 예식(물, 기름, 빵과 포도주 등)을 통해 하느님의 은총이 실제로 우리에게 전해집니다.',
+        '일곱 성사는 세 가지로 나뉩니다. 세례·견진·성체는 그리스도인의 입문 성사, 고해·병자는 치유 성사, 성품·혼인은 믿는 이들의 봉사와 사명을 위한 성사입니다.',
+        '교회는 그리스도께서 세우신 일곱 성사를 지켜 왔습니다. 각 성사는 우리를 그리스도와 맺어 주고 교회 공동체 안에서 살아가도록 돕습니다.'],
+    list: ['입문 성사: 세례성사 · 견진성사 · 성체성사', '치유 성사: 고해성사 · 병자성사', '봉사 성사: 성품성사 · 혼인성사'] },
+  { key:'commandments', num:'5', title:'십계명과 사랑의 계명', sub:'하느님 사랑 · 이웃 사랑', ref:'가톨릭 교회 교리서 2052–2557항',
+    p: ['십계명은 하느님께서 모세를 통해 주신 계명으로, 하느님 사랑과 이웃 사랑을 구체적으로 가르칩니다. 예수님께서는 모든 계명이 이 두 사랑에 담겨 있다고 말씀하셨습니다(마태 22,37-40).',
+        '첫 세 계명은 하느님께 대한 사랑과 의무를, 나머지 일곱 계명은 이웃과 생명에 대한 사랑을 다룹니다.',
+        '교회는 신자들이 지켜야 할 다섯 가지 의무를 가르쳐 왔습니다. 주일과 의무 축일 미사 참례, 사순 시기 고해·영성체, 해마다 적어도 한 번 고해성사, 부활 시기 영성체, 교회 유지에 협력하는 것입니다(가톨릭 기도서).'],
+    list: ['1. 하느님 외에 다른 신을 섬기지 말라', '2. 하느님의 이름을 함부로 부르지 말라', '3. 주일을 거룩히 지내라', '4. 부모를 공경하라', '5. 사람을 죽이지 말라', '6. 간음하지 말라', '7. 도둑질하지 말라', '8. 거짓 증언하지 말라', '9. 이웃의 배우자를 탐내지 말라', '10. 이웃의 재물을 탐내지 말라'] },
+  { key:'prayer', num:'6', title:'기도', sub:'하느님과의 친밀한 만남', ref:'가톨릭 교회 교리서 2558–2865항',
+    p: ['기도는 하느님과 우리를 가까이 묶어 주는 사랑의 끈입니다. 기도 안에서 우리는 하느님의 말씀을 듣고, 마땅히 할 일을 분별하고, 하느님께 영광을 드리며, 용서를 청합니다.',
+        '예수님께서 친히 가르쳐 주신 주님의 기도는 가장 완전한 기도입니다. 일곱 청원은 하느님에 관한 세 청원(이름·나라·뜻)과 우리에 관한 네 청원(양식·용서·유혹·악)으로 이루어져 있습니다.',
+        '기도에는 소리 기도, 묵상 기도, 관상 기도가 있고, 개인 기도와 공동체 기도가 있으며, 청원·감사·찬양·속죄의 기도가 있습니다.'],
+    list: ['주님의 기도 일곱 청원', '삼종기도 · 묵주기도 · 성체조배', '소리 기도 · 묵상 기도 · 관상 기도'] },
+  { key:'lastthings', num:'7', title:'종말 — 죽음·심판·천국·연옥', sub:'우리는 어디에서 와서 어디로 가는가', ref:'가톨릭 교회 교리서 1020–1065항',
+    p: ['사람은 한 번 죽고 그 뒤에 심판을 받습니다(히브리 9,27). 이 심판에서 우리는 하느님과 이웃에 대한 사랑으로 어떻게 살았는지 비추어 보게 됩니다.',
+        '천국은 하느님과 얼굴을 맞대고 영원히 사는 상태이며, 지옥은 하느님과 영원히 떨어져 있는 상태입니다. 교회는 아무도 지옥에 가도록 미리 정해지지 않았다고 가르칩니다.',
+        '연옥은 하느님과 영원히 하나 되기 전에, 아직 정화되지 못한 사랑을 마저 정화하는 상태입니다(교리서 1030-1032항). 산 이와 죽은 이는 그리스도 안에서 하나 된 공동체이므로 우리는 죽은 이를 위해 기도합니다.'],
+    list: ['개인적 심판 — 죽음 직후', '연옥 — 정화의 상태', '천국 — 하느님과 영원한 일치', '마지막 심판과 부활 — 그리스도의 재림'] },
+  { key:'mary', num:'8', title:'성모 마리아 공경', sub:'흠숭과 공경은 다릅니다', ref:'가톨릭 교회 교리서 487–511, 963–975항',
+    p: ['가톨릭 교회는 하느님께만 ‘흠숭(崇拜)’을 드리고, 성모 마리아와 성인께는 ‘공경(恭敬)’을 드립니다. 성모님을 공경하는 것은 하느님께서 성모님께 베푸신 은혜를 찬양하는 일입니다.',
+        '성모 마리아는 하느님의 어머니(테오토코스)이시며, 원죄 없이 잉태되신 분이고, 하늘에 올림을 받으셨습니다. 성모님은 하느님의 뜻에 온전히 응답하신 신앙의 모범이십니다.',
+        '또한 성모님은 우리를 위해 기도해 주시는 분입니다(전구). 묵주기도는 성모님과 함께 예수님의 생애를 묵상하는 기도입니다.',
+        '성모님 공경은 그리스도를 드높이는 것이며, 마리아께 대한 참된 신심은 예수님께 더 가까이 나아가게 합니다.'],
+    list: ['하느님의 어머니 (431년 에페소 공의회)', '원죄 없으신 잉태 (1854년 선포)', '하늘의 승천 (1950년 선포)', '성모님의 전구 — 우리를 위해 기도해 주심'] },
+  { key:'tradition', num:'9', title:'천주교 전통과 역사', sub:'성경과 전통, 세월을 넘어 이어진 신앙', ref:'가톨릭 교회 교리서 74–100항',
+    p: ['하느님의 계시는 성경과 전통으로 전해집니다. 교회는 사도들에게서 받은 신앙을 성령 안에서 충실히 지켜 왔고, 이를 교도권을 통해 가르칩니다.',
+        '한국 천주교회는 1784년 이승훈 베드로가 북경에서 세례를 받고 돌아와 세례를 전하며 시작되었습니다. 이후 신유박해(1801), 기해박해(1839), 병인박해(1866) 등 많은 박해 속에서도 신자들이 믿음을 지켜 왔습니다.',
+        '한국 천주교회에는 성 김대건 안드레아 신부님을 비롯한 103위 순교 성인과 124위 복자가 있습니다. 교회는 오늘도 시대의 징표를 읽으며 세상 안에서 복음을 증거하고 있습니다.'],
+    list: ['1784년 — 이승훈 베드로, 한국 천주교회 시작', '1839년 기해박해 — 성 김대건 안드레아 사제 순교', '1984년 — 103위 순교 성인 시성', '2014년 — 124위 복자 시복'] },
+  { key:'customs', num:'10', title:'가톨릭 고유의 관습', sub:'성호경부터 전례력까지', ref:'가톨릭 교회 교리서 1667–1679, 1193–1209항',
+    p: ['신자들은 성호경으로 시작하고 마치며, 성수로 몸에 성호를 그어 세례의 기억을 새깁니다. 묵주기도, 삼종기도, 성체조배, 성지순례와 피정도 오랜 신심 관습입니다.',
+        '전례력은 대림·성탄·사순·부활 시기와 연중 시기로 한 해를 따라가며, 그리스도의 탄생과 수난과 부활의 신비를 해마다 되새깁니다. 사순 시기에는 금육재를 지키고 재의 수요일과 사순 시기에는 회개와 자선을 실천합니다.',
+        '교회는 준성사(축복식, 성물 축복 등)를 통해 신자들의 삶의 여러 자리에서 하느님의 은혜를 구하고 감사드립니다.'],
+    list: ['성호경 · 성수', '묵주기도 · 삼종기도', '전례 시기 — 대림·성탄·사순·부활·연중', '금육재 · 회개와 자선', '성지순례 · 피정 · 성체조배', '축복과 준성사'] }
+];
+var DOCTRINE_LINKS = [
+  { t:'한국천주교주교회의 · 가톨릭 교리', u:'https://cbck.or.kr/Catholic/Doctrine' },
+  { t:'한국천주교주교회의 · 가톨릭 교회 교리서', u:'https://www.cbck.or.kr/Documents/Catechism' },
+  { t:'굿뉴스 · 가톨릭 교리 자료실', u:'https://maria.catholic.or.kr/dictionary/bbs/bbs_list.asp?Page=8&SORT=R&menu=4798' }
+];
+var DEEP_DOCS = [
+  { title:'「가톨릭 교회 교리서」 (한국천주교주교회의 공식 페이지)', sub:'한국천주교주교회의 · 개정 제2판', tag:'공식 문서', url:'https://www.cbck.or.kr/Documents/Catechism',
+    desc:'교회가 고백하고 가르치는 신앙의 전 내용을 4편(신앙 고백·성사·삶·기도)으로 엮은 공식 교리서입니다. 주교회의 페이지에서 책 소개와 수정 사항을 볼 수 있어요.' },
+  { title:'가톨릭 교리 — 교리서·요약편·예비 신자 교리서 안내', sub:'한국천주교주교회의', tag:'공식 문서', url:'https://cbck.or.kr/Catholic/Doctrine',
+    desc:'「가톨릭 교회 교리서」, 「요약편」, 「간추린 교리서」, 주교회의 예비 신자 교리서를 소개하는 공식 페이지입니다.' },
+  { title:'서울대교구 어른 예비 신자 교리 교육 지침 (2021)', sub:'서울대교구 사목국 · PDF 7쪽', tag:'교구 지침', lib:'lib-jichim',
+    desc:'교리 기간과 교육 방식, 운영 기준을 담은 교구 공식 지침입니다. 앱 안에서 그대로 볼 수 있어요.' },
+  { title:'「하느님을 찾는 사람들」 안내서', sub:'서울대교구 사목국 · PDF 6쪽', tag:'교리서 안내', lib:'lib-guide',
+    desc:'서울대교구 공식 새 예비 신자 교리서의 구성과 특징을 안내합니다. 앱 안에서 그대로 볼 수 있어요.' },
+  { title:'신자 재교육 교리 상식 1 · 미사 전례', sub:'한국천주교주교회의 · 온라인 교리서', tag:'온라인 교리서', url:'http://ebook.cbck.or.kr/gallery/view.asp?seq=214654',
+    desc:'주교회의가 펴낸 신자 재교육 교리 상식입니다. 미사 전례를 차례로 설명합니다.' },
+  { title:'신자 재교육 교리 상식 2 · 성사', sub:'한국천주교주교회의 · 온라인 교리서', tag:'온라인 교리서', url:'http://ebook.cbck.or.kr/gallery/view.asp?seq=214688',
+    desc:'일곱 성사를 차례로 설명하는 신자 재교육 교리 상식입니다.' },
+  { title:'한국 천주교 청년 교리서 1 — 믿음은 삶의 첫걸음', sub:'한국천주교주교회의 · 온라인 교리서', tag:'온라인 교리서', url:'http://ebook.cbck.or.kr/gallery/view.asp?seq=92420', desc:'청년들을 위해 쉽게 풀어 쓴 주교회의 교리서 1권입니다.' },
+  { title:'한국 천주교 청년 교리서 2 — 나의 생명 나의 구원', sub:'한국천주교주교회의 · 온라인 교리서', tag:'온라인 교리서', url:'http://ebook.cbck.or.kr/gallery/view.asp?seq=92423', desc:'청년 교리서 2권입니다.' },
+  { title:'한국 천주교 청년 교리서 3 — 순례의 길을 걷는 하느님 백성', sub:'한국천주교주교회의 · 온라인 교리서', tag:'온라인 교리서', url:'http://ebook.cbck.or.kr/gallery/view.asp?seq=98760', desc:'청년 교리서 3권입니다.' },
+  { title:'한국 천주교 청년 교리서 4 — 하느님 만나는 은총의 길', sub:'한국천주교주교회의 · 온라인 교리서', tag:'온라인 교리서', url:'http://ebook.cbck.or.kr/gallery/view.asp?seq=119425', desc:'청년 교리서 4권입니다.' },
+  { title:'한국 천주교 청년 교리서 5 — 표징 속에 담긴 구원의 신비', sub:'한국천주교주교회의 · 온라인 교리서', tag:'온라인 교리서', url:'http://ebook.cbck.or.kr/gallery/view.asp?seq=119507', desc:'청년 교리서 5권입니다.' },
+  { title:'한국 천주교 청년 교리서 6 — 그리스도인의 참된 삶', sub:'한국천주교주교회의 · 온라인 교리서', tag:'온라인 교리서', url:'http://ebook.cbck.or.kr/gallery/view.asp?seq=155694', desc:'청년 교리서 6권입니다.' },
+  { title:'한국 천주교 청년 교리서 7 — 하느님 사랑 이웃 사랑', sub:'한국천주교주교회의 · 온라인 교리서', tag:'온라인 교리서', url:'http://ebook.cbck.or.kr/gallery/view.asp?seq=155763', desc:'청년 교리서 7권입니다.' }
+];
+function libDoctrineHTML(){
+  var h = '<p class="lib-lead">천주교 교리는 이미 정립된 가르침이에요. 신자용 쉬운 교리부터 공식 문서(심화)까지 차례로 공부해 보세요.</p>' +
+    '<div class="seg" role="tablist" aria-label="교리 이해 단계">' +
+      '<button type="button" class="' + (uiDoctrineMode === 'easy' ? 'on' : '') + '" data-docmode="easy" role="tab" aria-selected="' + (uiDoctrineMode === 'easy') + '">신자용 · 쉬운 교리</button>' +
+      '<button type="button" class="' + (uiDoctrineMode === 'deep' ? 'on' : '') + '" data-docmode="deep" role="tab" aria-selected="' + (uiDoctrineMode === 'deep') + '">심화 · 공식 문서</button>' +
+    '</div>';
+  if(uiDoctrineMode === 'easy'){
+    h += '<div class="section-h"><h3>순서대로 배우는 천주교 교리</h3><span>' + DOCTRINE.length + '과</span></div>';
+    DOCTRINE.forEach(function(t){
+      h += '<button class="topic-card" type="button" data-doctrine="' + esc(t.key) + '">' +
+        '<span class="num">' + esc(t.num) + '</span>' +
+        '<span style="flex:1;min-width:0"><span class="topic-title">' + esc(t.title) + '</span><span class="topic-sub">' + esc(t.sub) + '</span></span>' +
+        '<span class="li-arrow">' + ARROW_SVG + '</span></button>';
+    });
+    h += '<p class="credits">정리: 광주성당 앱 · 출처: 「가톨릭 교회 교리서」 항 번호 안내 · <a href="https://cbck.or.kr/Catholic/Doctrine" target="_blank" rel="noopener">한국천주교주교회의 가톨릭 교리</a> · <a href="https://www.cbck.or.kr/Documents/Catechism" target="_blank" rel="noopener">가톨릭 교회 교리서</a><br>더 깊이 읽으시려면 위 공식 페이지에서 원문을 확인해 주세요.</p>';
+  } else {
+    h += '<p class="lib-group-desc">공개된 공식 문서와 온라인 교리서예요. 누르면 앱 안에서 열리거나, 공식 페이지로 이어져요.</p>';
+    h += '<div class="section-h"><h3>공식 문서 · 교리서</h3><span>' + DEEP_DOCS.length + '개</span></div>';
+    DEEP_DOCS.forEach(function(d, i){
+      if(d.lib){
+        var doc = libDoc(d.lib);
+        if(doc){ h += docCardHTML(doc); return; }
+      }
+      h += '<button class="doc-card" type="button" data-webview="' + i + '">' +
+        '<span class="d-type pdf">문서</span>' +
+        '<span class="d-main"><span class="doc-title">' + esc(d.title) + '</span>' +
+        '<span class="doc-sub">' + esc(d.sub) + '</span>' +
+        '<span class="doc-meta">' + esc(d.tag) + ' · 눌러서 보기</span></span></button>';
+    });
+    h += '<p class="credits">출처: 한국천주교주교회의(cbck.or.kr, ebook.cbck.or.kr) · 서울대교구 사목국(samok.or.kr). 모든 자료는 공개된 공식 자료만 담았어요.</p>';
+  }
+  return h;
+}
+function doctrineTopicView(key){
+  var t = null; DOCTRINE.forEach(function(x){ if(x.key === key) t = x; });
+  if(!t) return '<div class="empty-state">교리 항목을 찾을 수 없어요.</div>';
+  var i = DOCTRINE.indexOf(t);
+  var h = '<div class="wrap" style="padding-top:14px"><article class="doctrine-article">' +
+    '<h2>' + esc(t.num) + '. ' + esc(t.title) + '</h2>' +
+    '<span class="ref">' + esc(t.ref) + '</span>' +
+    t.p.map(function(x){ return '<p>' + esc(x) + '</p>'; }).join('') +
+    (t.list ? '<h3>한눈에 정리</h3><ul>' + t.list.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
+    '</article>' +
+    '<p class="credits">출처: 「가톨릭 교회 교리서」(' + esc(t.ref) + ') · 한국천주교주교회의 · 서울대교구 사목국 공개 자료를 바탕으로 광주성당 앱에서 요약 정리했습니다.</p>' +
+    '<div class="admin-row">' +
+      (i > 0 ? '<button class="btn btn-outline" type="button" data-doctrine="' + DOCTRINE[i-1].key + '">← ' + esc(DOCTRINE[i-1].num) + '. 이전</button>' : '') +
+      (i < DOCTRINE.length - 1 ? '<button class="btn btn-primary" type="button" data-doctrine="' + DOCTRINE[i+1].key + '">' + esc(DOCTRINE[i+1].num) + '. 다음 →</button>' : '') +
+    '</div>' +
+    '<div style="height:12px"></div>' +
+    '<button class="btn btn-outline" type="button" data-open-library-back>자료실로 돌아가기</button>' +
+    '</div>';
+  return h;
+}
+
+/* ───────── 자료 보기 (PDF·HWP·XLSX·PPT) ───────── */
+function libDocView(id){
+  var d = libDoc(id);
+  if(!d) return '<div class="empty-state">자료를 찾을 수 없어요.</div>';
+  var t = docTypeLabel(d);
+  var h = '<div class="libdoc-head">' +
+    '<span class="kicker">' + t.label + ' · ' + esc(d.group || '') + '</span>' +
+    '<h2>' + esc(d.title) + '</h2>' +
+    (d.sub ? '<p class="sub">' + esc(d.sub) + '</p>' : '') +
+  '</div>' +
+  '<div class="libdoc-info">' +
+    (d.desc ? '<p>' + esc(d.desc) + '</p>' : '') +
+    '<p class="src">출처: ' + (d.srcUrl ? '<a href="' + esc(d.srcUrl) + '" target="_blank" rel="noopener">' + esc(d.src || '원문') + ' (원문 글 보기)</a>' : esc(d.src || '')) + (d.meta ? ' · ' + esc(d.meta) : '') + '</p>' +
+    '<div class="libdoc-actions">' +
+      '<a class="btn btn-outline btn-sm" href="' + esc(d.file) + '" download>' + (d.kind === 'ppt' ? '원본 PPTX 내려받기' : (d.kind === 'xlsx' ? '원본 엑셀 내려받기' : (d.kind === 'hwp' ? '원본 HWP 내려받기' : 'PDF 내려받기'))) + '</a>' +
+      (d.srcUrl ? '<a class="btn btn-outline btn-sm" href="' + esc(d.srcUrl) + '" target="_blank" rel="noopener">원문 글 보기</a>' : '') +
+    '</div>' +
+  '</div>';
+  if(d.kind === 'xlsx' && d.xlsx){
+    d.xlsx.forEach(function(sh){
+      h += '<div class="xlsx-wrap"><div class="xlsx-sheet">' + esc(sh.name) + '</div>';
+      var rows = sh.rows || [];
+      h += '<table class="xlsx-table">';
+      rows.forEach(function(r, ri){
+        h += '<tr>';
+        r.forEach(function(c, ci){
+          // 정오표: 수정 전 / 수정 후 열 구분
+          var cls = '';
+          if(ri > 0){
+            var head = (rows[0] || []).join(' ');
+            if(c.indexOf('수정 전') >= 0) cls = 'before';
+          }
+          h += (ri === 0 ? '<th>' + esc(c) + '</th>' : '<td>' + esc(c).replace(/\n/g, '<br>') + '</td>');
+        });
+        h += '</tr>';
+      });
+      h += '</table></div>';
+    });
+    h += '<p class="xlsx-note">표는 정오표 엑셀 파일의 내용을 그대로 옮긴 것이에요. 원본은 위의 ‘원본 엑셀 내려받기’로 받을 수 있어요.</p>';
+    return h;
+  }
+  if(d.kind === 'ppt' && d.viewer){
+    h += '<div class="libdoc-links" style="padding:12px 14px 0"><p class="src-line">아래는 이 PPT를 앱에서 슬라이드로 볼 수 있게 옮긴 화면이에요. (슬라이드 ' + (d.n || 0) + '장)</p></div>' +
+      '<iframe class="ppt-frame" id="pptFrame" src="' + esc(d.viewer) + '" title="' + esc(d.title) + ' 슬라이드 뷰어" style="display:block;width:100%;height:72vh;border:1px solid var(--line);border-radius:16px;margin:10px 14px 0;background:#fff"></iframe>' +
+      '<div style="height:16px"></div>';
+    return h;
+  }
+  if(d.pages && d.pages.length){
+    h += '<div class="libpage-wrap">';
+    d.pages.forEach(function(u, i){
+      h += '<img class="libpage" src="' + esc(u) + '" alt="' + esc(d.title) + ' ' + (i+1) + '쪽" loading="lazy"><div class="libpage-no">' + (i+1) + ' / ' + d.pages.length + '</div>';
+    });
+    h += '</div><p class="src-line" style="margin:10px 14px 0">원본 파일은 위의 ‘내려받기’ 버튼으로 받을 수 있어요.</p><div style="height:16px"></div>';
+    return h;
+  }
+  if(d.kind === 'pdf' && d.file){
+    h += '<div class="libdoc-links" style="padding:12px 14px 0"><p class="src-line">아래 화면에서 PDF를 바로 볼 수 있어요. 휴대폰에서 잘 안 보이면 ‘PDF 내려받기’를 눌러 주세요.</p></div>' +
+      '<iframe id="pdfFrame" src="' + esc(d.file) + '" title="' + esc(d.title) + ' PDF" style="display:block;width:100%;height:78vh;border:1px solid var(--line);border-radius:16px;margin:10px 14px 0;background:#fff"></iframe>' +
+      '<div style="height:16px"></div>';
+    return h;
+  }
+  h += '<p class="src-line">이 자료는 앱 안 미리보기를 준비하지 못했어요. 위의 ‘내려받기’ 버튼으로 원본 파일을 받아 주세요.</p>';
+  return h;
+}
+
+/* ───────── 영상 보기 ───────── */
+function videoView(id){
+  var p = findPost('education', id);
+  if(!p) return '<div class="empty-state">영상 정보를 찾을 수 없어요.</div>';
+  var yid = ytId(p.source_url || p.url || '');
+  var h = '<div class="wrap" style="padding-top:14px">';
+  if(yid){
+    h += '<div class="video-frame"><iframe src="https://www.youtube.com/embed/' + esc(yid) + '?rel=0&playsinline=1" title="' + esc(p.title) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>';
+  } else {
+    h += '<div class="notice-box">영상 주소를 읽을 수 없어요. 링크를 다시 확인해 주세요.</div>';
+  }
+  h += '<h2 style="margin:14px 2px 0;font-family:var(--serif);font-weight:800;font-size:22px;line-height:1.42;color:var(--navy);word-break:keep-all">' + esc(p.title) + '</h2>' +
+    (p.body ? '<p class="video-note">' + esc(String(p.body).replace(/\s+/g, ' ')) + '</p>' : '') +
+    '<p class="src-line">출처: ' + esc(p.source_name || p.author || '유튜브') + (p.source_url ? ' · <a href="' + esc(p.source_url) + '" target="_blank" rel="noopener">유튜브에서 보기</a>' : '') + '</p>';
+  if(isAdmin() && p.src !== 'sample'){
+    h += '<div class="admin-row"><button class="btn btn-outline btn-danger" type="button" data-del-post="education|' + esc(p.id) + '">이 영상 삭제</button></div>';
+  }
+  h += '<div style="height:14px"></div></div>';
+  return h;
+}
+
+/* ───────── 성가대 ───────── */
+function parseChoir(p){
+  try{ var o = JSON.parse(p.body); if(o && typeof o === 'object') return { liturgy:o.liturgy || '', hymns:Array.isArray(o.hymns) ? o.hymns : [] }; }catch(e){}
+  return { liturgy:'', hymns:[] };
+}
+function choirEntries(){
+  return postsByCat('성가대').map(function(p){
+    var d = parseChoir(p);
+    return { p:p, id:p.id, date:p.date || '', liturgy:d.liturgy || '', hymns:d.hymns || [] };
+  }).sort(function(a,b){ return String(b.date).localeCompare(String(a.date)); });
+}
+function choirMonthDay(dateStr){
+  var m = String(dateStr || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(!m) return { d:'?', w:'' };
+  var dt = new Date(+m[1], +m[2]-1, +m[3]);
+  return { d: String(+m[3]), w: (+m[2]) + '월' };
+}
+function choirScreen(){
+  return {
+    title:'성가대', tone:'t-indigo', svg: ICON.choir,
+    get right(){ return isAdmin() && uiChoirTab === 'list' ? '<button class="bar-btn" type="button" data-add-choir>' + PEN_SVG + '성가 입력</button>' : ''; },
+    render: function(){
+      var h = '<div class="sc-hero" style="--tint:rgba(51,63,107,.24)">' + iconTile('choir') +
+        '<h2>성가대</h2>' +
+        '<p>그 주일 미사에서 부르는 성가를 날짜별로 올려 두는 곳이에요. 성가 번호를 눌러 가사와 악보를 바로 볼 수 있어요.</p>' +
+        statusNote() + '</div>' +
+        '<div class="wrap">' +
+        '<div class="seg" role="tablist" aria-label="성가대 메뉴">' +
+          '<button type="button" class="' + (uiChoirTab === 'list' ? 'on' : '') + '" data-choir-tab="list" role="tab" aria-selected="' + (uiChoirTab === 'list') + '">주일 성가</button>' +
+          '<button type="button" class="' + (uiChoirTab === 'search' ? 'on' : '') + '" data-choir-tab="search" role="tab" aria-selected="' + (uiChoirTab === 'search') + '">가톨릭 성가 찾기</button>' +
+        '</div>';
+      if(uiChoirTab === 'list'){
+        var list = choirEntries();
+        if(!list.length){
+          h += '<div class="choir-empty"><b>아직 올라온 성가가 없어요</b><span>성가대에서 주일마다 올립니다.</span></div>';
+        } else {
+          list.forEach(function(c){
+            var md = choirMonthDay(c.date);
+            var chips = c.hymns.slice(0, 6).map(function(x){ return '<span>' + esc(x.o || '') + ' ' + esc(x.n || '') + '</span>'; }).join('');
+            h += '<button class="choir-card" type="button" data-choir-day="' + esc(c.id) + '">' +
+              '<span class="date-badge"><b>' + esc(md.d) + '</b><span>' + esc(md.w) + '</span></span>' +
+              '<span class="c-main"><span class="c-title">' + esc(c.liturgy || fmtDateKo(c.date)) + '</span>' +
+              '<span class="c-nums">' + (chips || '<span>성가 ' + c.hymns.length + '곡</span>') + '</span></span>' +
+              '<span class="li-arrow">' + ARROW_SVG + '</span></button>';
+          });
+        }
+        h += '<p class="src-line">성가대 담당자가 날짜별로 성가 번호와 제목을 올려요. 주일 성가가 바뀌면 새 날짜로 쌓입니다.</p>';
+        if(isAdmin()) h += '<div class="admin-row"><button class="btn btn-primary" type="button" data-add-choir>＋ 주일 성가 입력</button></div>';
+      } else {
+        var favs = lsGet('gj_hymn_favs', []); if(!Array.isArray(favs)) favs = [];
+        h += '<div class="hymn-search">' +
+          '<div class="hs-box"><svg class="hs-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>' +
+          '<input id="hymnSearch" type="search" inputmode="search" placeholder="성가 번호나 제목으로 찾기 (예: 267, 성모송)" value="' + esc(uiChoirQ) + '" autocomplete="off"></div>' +
+          '<button class="hs-fav' + (uiChoirFav ? ' on' : '') + '" type="button" id="hymnFavOnly">' + STAR_ON_SVG + '즐겨찾기 ' + favs.length + '</button>' +
+        '</div>' +
+        '<div id="hymnResults">' + hymnResultsHTML() + '</div>' +
+        '<p class="src-line">가톨릭 성가 번호·제목·가사 출처: <a href="https://maria.catholic.or.kr/sungga/search/sungga_search.asp" target="_blank" rel="noopener">천주교 서울대교구 굿뉴스 가톨릭 성가 검색</a>. 공개된 범위의 자료만 보여 드려요.</p>';
+      }
+      h += '</div>';
+      return h;
+    }
+  };
+}
+function hymnResultsHTML(){
+  var favs = lsGet('gj_hymn_favs', []); if(!Array.isArray(favs)) favs = [];
+  var q = String(uiChoirQ || '').trim();
+  var out = [];
+  var digits = q.replace(/[^0-9]/g, '');
+  if(uiChoirFav){
+    SUNGGA.forEach(function(s){ if(favs.indexOf(s.n) >= 0) out.push(s); });
+  } else if(!q){
+    out = SUNGGA.slice(0, 30);
+  } else {
+    var qq = q.replace(/\s+/g, '');
+    SUNGGA.forEach(function(s){
+      var hit = false;
+      if(digits && String(s.n) === digits) hit = true;
+      else if(s.t.replace(/\s+/g, '').indexOf(qq) >= 0) hit = true;
+      else if(s.l && s.l.replace(/\s+/g, '').indexOf(qq) >= 0) hit = true;
+      if(hit) out.push(s);
+    });
+  }
+  var total = out.length;
+  out = out.slice(0, 40);
+  var h = '';
+  if(!out.length){
+    h += '<div class="choir-empty"><b>' + (uiChoirFav ? '즐겨찾기가 없어요' : '찾는 성가가 없어요') + '</b><span>' + (uiChoirFav ? '성가를 열고 ☆를 누르면 여기에 모여요.' : '번호(예: 267)나 제목 일부로 다시 찾아보세요.') + '</span></div>';
+    return h;
+  }
+  if(q || uiChoirFav){ h += '<p class="lib-group-desc">' + (uiChoirFav ? '즐겨찾기 ' + total + '곡' : '‘' + esc(q) + '’ 검색 결과 ' + total + '곡') + (total > 40 ? ' · 앞 40곡만 보여요' : '') + '</p>'; }
+  else h += '<p class="lib-group-desc">가톨릭 성가 전체 ' + SUNGGA.length + '곡 중 앞 30곡 · 번호나 제목으로 찾아보세요.</p>';
+  out.forEach(function(s){
+    var on = favs.indexOf(s.n) >= 0;
+    h += '<div class="hymn-item"><button type="button" style="display:flex;align-items:center;gap:11px;flex:1;min-width:0;background:none;border:none;padding:0;text-align:left;cursor:pointer" data-hymn="' + s.n + '">' +
+      '<span class="hi-no">' + s.n + '</span>' +
+      '<span class="hi-main"><span class="hi-title">' + esc(s.t) + '</span><span class="hi-sub">' + esc(s.s || '가톨릭 성가') + (s.c ? ' · ' + esc(s.c) : '') + '</span></span></button>' +
+      '<button type="button" class="hi-star' + (on ? ' on' : '') + '" data-hymn-fav="' + s.n + '" aria-label="즐겨찾기" aria-pressed="' + (on ? 'true' : 'false') + '">' + (on ? STAR_ON_SVG : STAR_SVG) + '</button></div>';
+  });
+  return h;
+}
+function choirDayView(id){
+  var e = null; choirEntries().forEach(function(x){ if(String(x.id) === String(id)) e = x; });
+  if(!e) return '<div class="empty-state">성가 정보를 찾을 수 없어요.</div>';
+  var h = '<div class="wrap" style="padding-top:14px">' +
+    '<div class="card" style="padding:16px 16px 14px;text-align:center">' +
+      '<div style="font-family:var(--serif);font-size:16px;font-weight:700;color:var(--gold);letter-spacing:.04em">' + esc(fmtDateKo(e.date)) + '</div>' +
+      '<h2 style="margin:6px 0 0;font-family:var(--serif);font-size:24px;font-weight:800;color:var(--navy);word-break:keep-all">' + esc(e.liturgy || '주일 성가') + '</h2>' +
+    '</div>' +
+    '<div class="section-h"><h3>그날 부르는 성가</h3><span>' + e.hymns.length + '곡</span></div>';
+  if(!e.hymns.length) h += '<div class="choir-empty"><b>올려진 성가가 없어요</b><span>성가대 담당자가 성가를 입력하면 여기에 보여요.</span></div>';
+  e.hymns.forEach(function(x){
+    var no = String(x.n || '').replace(/[^0-9]/g, '');
+    var s = SUNGGA_BY_NO[+no];
+    var title = x.t || (s ? s.t : '');
+    h += '<button class="hymn-row" type="button" data-hymn="' + esc(no) + '" data-hymn-title="' + esc(title) + '">' +
+      '<span class="h-order">' + esc(x.o || '성가') + '</span>' +
+      '<span class="h-no">' + esc(no || '–') + '<small>번</small></span>' +
+      '<span class="h-title">' + esc(title || '제목 없음') + '</span>' +
+      '<span class="h-arrow">' + ARROW_SVG + '</span></button>';
+  });
+  if(isAdmin() && e.p.src !== 'sample'){
+    h += '<div class="admin-row"><button class="btn btn-outline" type="button" data-edit-choir="' + esc(e.id) + '">수정</button>' +
+      '<button class="btn btn-outline btn-danger" type="button" data-del-post="education|' + esc(e.id) + '">삭제</button></div>';
+  }
+  h += '<div style="height:16px"></div></div>';
+  return h;
+}
+function hymnView(noStr, titleHint){
+  var no = parseInt(String(noStr || '').replace(/[^0-9]/g, ''), 10);
+  var s = SUNGGA_BY_NO[no] || null;
+  var favs = lsGet('gj_hymn_favs', []); if(!Array.isArray(favs)) favs = [];
+  var on = favs.indexOf(no) >= 0;
+  var h = '<div class="wrap" style="padding-top:14px">';
+  if(!s){
+    h += '<div class="hymn-sheet"><div class="hs-no">' + (isNaN(no) ? '?' : no) + '<small>번</small></div>' +
+      '<h2>' + esc(titleHint || '성가 정보를 찾지 못했어요') + '</h2>' +
+      '<p class="hs-sub">가톨릭 성가 공개 목록에서 이 번호를 찾지 못했어요.</p>' +
+      '<p class="src-line">굿뉴스 가톨릭 성가 검색에서 번호를 직접 확인해 보세요.</p>' +
+      '<div class="hymn-bar"><a class="btn btn-outline" href="https://maria.catholic.or.kr/sungga/search/sungga_search.asp" target="_blank" rel="noopener">굿뉴스 성가 검색에서 보기</a></div></div></div>';
+    return h;
+  }
+  h += '<div class="hymn-sheet">' +
+    '<div class="hs-no">' + s.n + '<small>번</small></div>' +
+    '<h2>' + esc(s.t) + '</h2>' +
+    '<p class="hs-sub">' + esc(s.s || '가톨릭 성가') + (s.c ? ' · 작곡 ' + esc(s.c) : '') + '</p>' +
+    '<div class="hymn-lyrics">' + esc(s.l || '(가사가 공개되어 있지 않아요)') + '</div>' +
+    '<div class="hymn-bar">' +
+      '<button class="btn btn-outline" type="button" data-hymn-fav="' + s.n + '">' + (on ? STAR_ON_SVG + '즐겨찾기 해제' : STAR_SVG + '즐겨찾기') + '</button>' +
+      '<a class="btn btn-outline" href="https://maria.catholic.or.kr/sungga/search/sungga_search.asp" target="_blank" rel="noopener">굿뉴스에서 악보·반주 보기</a>' +
+    '</div>' +
+    '<p class="src-line">출처: 천주교 서울대교구 가톨릭인터넷 굿뉴스 가톨릭 성가 검색(maria.catholic.or.kr/sungga). 악보와 반주 음원은 굿뉴스에서 확인해 주세요.</p>' +
+  '</div><div style="height:14px"></div></div>';
+  return h;
+}
+function openChoirForm(editId){
+  var editPost = null, cur = { date: ymd(), liturgy:'', hymns:[] };
+  if(editId){
+    choirEntries().forEach(function(x){ if(String(x.id) === String(editId)){ editPost = x.p; cur = { date:x.date, liturgy:x.liturgy, hymns:x.hymns }; } });
+  }
+  var ORDERS = ['입당', '예물 준비', '봉헌', '영성체', '성체', '파견', '기타'];
+  openSheet(
+    '<div class="sheet-head"><h3 id="sheetTitle">' + (editPost ? '주일 성가 수정' : '주일 성가 입력') + '</h3><button class="sheet-x" type="button" data-close-sheet aria-label="닫기">' + X_SVG + '</button></div>' +
+    '<div class="sheet-form">' +
+    '<label class="field-label" for="cfDate">미사 날짜</label>' +
+    '<input class="field" id="cfDate" type="date" value="' + esc(cur.date || ymd()) + '">' +
+    '<label class="field-label" for="cfLit" style="margin-top:11px">미사·축일 이름 (선택)</label>' +
+    '<input class="field" id="cfLit" type="text" placeholder="예) 성가정 축일" value="' + esc(cur.liturgy || '') + '">' +
+    '<div class="field-label" style="margin-top:13px">순서별 성가 (번호를 넣으면 제목이 자동으로 채워져요)</div>' +
+    '<div id="cfRows"></div>' +
+    '<button class="add-row" type="button" id="cfAdd">＋ 순서 추가</button>' +
+    '<div class="ed-actions"><button class="btn btn-outline" type="button" data-close-sheet>취소</button><button class="btn btn-primary" type="button" id="cfSave">저장하기</button></div>' +
+    '</div>'
+  );
+  var rowsEl = document.getElementById('cfRows');
+  function rowHTML(o, n, t){
+    return '<div class="row cf-row">' +
+      '<select class="o" aria-label="순서">' + ORDERS.map(function(x){ return '<option' + (x === o ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>' +
+      '<input class="no" type="text" inputmode="numeric" maxlength="3" placeholder="번호" value="' + esc(n || '') + '" aria-label="성가 번호">' +
+      '<input class="ti" type="text" placeholder="제목" value="' + esc(t || '') + '" aria-label="성가 제목">' +
+      '<button class="x" type="button" aria-label="이 줄 지우기">' + X_SVG + '</button>' +
+    '</div>';
+  }
+  rowsEl.innerHTML = (cur.hymns.length ? cur.hymns : [{ o:'입당', n:'', t:'' }]).map(function(x){ return rowHTML(x.o, x.n, x.t); }).join('');
+  rowsEl.addEventListener('input', function(e){
+    var inp = e.target;
+    if(inp.classList.contains('no')){
+      var no = parseInt(inp.value.replace(/[^0-9]/g, ''), 10);
+      var s = SUNGGA_BY_NO[no];
+      var ti = inp.parentNode.querySelector('.ti');
+      if(s && ti && (!ti.value.trim() || ti.getAttribute('data-auto') === '1')){ ti.value = s.t; ti.setAttribute('data-auto', '1'); }
+    } else if(inp.classList.contains('ti')){ inp.removeAttribute('data-auto'); }
+  });
+  rowsEl.addEventListener('click', function(e){
+    var x = e.target.closest('.x');
+    if(x){ var r = x.closest('.cf-row'); if(r) r.remove(); haptic(5); }
+  });
+  document.getElementById('cfAdd').addEventListener('click', function(){
+    var last = rowsEl.lastElementChild ? rowsEl.lastElementChild.querySelector('.o').value : '입당';
+    var idx = ORDERS.indexOf(last); var nxt = ORDERS[Math.min(ORDERS.length - 1, idx + 1)];
+    rowsEl.insertAdjacentHTML('beforeend', rowHTML(nxt, '', ''));
+    haptic(6);
+    var rows = rowsEl.querySelectorAll('.cf-row'); if(rows.length) rows[rows.length-1].querySelector('.no').focus();
+  });
+  document.getElementById('cfSave').addEventListener('click', function(){
+    var btn = this;
+    var date = document.getElementById('cfDate').value || ymd();
+    var liturgy = document.getElementById('cfLit').value.trim();
+    var hymns = [];
+    rowsEl.querySelectorAll('.cf-row').forEach(function(r){
+      var o = r.querySelector('.o').value, n = r.querySelector('.no').value.replace(/[^0-9]/g, ''), t = r.querySelector('.ti').value.trim();
+      if(!n && !t) return;
+      var s = SUNGGA_BY_NO[+n];
+      hymns.push({ o:o, n:n, t: t || (s ? s.t : '') });
+    });
+    if(!hymns.length){ toast('성가 번호나 제목을 하나는 넣어 주세요'); return; }
+    btn.disabled = true; btn.textContent = '저장 중…'; haptic(10);
+    var payload = { title: (liturgy || '주일 성가') + ' · ' + date, body: JSON.stringify({ liturgy: liturgy, hymns: hymns }), author:'성가대', date: date, category:'성가대', source_name:'성가대' };
+    upsertPost('education', payload, editPost, function(where, item){
+      btn.disabled = false; btn.textContent = '저장하기';
+      if(where === 'auth'){ askPin(function(){ openChoirForm(editId); }); return; }
+      closeSheet();
+      toast(where === 'server' ? '성가를 저장했어요' : '이 기기에 저장했어요');
+      haptic(14);
+      if(state.screen === 'choir'){ state.stack = []; uiChoirTab = 'list'; renderScreen(); }
+    });
+  });
+}
+
+/* ───────── 광주성당 소식 (본당 자체 소식) ───────── */
+function newsScreen(){
+  return {
+    title:'광주성당 소식', tone:'t-moss', svg: ICON.news,
+    get right(){ return isAdmin() ? '<button class="bar-btn" type="button" data-write-news>' + PEN_SVG + '쓰기</button>' : ''; },
+    render: function(){
+      var items = postsByCat('소식');
+      var h = '<div class="sc-hero" style="--tint:rgba(47,82,68,.22)">' + iconTile('news') +
+        '<h2>광주성당 소식</h2>' +
+        '<p>광주성당 본당의 공지·행사·알림만 전해 드려요. 교구 소식과 주보는 ‘광주성당 소식지’에 있어요.</p>' +
+        statusNote() + '</div>' +
+        '<div class="wrap">' +
+        '<div class="section-h"><h3>본당 소식</h3><span>' + items.length + '건</span></div>' +
+        (items.length ? letterListHTML('education', items, {author:true}) : '<div class="empty-state"><b>아직 올라온 소식이 없어요</b>본당 공지가 생기면 여기에 보여요.</div>') +
+        (isAdmin() ? '<div style="height:14px"></div><button class="btn btn-primary" type="button" data-write-news>' + PEN_SVG + '광주성당 소식 쓰기</button>' : '<p class="for-priest">소식 글은 관리자만 쓸 수 있어요.</p>') +
+        '</div>';
+      return h;
+    }
+  };
+}
+
+/* ───────── 신부님 말씀 (블로그 + 한마디) ───────── */
+function homilyBlog(){ return allPosts('homilies').filter(function(p){ return (p.source_name || '') !== '한마디'; }); }
+function homilyShort(){ return allPosts('homilies').filter(function(p){ return (p.source_name || '') === '한마디'; }); }
+function shortWordsHTML(list){
+  var h = '';
+  list.forEach(function(p){
+    var mark = p.src === 'sample' ? '<span class="li-tag">예시</span>' : (p.src === 'local' ? '<span class="li-tag local">이 기기에 저장</span>' : '<span class="li-tag">본당</span>');
+    h += '<div class="short-card">' +
+      '<div class="sc-meta"><time>' + esc(fmtDateKo(p.date)) + '</time>' + mark + '</div>' +
+      '<p class="sc-text">' + esc(p.body) + '</p>' +
+      '<p class="sc-sign">— ' + esc(p.author || AUTHOR_PRIEST) + '</p>' +
+      (isAdmin() ? '<div class="sc-actions">' +
+        '<button type="button" data-send-direction="' + esc(p.id) + '">' + SEND_SVG + '담당자에게 보내기 (신부님 지시)</button>' +
+        (p.src !== 'sample' ? '<button type="button" data-edit-post="homilies|' + esc(p.id) + '">수정</button><button type="button" class="danger" data-del-post="homilies|' + esc(p.id) + '">삭제</button>' : '') +
+      '</div>' : '') +
+    '</div>';
+  });
+  return h;
+}
+function homilyScreen(){
+  return {
+    title:'신부님 말씀', tone:'t-navy', svg: ICON.homily,
+    get right(){
+      if(!isAdmin()) return '';
+      return '<button class="bar-btn" type="button" data-homily-new>' + PEN_SVG + (uiHomilyTab === 'short' ? '한마디' : '글쓰기') + '</button>';
+    },
+    render: function(){
+      var blog = homilyBlog(), short = homilyShort();
+      var h = '<div class="sc-hero" style="--tint:rgba(31,58,95,.24)">' + iconTile('homily') +
+        '<h2>신부님 말씀</h2>' +
+        '<p>신부님께서 신도분들께 전하고 싶은 말씀을 긴 글과 짧은 한마디로 나누어 전해 드려요.</p>' +
+        statusNote() + '</div>' +
+        '<div class="wrap">' +
+        '<div class="seg" role="tablist" aria-label="신부님 말씀 종류">' +
+          '<button type="button" class="' + (uiHomilyTab === 'blog' ? 'on' : '') + '" data-homily-tab="blog" role="tab" aria-selected="' + (uiHomilyTab === 'blog') + '">신부님 블로그</button>' +
+          '<button type="button" class="' + (uiHomilyTab === 'short' ? 'on' : '') + '" data-homily-tab="short" role="tab" aria-selected="' + (uiHomilyTab === 'short') + '">신부님 한마디</button>' +
+        '</div>';
+      if(uiHomilyTab === 'blog'){
+        h += '<p class="homily-lead">긴 글 — 강론에서 다 못 나눈 말, 신도분들께 드리는 편지처럼 편하게 쓰신 글을 명조 편지 지면으로 전해 드려요.</p>' +
+          '<div class="section-h"><h3>신부님의 편지</h3><span>' + blog.length + '편</span></div>' +
+          (blog.length ? letterListHTML('homilies', blog, {author:true}) : '<div class="empty-state"><b>아직 올라온 말씀이 없어요</b>신부님께서 첫 글을 남겨 주시면 여기에 보여요.</div>') +
+          (isAdmin() ? '<div style="height:14px"></div><button class="btn btn-primary" type="button" data-homily-new>' + PEN_SVG + '신부님 블로그 글 쓰기</button>' : '') +
+          '<p class="for-priest">글은 신부님(관리자)만 쓰고 고칠 수 있어요.</p>';
+      } else {
+        h += '<p class="homily-lead">짧은 글 — 안부, 행사 안내, 특별한 변동 사항처럼 짧게 전하는 말씀이에요. ‘담당자에게 보내기’를 누르면 신도 문자 초안에 ‘신부님 지시’로 올라가요.</p>' +
+          '<div class="section-h"><h3>신부님의 한마디</h3><span>' + short.length + '개</span></div>' +
+          (short.length ? shortWordsHTML(short) : '<div class="empty-state"><b>아직 한마디가 없어요</b>신부님께서 짧은 말씀을 남겨 주시면 여기에 보여요.</div>') +
+          (isAdmin() ? '<div style="height:14px"></div><button class="btn btn-primary" type="button" data-homily-new>' + PEN_SVG + '신부님 한마디 남기기</button>' : '');
+      }
+      h += '</div>';
+      return h;
+    }
+  };
+}
+
+/* ───────── 글 저장·수정·삭제 (관리자만) ───────── */
+function upsertPost(kind, payload, editPost, cb){
+  function localSave(){
+    var all = lsGet('gj_posts', []); if(!Array.isArray(all)) all = [];
+    if(editPost && editPost.src === 'local'){ all = all.filter(function(p){ return !(p.kind === kind && String(p.id) === String(editPost.id)); }); }
+    var item = Object.assign({ id: (editPost && editPost.src === 'local') ? editPost.id : uid(), kind: kind, date: ymd() }, payload);
+    all.push(item); lsSet('gj_posts', all);
+    cb('local', item);
+  }
+  function putInState(saved){
+    state.remote[kind] = Array.isArray(state.remote[kind]) ? state.remote[kind] : [];
+    if(editPost && editPost.src === 'server'){ state.remote[kind] = state.remote[kind].filter(function(x){ return String(x.id) !== String(editPost.id); }); }
+    if(!state.remote[kind].some(function(x){ return String(x.id) === String(saved.id); })) state.remote[kind].unshift(saved);
+  }
+  function doPost(){
+    if(!apiBase()){ localSave(); return; }
+    api('/api/' + kind, { method:'POST', admin:true, body: payload }).then(function(res){
+      var saved = Object.assign({}, payload, (res && (res.item || res.post)) || {});
+      putInState(saved);
+      cb('server', saved);
+    }).catch(function(e){
+      if(handleAdmin401(e) || (e && e.status === 401)){ cb('auth', null); return; }
+      localSave();
+      setTimeout(function(){ toast('서버에 닿지 않아 이 기기에만 저장했어요', 2800); }, 350);
+    });
+  }
+  if(editPost && editPost.src === 'server' && apiBase()){
+    api('/api/' + kind + '/' + encodeURIComponent(editPost.id), { method:'DELETE', admin:true }).then(doPost).catch(function(e){
+      if(handleAdmin401(e) || (e && e.status === 401)){ cb('auth', null); return; }
+      doPost();
+    });
+  } else doPost();
+}
+function deletePost(kind, id, after){
+  var p = findPost(kind, id);
+  if(!p) return;
+  if(p.src === 'sample'){ toast('예시 글은 지울 수 없어요'); return; }
+  openSheet(
+    '<div class="sheet-head"><h3 id="sheetTitle">정말 지울까요?</h3><button class="sheet-x" type="button" data-close-sheet aria-label="닫기">' + X_SVG + '</button></div>' +
+    '<p class="sheet-lead">“' + esc(p.title || String(p.body || '').slice(0, 24)) + '” 글을 지웁니다. 지운 글은 되돌릴 수 없어요.</p>' +
+    '<div class="ed-actions"><button class="btn btn-outline" type="button" data-close-sheet>취소</button><button class="btn btn-primary" type="button" id="delGo" style="background:#8E2B2B;color:#fff">지우기</button></div>'
+  );
+  document.getElementById('delGo').addEventListener('click', function(){
+    var btn = this; btn.disabled = true; btn.textContent = '지우는 중…'; haptic(10);
+    function done(where){
+      btn.disabled = false; btn.textContent = '지우기';
+      closeSheet();
+      toast(where === 'server' ? '지웠어요' : '이 기기에서 지웠어요');
+      haptic(12);
+      if(after) after();
+      else if(state.screen) renderScreen();
+    }
+    if(p.src === 'local'){
+      var all = lsGet('gj_posts', []); if(Array.isArray(all)) lsSet('gj_posts', all.filter(function(x){ return !(x.kind === kind && String(x.id) === String(id)); }));
+      done('local'); return;
+    }
+    if(!apiBase()){ done('local'); return; }
+    api('/api/' + kind + '/' + encodeURIComponent(id), { method:'DELETE', admin:true }).then(function(){
+      state.remote[kind] = (state.remote[kind] || []).filter(function(x){ return String(x.id) !== String(id); });
+      done('server');
+    }).catch(function(e){
+      if(handleAdmin401(e) || (e && e.status === 401)){ askPin(function(){ deletePost(kind, id, after); }); return; }
+      btn.disabled = false; btn.textContent = '지우기'; closeSheet();
+      toast('서버에 닿지 않아 지우지 못했어요', 2800);
+    });
+  });
+}
+/* 범용 글쓰기 시트 — 관리자만 호출된다 */
+function openPostEditor(o){
+  var edit = o.edit || null;
+  var initTitle = '', initBody = '';
+  if(edit){ initTitle = edit.title || ''; initBody = edit.body || ''; }
+  if(edit && o.short){ try{ var pb = String(edit.body || ''); var j = pb.indexOf('\n'); initBody = j >= 0 ? pb : pb; }catch(e){} }
+  openSheet(
+    '<div class="sheet-head"><h3 id="sheetTitle">' + esc(o.writeTitle || '글쓰기') + '</h3><button class="sheet-x" type="button" data-close-sheet aria-label="닫기">' + X_SVG + '</button></div>' +
+    (o.short ? '' : '<input class="ed-title" id="peTitle" type="text" placeholder="' + esc(o.titlePh || '제목을 적어 주세요') + '" autocomplete="off" value="' + esc(initTitle) + '">') +
+    '<textarea class="ed-body" id="peBody" placeholder="' + esc(o.bodyPh || '내용을 적어 주세요') + '">' + esc(initBody) + '</textarea>' +
+    (o.short && isAdmin() ? '<label style="display:flex;align-items:center;gap:8px;margin:2px 2px 10px;font-size:14px;font-weight:700;color:#4B4236"><input type="checkbox" id="peRoute" style="width:20px;height:20px"> 저장과 함께 담당자에게 보내기 (신도 문자 초안에 ‘신부님 지시’로 올림)</label>' : '') +
+    '<p class="ed-hint">글쓴이: ' + esc(o.author || '') + (o.short ? ' · 짧은 글' : ' · 저장하면 바로 신도들이 볼 수 있어요') + '</p>' +
+    '<div class="ed-actions"><button class="btn btn-outline" type="button" data-close-sheet>취소</button><button class="btn btn-primary" type="button" id="peSave">' + (edit ? '수정 저장' : '저장하기') + '</button></div>'
+  );
+  var t = document.getElementById('peTitle'), b = document.getElementById('peBody'), save = document.getElementById('peSave');
+  function grow(){ if(!b) return; b.style.height = 'auto'; if(o.short) b.style.minHeight = '120px'; b.style.height = Math.max(o.short ? 120 : 220, b.scrollHeight) + 'px'; }
+  if(b){ b.addEventListener('input', grow); grow(); }
+  setTimeout(function(){ (t && !edit ? t : b).focus(); }, 320);
+  save.addEventListener('click', function(){
+    var title = t ? t.value.trim() : '';
+    var body = b ? b.value.trim() : '';
+    if(!o.short && !title){ toast('제목을 적어 주세요'); if(t) t.focus(); return; }
+    if(!body){ toast('내용을 적어 주세요'); if(b) b.focus(); return; }
+    var payload = { title: o.short ? body.replace(/\s+/g, ' ').slice(0, 28) + (body.length > 28 ? '…' : '') : title, body: body, author: o.author || '', date: ymd() };
+    if(o.category) payload.category = o.category;
+    if(o.source_name) payload.source_name = o.source_name;
+    if(o.short) payload.source_name = '한마디';
+    haptic(10);
+    save.disabled = true; save.textContent = '저장 중…';
+    upsertPost(o.kind, payload, edit, function(where){
+      if(where === 'auth'){
+        save.disabled = false; save.textContent = edit ? '수정 저장' : '저장하기';
+        askPin(function(){ openPostEditor(Object.assign({}, o, { edit: edit })); });
+        return;
+      }
+      save.disabled = false; save.textContent = edit ? '수정 저장' : '저장하기';
+      closeSheet();
+      toast(where === 'server' ? '저장되어 신도들에게 보여요' : '이 기기에 저장했어요');
+      haptic(14);
+      if(o.short){
+        var route = document.getElementById('peRoute');
+        // 시트가 닫힌 뒤에는 체크박스를 읽을 수 없으므로 저장 전에 확인
+      }
+      if(o.after) o.after();
+      if(state.screen) renderScreen();
+    });
+    // 저장 직전 체크 상태 보관
+    if(o.short){ var rc = document.getElementById('peRoute'); if(rc && rc.checked) o._routeAfter = true; }
+  });
+  if(o.short){
+    save.addEventListener('click', function(){}, false);
+    // 별도: 저장 시 체크돼 있으면 지시 전달
+    var origClick = save.onclick;
+  }
+  // 짧은 글 ‘담당자에게 보내기’ 체크 처리: 저장 후 시트 닫히기 전에 실행되도록 save 버튼을 한 번 더 감싼다
+  if(o.short){
+    save.addEventListener('click', function(){
+      var rc = document.getElementById('peRoute');
+      if(rc && rc.checked){
+        var txt = (b ? b.value.trim() : '');
+        setTimeout(function(){ if(txt) sendDirection(txt); }, 420);
+        rc.checked = false;
+      }
+    });
+  }
+}
+function sendDirection(text){
+  var d = lsGet('gj_sms_drafts', []); if(!Array.isArray(d)) d = [];
+  d.push({ date: ymd(), to:'전체 회원', message: text, mark:'신부님 지시' });
+  lsSet('gj_sms_drafts', d.slice(-30));
+  if(apiBase() && isAdmin()){
+    api('/api/sms', { method:'POST', admin:true, body:{ title: '신부님 지시 · ' + todayLabel(), body: text, recipients:['전체 회원'] } }).catch(function(){});
+  }
+  haptic(14);
+  toast('담당자에게 보냈어요 · ‘신도 문자 보내기’ 임시 목록에 신부님 지시로 올라갔어요', 3200);
+}
+/* 신부님 한마디 · 블로그 · 소식 · 강사 글 · 영상 · 교육 질문 — 쓰기 시트 열기 */
+function openHomilyNew(){
+  if(!isAdmin()){ askPin(function(){ openHomilyNew(); }); return; }
+  if(uiHomilyTab === 'short'){
+    openPostEditor({ kind:'homilies', short:true, author: AUTHOR_PRIEST, writeTitle:'신부님 한마디 남기기', bodyPh:'신도분들께 짧게 전할 말씀을 적어 주세요. (예: “평안하셨나요? 내일 미사에서 뵙겠습니다.”)' });
+  } else {
+    openPostEditor({ kind:'homilies', author: AUTHOR_PRIEST, writeTitle:'신부님 블로그 글 쓰기', titlePh:'제목을 적어 주세요', bodyPh:'강론에서 다 못 나눈 말, 신도분들께 드리는 글을 자유롭게 길게 적어 주세요.' });
+  }
+}
+function openWriteNews(){
+  if(!isAdmin()){ askPin(function(){ openWriteNews(); }); return; }
+  openPostEditor({ kind:'education', category:'소식', author:'광주성당 사무실', writeTitle:'광주성당 소식 쓰기', titlePh:'소식 제목', bodyPh:'본당 공지·행사·알림을 적어 주세요. (광주성당 본당 소식만)' });
+}
+function openWriteLecturer(){
+  if(!isAdmin()){ askPin(function(){ openWriteLecturer(); }); return; }
+  openPostEditor({ kind:'education', category:'강사님 못다 한 말', author:'예비신자 교리 강사', writeTitle:'강사님 못다 한 말 쓰기', titlePh:'제목을 적어 주세요', bodyPh:'강의 시간에 다 못 나눈 이야기, 보충 설명을 적어 주세요.' });
+}
+function openVideoForm(){
+  if(!isAdmin()){ askPin(function(){ openVideoForm(); }); return; }
+  openSheet(
+    '<div class="sheet-head"><h3 id="sheetTitle">영상 링크 추가</h3><button class="sheet-x" type="button" data-close-sheet aria-label="닫기">' + X_SVG + '</button></div>' +
+    '<p class="sheet-lead">유튜브 주소를 붙여 넣거나 영상 ID(11자)를 넣어 주세요. 앱 안에서 바로 재생돼요.</p>' +
+    '<label class="field-label" for="vfUrl">유튜브 주소 또는 영상 ID</label>' +
+    '<input class="field" id="vfUrl" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=… 또는 영상 ID" autocomplete="off">' +
+    '<label class="field-label" for="vfTitle" style="margin-top:11px">영상 제목</label>' +
+    '<input class="field" id="vfTitle" type="text" placeholder="예) 예비 신자를 위한 미사 해설 영상" autocomplete="off">' +
+    '<label class="field-label" for="vfSrc" style="margin-top:11px">출처 (선택)</label>' +
+    '<input class="field" id="vfSrc" type="text" placeholder="예) 서울대교구 사목국 · 각 과 참고자료" autocomplete="off">' +
+    '<label class="field-label" for="vfDesc" style="margin-top:11px">한 줄 설명 (선택)</label>' +
+    '<input class="field" id="vfDesc" type="text" placeholder="어떤 영상인지 간단히" autocomplete="off">' +
+    '<div class="ed-actions"><button class="btn btn-outline" type="button" data-close-sheet>취소</button><button class="btn btn-primary" type="button" id="vfSave">추가하기</button></div>'
+  );
+  var btn = document.getElementById('vfSave');
+  btn.addEventListener('click', function(){
+    var url = document.getElementById('vfUrl').value.trim();
+    var id = ytId(url);
+    var title = document.getElementById('vfTitle').value.trim();
+    var src = document.getElementById('vfSrc').value.trim();
+    var desc = document.getElementById('vfDesc').value.trim();
+    if(!id){ toast('유튜브 주소나 영상 ID를 정확히 넣어 주세요'); document.getElementById('vfUrl').focus(); return; }
+    if(!title){ toast('영상 제목을 적어 주세요'); document.getElementById('vfTitle').focus(); return; }
+    btn.disabled = true; btn.textContent = '추가 중…'; haptic(10);
+    var payload = { title: title, body: desc || '유튜브 영상', author: src || '유튜브', date: ymd(), category:'영상', source_name: src || '유튜브', source_url:'https://www.youtube.com/watch?v=' + id };
+    upsertPost('education', payload, null, function(where){
+      btn.disabled = false; btn.textContent = '추가하기';
+      if(where === 'auth'){ askPin(function(){ openVideoForm(); }); return; }
+      closeSheet();
+      toast(where === 'server' ? '영상을 추가했어요' : '이 기기에 추가했어요');
+      haptic(14);
+      if(state.screen) renderScreen();
+    });
+  });
+}
+/* 교육 담당자님께 묻기 (신자 누구나) */
+function openEduQuestion(){
+  openSheet(
+    '<div class="sheet-head"><h3 id="sheetTitle">교육 담당자님께 묻기</h3><button class="sheet-x" type="button" data-close-sheet aria-label="닫기">' + X_SVG + '</button></div>' +
+    '<p class="sheet-lead">교육 중 궁금한 점을 편하게 남겨 주세요. 교육 담당자님이 답변을 달아 주셔요.</p>' +
+    '<label class="field-label" for="eqText">궁금한 점</label>' +
+    '<textarea class="field" id="eqText" placeholder="예) 예비 신자로 받아들이는 예식 때 무엇을 준비하면 되나요?"></textarea>' +
+    '<div class="lock-line" style="margin-top:11px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><span>이름 없이 ‘익명의 예비신자’로 올라가요. 답변은 자료실에 함께 보여요.</span></div>' +
+    '<div style="height:12px"></div><button class="btn btn-primary" type="button" id="eqSubmit">질문 남기기</button>'
+  );
+  var ta = document.getElementById('eqText');
+  ta.addEventListener('input', function(){ ta.style.height = 'auto'; ta.style.height = Math.max(120, ta.scrollHeight) + 'px'; });
+  setTimeout(function(){ ta.focus(); }, 320);
+  var btn = document.getElementById('eqSubmit');
+  btn.addEventListener('click', function(){
+    var text = ta.value.trim();
+    if(text.length < 3){ toast('궁금한 점을 조금만 더 적어 주세요'); ta.focus(); return; }
+    var content = '[교육 문의] ' + text;
+    btn.disabled = true; btn.textContent = '올리는 중…'; haptic(10);
+    function saveLocal(){ var arr = lsGet('gj_counsel', []); if(!Array.isArray(arr)) arr = []; arr.push({ id:'c' + uid(), createdAt:new Date().toISOString(), anonymous:true, name:'익명의 예비신자', content:content, replies:[] }); lsSet('gj_counsel', arr); }
+    function finish(where){
+      btn.disabled = false; btn.textContent = '질문 남기기';
+      closeSheet();
+      toast(where === 'server' ? '질문을 올렸어요. 교육 담당자님이 답변을 달아 주실 거예요' : '이 기기에 질문을 저장했어요', 2800);
+      haptic(14);
+      if(state.screen) renderScreen();
+      if(where === 'server') loadQuestions().then(function(){ if(state.screen) renderScreen(); });
+    }
+    if(!apiBase()){ saveLocal(); finish('local'); return; }
+    api('/api/education-questions', { method:'POST', body:{ anonymous:true, name:'', content: text } }).then(function(){ finish('server'); }).catch(function(){ saveLocal(); finish('local'); });
+  });
+}
+
+function deleteQuestion(id){
+  if(!isAdmin()){ askPin(function(){ deleteQuestion(id); }); return; }
+  openSheet(
+    '<div class="sheet-head"><h3 id="sheetTitle">질문을 지울까요?</h3><button class="sheet-x" type="button" data-close-sheet aria-label="닫기">' + X_SVG + '</button></div>' +
+    '<p class="sheet-lead">지운 질문은 되돌릴 수 없어요.</p>' +
+    '<div class="ed-actions"><button class="btn btn-outline" type="button" data-close-sheet>취소</button><button class="btn btn-primary" type="button" id="qdGo" style="background:#8E2B2B;color:#fff">지우기</button></div>'
+  );
+  document.getElementById('qdGo').addEventListener('click', function(){
+    var b = this; b.disabled = true; b.textContent = '지우는 중…';
+    api('/api/education-questions/' + encodeURIComponent(id), { method:'DELETE', admin:true }).then(function(){
+      closeSheet(); toast('질문을 지웠어요');
+      state.questions = (state.questions || []).filter(function(x){ return String(x.id) !== String(id); });
+      if(state.stack.length > 1 && state.stack[state.stack.length-1].view === 'eduQ') state.stack.pop();
+      renderScreen();
+    }).catch(function(e){
+      b.disabled = false; b.textContent = '지우기'; closeSheet();
+      if(handleAdmin401(e) || (e && e.status === 401)){ askPin(function(){ deleteQuestion(id); }); return; }
+      toast('서버에 닿지 않아 지우지 못했어요', 2800);
+    });
+  });
+}
+
+/* ───────── renderScreen (새 화면들 포함) ───────── */
+function selectDocTitle(t){ t = String(t || '자료'); return t.length > 16 ? t.slice(0, 15) + '…' : t; }
+function adminBarHTML(kind, id){
+  if(!isAdmin()) return '';
+  var p = findPost(kind, id); if(!p) return '';
+  if(p.src === 'sample') return '<p class="for-priest">예시 글은 수정·삭제할 수 없어요.</p>';
+  return '<div class="wrap"><div class="homily-edit">' +
+    '<button class="btn btn-outline" type="button" data-edit-post="' + esc(kind + '|' + id) + '">수정</button>' +
+    '<button class="btn btn-outline btn-danger" type="button" data-del-post="' + esc(kind + '|' + id) + '">삭제</button>' +
+  '</div></div><div style="height:10px"></div>';
+}
+function renderScreen(){
+  var s = state.screen;
+  if(!s) return;
+  barRight.innerHTML = '';
+  screenBody.classList.remove('mass-body', 'frame-body');
+  var cur = state.stack[state.stack.length - 1];
+  if(cur && cur.view === 'list') cur = null;
+  if(cur && cur.view === 'letter'){
+    screenTitle.textContent = cur.screenTitle || '';
+    backLabel.textContent = cur.backLabel || '목록';
+    screenBody.innerHTML = viewLetter(cur.kind, cur.id) + adminBarHTML(cur.kind, cur.id);
+    return;
+  }
+  if(cur && cur.view === 'eduDoc'){
+    var ep = findPost('education', cur.id);
+    screenTitle.textContent = '자료';
+    backLabel.textContent = cur.backLabel || '자료실';
+    screenBody.innerHTML = viewLetter('education', cur.id) + adminBarHTML('education', cur.id);
+    return;
+  }
+  if(cur && cur.view === 'guide'){
+    screenTitle.textContent = cur.title || '예비신자 미사 안내';
+    backLabel.textContent = '자료실';
+    screenBody.classList.add('mass-body');
+    screenBody.innerHTML = '<div class="mass-frame-wrap" style="flex:1">' +
+      '<div class="mass-loader" id="guideLoader"><span class="spinner"></span><span>미사 안내를 불러오는 중이에요…</span></div>' +
+      '<iframe id="guideFrame" src="mass-guides/' + encodeURIComponent(cur.file) + '" title="' + esc(cur.title || '예비신자용 미사 안내') + '" loading="eager"></iframe>' +
+    '</div>';
+    var gf = document.getElementById('guideFrame'), gl = document.getElementById('guideLoader');
+    if(gf){ gf.addEventListener('load', function(){ if(gl) gl.classList.add('off'); }); setTimeout(function(){ if(gl) gl.classList.add('off'); }, 9000); }
+    return;
+  }
+  if(cur && cur.view === 'counselView'){
+    screenTitle.textContent = cur.title || '신부님 상담';
+    backLabel.textContent = cur.backLabel || '상담 목록';
+    screenBody.innerHTML = viewCounselDetail(cur.id);
+    return;
+  }
+  if(cur && cur.view === 'eduQ'){
+    screenTitle.textContent = '교육 질문';
+    backLabel.textContent = '강사님 못다 한 말';
+    screenBody.innerHTML = eduQDetail(cur.id);
+    return;
+  }
+  if(cur && cur.view === 'library'){
+    screenTitle.textContent = '예비신자 자료실';
+    backLabel.textContent = '자료실';
+    screenBody.innerHTML = viewLibrary();
+    return;
+  }
+  if(cur && cur.view === 'libdoc'){
+    var d = libDoc(cur.id);
+    screenTitle.textContent = d ? selectDocTitle(d.title) : '자료';
+    backLabel.textContent = '교리 자료';
+    screenBody.innerHTML = libDocView(cur.id);
+    return;
+  }
+  if(cur && cur.view === 'video'){
+    screenTitle.textContent = '영상';
+    backLabel.textContent = '영상';
+    screenBody.innerHTML = videoView(cur.id);
+    return;
+  }
+  if(cur && cur.view === 'choirDay'){
+    screenTitle.textContent = '주일 성가';
+    backLabel.textContent = '성가대';
+    screenBody.innerHTML = choirDayView(cur.id);
+    return;
+  }
+  if(cur && cur.view === 'hymn'){
+    screenTitle.textContent = '성가 ' + cur.no + '번';
+    backLabel.textContent = '성가대';
+    screenBody.innerHTML = hymnView(cur.no, cur.title);
+    return;
+  }
+  if(cur && cur.view === 'doctrine'){
+    var t = null; DOCTRINE.forEach(function(x){ if(x.key === cur.key) t = x; });
+    screenTitle.textContent = t ? (t.num + '. ' + t.title) : '교리 이해';
+    backLabel.textContent = '교리 이해';
+    screenBody.innerHTML = doctrineTopicView(cur.key);
+    return;
+  }
+  if(cur && cur.view === 'webview'){
+    screenTitle.textContent = selectDocTitle(cur.title || '공식 문서');
+    backLabel.textContent = '교리 이해';
+    screenBody.classList.add('frame-body');
+    screenBody.innerHTML = '<div class="libdoc-head" style="flex:none"><span class="kicker">공식 문서</span><h2>' + esc(cur.title) + '</h2><p class="sub">' + esc(cur.sub || '') + '</p></div>' +
+      '<div class="libframe-wrap"><div class="mass-loader" id="wvLoader"><span class="spinner"></span><span>문서를 불러오는 중이에요…</span></div><iframe id="wvFrame" src="' + esc(cur.url) + '" title="' + esc(cur.title) + '" loading="eager"></iframe></div>' +
+      '<div class="mass-bottom"><a class="ghost2" href="' + esc(cur.url) + '" target="_blank" rel="noopener">화면이 안 보이면 새 창에서 열기</a></div>';
+    var wf = document.getElementById('wvFrame'), wl = document.getElementById('wvLoader');
+    if(wf) wf.addEventListener('load', function(){ if(wl) wl.classList.add('off'); });
+    setTimeout(function(){ if(wl) wl.classList.add('off'); }, 6000);
+    return;
+  }
+  backLabel.textContent = '홈';
+  var meta = SCREENS[s];
+  if(!meta) return;
+  screenTitle.textContent = meta.title;
+  if(meta.right) barRight.innerHTML = typeof meta.right === 'function' ? meta.right() : meta.right;
+  screenBody.innerHTML = meta.render();
+  if(meta.after) meta.after();
+}
+
+/* ───────── 상담: 신도 글 드롭캡 제거 · 답변 버튼은 관리자만 · 교육 질문 분리 ───────── */
+function counselScreen(){
+  return {
+    title:'신부님 상담', tone:'t-wine', svg: ICON.counsel,
+    right: '<button class="bar-btn" type="button" data-counsel-write>' + PEN_SVG + '고민 쓰기</button>',
+    render: function(){
+      var items = counselAll().filter(function(c){ return !isEduQ(c); });
+      return '<div class="sc-hero" style="--tint:rgba(90,36,48,.22)">' +
+          iconTile('counsel') +
+          '<h2>신부님 상담</h2>' +
+          '<p>마음에 담아 둔 고민을 편하게 올려 주세요. 신부님께서 신청 순서대로 답변을 남겨 주세요.</p>' +
+          statusNote() +
+        '</div>' +
+        '<div class="wrap">' +
+          '<button class="btn btn-primary" type="button" data-counsel-write>' + PEN_SVG + '신부님께 고민 상담 신청하기</button>' +
+          '<div class="lock-line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01" stroke-linecap="round"/></svg><span>고민과 답변은 모든 신도가 함께 봅니다. 이름을 밝히지 않으셔도 돼요.</span></div>' +
+          '<div class="section-h"><h3>함께 나누는 고민</h3><span>' + items.length + '개</span></div>' +
+          counselListHTML() +
+          '<div style="height:12px"></div>' +
+        '</div>';
+    }
+  };
+}
+function counselListHTML(){
+  var items = counselAll().filter(function(c){ return !isEduQ(c); });
+  if(!items.length) return '<div class="empty-state"><b>아직 올라온 고민이 없어요</b>첫 고민을 남겨 보세요.</div>';
+  var h = '';
+  items.forEach(function(c, idx){
+    var rep = c.replies.length;
+    h += '<button class="c-item" type="button" data-counsel-open="' + esc(c._id) + '">' +
+      '<span class="c-top">' +
+        '<span class="c-no">' + (idx+1) + '번째 고민</span>' +
+        '<span class="c-who' + (c.anonymous ? ' anon' : '') + '">' + esc(c.displayName) + '</span>' +
+        '<span class="c-date">' + esc(fmtStamp(c.createdAt)) + '</span>' +
+      '</span>' +
+      '<p class="c-text">' + esc(String(c.content || '').replace(/\s+/g,' ').trim()) + '</p>' +
+      '<span class="c-foot ' + (rep ? 'done' : 'wait') + '">' +
+        (rep ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v11H9.5L5.5 19v-2.5H4z"/></svg>신부님 답변 ' + rep + '개'
+             : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 2"/></svg>답변을 기다리는 중') +
+      '</span>' +
+    '</button>';
+  });
+  return h;
+}
+function viewCounselDetail(id){
+  var c = findCounsel(id);
+  if(!c) return '<div class="empty-state">고민 글을 찾을 수 없어요.</div>';
+  var q = isEduQ(c);
+  var initial = c.anonymous ? '?' : String(c.displayName).slice(0, 1);
+  var rep = '';
+  c.replies.forEach(function(r){
+    rep += '<div class="c-reply">' +
+      '<div class="r-who"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3.5v17M7 8.5h10" stroke-linecap="round"/></svg>' + esc(r.author || (q ? '교육 담당자' : AUTHOR_REPLY)) +
+        '<time>' + esc(fmtStamp(r.createdAt)) + '</time></div>' +
+      '<p>' + esc(r.content || '').replace(/\n/g, '<br>') + '</p>' +
+    '</div>';
+  });
+  var bodyText = q ? eduQText(c) : c.content;
+  return '<div class="letter" style="padding-top:16px">' +
+    '<article class="letter-sheet">' +
+      '<div class="counsel-head">' +
+        '<span class="avatar' + (c.anonymous ? ' anon' : '') + '">' + esc(initial) + '</span>' +
+        '<div class="counsel-who"><b>' + esc(c.displayName) + '</b><span>' + (q ? '교육 질문' : c._no + '번째 고민') + ' · ' + esc(fmtStamp(c.createdAt)) + '</span></div>' +
+      '</div>' +
+      '<div class="letter-body no-drop">' + paragraphsHTML(bodyText) + '</div>' +
+    '</article>' +
+  '</div>' +
+  '<div class="wrap">' +
+    (c.replies.length ? '<div class="c-replies">' + rep + '</div>' : '<div class="c-wait-note">아직 답변을 기다리고 있어요. 기도 안에서 함께 기다려요.</div>') +
+    (isAdmin() ? '<div style="height:14px"></div>' +
+      '<button class="btn btn-outline" type="button" data-counsel-reply="' + esc(c._id) + '">' + PEN_SVG + (q ? '교육 담당자님 답변 달기 (관리자)' : '신부님 답변 달기 (관리자)') + '</button>' : '') +
+    '<p class="for-priest">' + (q ? '질문과 답변은 누구나 볼 수 있어요.' : '고민 글과 답변은 모든 신도가 함께 볼 수 있어요.') + '</p>' +
+  '</div>';
+}
+
+/* ───────── 오늘의 미사: 외부 링크 2개 제거 ───────── */
+function massScreen(){
+  return {
+    title:'오늘의 미사', tone:'t-royal', svg: ICON.mass,
+    render: function(){
+      var m = state.mass || null;
+      var today = ymd();
+      var liturgy = (m && m.date === today && m.title) ? m.title : (LITURGY[today] || '오늘의 미사');
+      var times = (m && Array.isArray(m.mass_times_today) && m.mass_times_today.length) ? m.mass_times_today.join(' · ') : '';
+      var embedUrl = (m && m.links && m.links.cbck_today) ? m.links.cbck_today : DAILY_MISSA_URL;
+      return '<div class="mass-top">' +
+          '<div><b>' + esc(liturgy) + '</b><span>' + esc(fmtDateKo(today)) + (times ? ' · 오늘 미사 ' + esc(times) : '') + '</span></div>' +
+          '<span class="badge">천주교 공식</span>' +
+        '</div>' +
+        '<div class="mass-frame-wrap">' +
+          '<div class="mass-loader" id="massLoader"><span class="spinner"></span><span>매일미사 화면을 불러오는 중이에요…</span></div>' +
+          '<iframe id="massFrame" src="' + esc(embedUrl) + '" title="매일미사 공식 오늘의 미사" loading="eager" referrerpolicy="no-referrer-when-downgrade" allow="fullscreen"></iframe>' +
+        '</div>';
+    },
+    after: function(){
+      screenBody.classList.add('mass-body');
+      var fr = document.getElementById('massFrame');
+      var ld = document.getElementById('massLoader');
+      var hide = function(){ if(ld) ld.classList.add('off'); };
+      if(fr){ fr.addEventListener('load', hide); setTimeout(hide, 9000); }
+    }
+  };
+}
+
+/* ───────── 신도 문자: 초안에 ‘신부님 지시’ 표시 ───────── */
+function draftsHTML(drafts){
+  if(!drafts.length) return '<div class="card" style="text-align:center;font-size:14px;color:var(--ink-3);font-weight:600">아직 저장된 문자가 없어요.</div>';
+  var h = '';
+  drafts.slice().reverse().slice(0, 12).forEach(function(d){
+    h += '<div class="draft"><span class="dot"></span><div><b>' + (d.mark ? '<span class="li-tag local" style="margin-right:6px">' + esc(d.mark) + '</span>' : '') + esc(d.to || '전체 회원') + ' · ' + esc(fmtDateShort(d.date)) + '</b><p>' + esc(d.message || '') + '</p></div></div>';
+  });
+  return h;
+}
+function smsScreen(){
+  return {
+    title:'신도 문자 보내기', tone:'t-bronze', svg: ICON.sms,
+    render: function(){
+      var drafts = lsGet('gj_sms_drafts', []); if(!Array.isArray(drafts)) drafts = [];
+      var dirs = drafts.filter(function(d){ return d && d.mark === '신부님 지시'; });
+      var mem = allMembers();
+      var opts = '<option value="all">전체 회원 (' + mem.length + '명)</option>';
+      mem.forEach(function(x, i){
+        var bn = x.baptismal || x.baptismal_name || '';
+        opts += '<option value="m' + i + '">' + esc(x.name) + (bn && bn !== '예비신자' ? ' (' + esc(bn) + ')' : '') + '</option>';
+      });
+      opts += '<option value="custom">직접 입력</option>';
+      var rows = '';
+      mem.forEach(function(x){
+        var bn = x.baptismal || x.baptismal_name || '';
+        rows += '<div class="member-row"><b>' + esc(x.name) + (bn ? '<small>' + esc(bn) + '</small>' : '') + '</b><span>' + esc(x.phone_masked || maskPhone(x.phone)) + '</span></div>';
+      });
+      if(!mem.length) rows = '<div class="member-row"><span>받는 분은 ‘직접 입력’으로 이름이나 번호를 적어 주세요.</span></div>';
+      var sendingOn = !!(state.home && state.home.sms_sending_enabled);
+      var h = '<div class="sc-hero" style="--tint:rgba(107,82,32,.24)">' +
+        iconTile('sms') +
+        '<h2>신도 문자 보내기</h2>' +
+        '<p>신도분들께 보낼 문자 초안을 만들고 기록해요. 보낼 분과 내용을 적고 ‘문자 보내기’를 누르세요.</p>' +
+        statusNote() +
+      '</div>' +
+      '<div class="wrap">' +
+        (dirs.length ? '<div class="notice-box" style="margin-bottom:10px"><b>신부님 지시 ' + dirs.length + '건이 담당자 확인을 기다리고 있어요.</b><br>아래 ‘임시 저장한 문자’에서 ‘신부님 지시’ 표시가 붙은 초안을 확인해 주세요.</div>' : '') +
+        '<div class="seg" role="tablist" aria-label="보내는 방법">' +
+          '<button type="button" class="on" data-sms-ch="sms" role="tab" aria-selected="true">문자 (LMS)</button>' +
+          '<button type="button" data-sms-ch="kakao" role="tab" aria-selected="false">카카오톡 (준비 중)</button>' +
+        '</div>' +
+        '<div id="smsPane">' +
+          (sendingOn ? '' : '<div class="notice-box" style="margin-bottom:10px"><b>지금은 실제 문자가 나가지 않아요.</b><br>보내기를 누르면 초안과 받는 분 명단만 본당 서버에 기록돼요. 실제 발송은 문자 발송 대행사(솔라피·알리고 등)를 연결한 뒤 가능해요.</div>') +
+          '<div class="card" style="padding:16px 16px 18px">' +
+            '<label class="field-label" for="smsTo">받는 분</label>' +
+            '<select class="field" id="smsTo">' + opts + '</select>' +
+            '<input class="field" id="smsCustom" type="text" placeholder="받는 분이나 번호를 적어 주세요" hidden style="margin-top:8px">' +
+            '<div class="member-list" id="smsMembers">' + rows + '</div>' +
+            '<p style="margin:8px 2px 0;font-size:13px;font-weight:600;color:var(--ink-3)">전화번호는 관리자만 볼 수 있어요. (가운데는 가려서 보여요)</p>' +
+            '<label class="field-label" for="smsMsg" style="margin-top:14px">보낼 내용</label>' +
+            '<textarea class="field" id="smsMsg" placeholder="예) 내일 주일 미사는 오전 9시입니다. 함께해 주세요."></textarea>' +
+            '<div class="sms-foot"><span id="smsCount"><b>0</b> / 90바이트 · 1건</span><span>한글 45자까지 1건</span></div>' +
+            '<div class="bubble-wrap">' +
+              '<div class="bubble-lbl">받는 분이 보게 될 문자</div>' +
+              '<div class="bubble empty" id="smsPreview">보낼 내용을 적으면 여기에 보여요.</div>' +
+            '</div>' +
+            '<button class="btn btn-primary" id="smsSend" type="button">' + SEND_SVG + '문자 보내기</button>' +
+          '</div>' +
+        '</div>' +
+        '<div id="kakaoPane" hidden>' +
+          '<div class="notice-box">' +
+            '<b>카카오톡 알림톡은 아직 준비 중이에요.</b><br>' +
+            '카카오톡으로 많은 신도분께 소식을 보내려면 ① 성당 카카오톡 채널 ② 발송 대행사(솔라피·알리고 등) ③ 알림톡 템플릿 심사가 모두 있어야 해요. 지금은 <b>문자(LMS)</b>로 먼저 보내 주세요. 전화번호만으로 카카오톡이 자동으로 연결되지는 않아요(본인이 카카오톡에서 채널을 추가하고 동의해야 해요).' +
+          '</div>' +
+          '<div style="height:10px"></div>' +
+          '<button class="kakao-btn" type="button" data-kakao>' + KAKAO_SVG + '카카오톡으로 성당 소식 받기</button>' +
+          '<p class="kakao-note" data-kakao-note></p>' +
+        '</div>' +
+        '<div class="section-h"><h3>임시 저장한 문자</h3><span id="draftCount">' + drafts.length + '개</span></div>' +
+        '<div id="draftList">' + draftsHTML(drafts) + '</div>' +
+      '</div>';
+      return h;
+    },
+    after: function(){ bindSms(); }
+  };
+}
+
+/* ───────── SCREENS 등록 (새 화면 포함) ───────── */
+SCREENS.homily = homilyScreen();
+SCREENS.education = eduScreen();
+SCREENS.news = newsScreen();
+SCREENS.choir = choirScreen();
+SCREENS.bulletin = bulletinScreen();
+SCREENS.sms = smsScreen();
+SCREENS.mass = massScreen();
+SCREENS.counsel = counselScreen();
+
+/* ───────── 추가 이벤트 (자료실 · 성가대 · 소식 · 신부님 말씀 · 입구) ───────── */
+document.addEventListener('click', function(e){
+  var t = e.target;
+  if(!t || !t.closest) return;
+
+  var ol = t.closest('[data-open-library]');
+  if(ol){ haptic(8); uiLibTab = uiLibTab || 'mass'; pushView({ view:'library' }); return; }
+
+  var lt = t.closest('[data-libtab]');
+  if(lt){ uiLibTab = lt.getAttribute('data-libtab'); haptic(5); renderScreen(); var b = document.querySelector('.libtabs'); if(b){ screenBody.scrollTop = Math.max(0, b.offsetTop - 56); } return; }
+
+  var dm = t.closest('[data-docmode]');
+  if(dm){ uiDoctrineMode = dm.getAttribute('data-docmode'); haptic(5); renderScreen(); return; }
+
+  var dt = t.closest('[data-doctrine]');
+  if(dt){ haptic(6); pushView({ view:'doctrine', key: dt.getAttribute('data-doctrine') }); return; }
+
+  var wv = t.closest('[data-webview]');
+  if(wv){ var di = +wv.getAttribute('data-webview'); var dd = DEEP_DOCS[di]; if(dd && dd.url){ haptic(6); pushView({ view:'webview', url: dd.url, title: dd.title, sub: dd.sub }); } return; }
+
+  var ld = t.closest('[data-libdoc]');
+  if(ld){ haptic(6); pushView({ view:'libdoc', id: ld.getAttribute('data-libdoc') }); return; }
+
+  var vd = t.closest('[data-video]');
+  if(vd){ haptic(6); pushView({ view:'video', id: vd.getAttribute('data-video') }); return; }
+
+  var ct = t.closest('[data-choir-tab]');
+  if(ct){ uiChoirTab = ct.getAttribute('data-choir-tab'); haptic(5); renderScreen(); return; }
+
+  var cd = t.closest('[data-choir-day]');
+  if(cd){ haptic(6); pushView({ view:'choirDay', id: cd.getAttribute('data-choir-day') }); return; }
+
+  var hy = t.closest('[data-hymn]');
+  if(hy){
+    haptic(6);
+    pushView({ view:'hymn', no: hy.getAttribute('data-hymn'), title: hy.getAttribute('data-hymn-title') || '' });
+    return;
+  }
+  var hf = t.closest('[data-hymn-fav]');
+  if(hf){
+    e.stopPropagation();
+    var no = parseInt(hf.getAttribute('data-hymn-fav'), 10);
+    var favs = lsGet('gj_hymn_favs', []); if(!Array.isArray(favs)) favs = [];
+    var ix = favs.indexOf(no);
+    if(ix >= 0){ favs.splice(ix, 1); } else { favs.push(no); }
+    lsSet('gj_hymn_favs', favs);
+    haptic(8); toast(ix >= 0 ? '즐겨찾기에서 뺐어요' : '즐겨찾기에 담았어요 (' + favs.length + ')', 1600);
+    renderScreen();
+    return;
+  }
+  var hfo = t.closest('#hymnFavOnly');
+  if(hfo){ uiChoirFav = !uiChoirFav; haptic(5); renderScreen(); return; }
+
+  var ht = t.closest('[data-homily-tab]');
+  if(ht){ uiHomilyTab = ht.getAttribute('data-homily-tab'); haptic(5); renderScreen(); return; }
+
+  var hn = t.closest('[data-homily-new]');
+  if(hn){ haptic(8); openHomilyNew(); return; }
+
+  var wn = t.closest('[data-write-news]');
+  if(wn){ haptic(8); openWriteNews(); return; }
+
+  var wl = t.closest('[data-write-lecturer]');
+  if(wl){ haptic(8); openWriteLecturer(); return; }
+
+  var av = t.closest('[data-add-video]');
+  if(av){ haptic(8); openVideoForm(); return; }
+
+  var ac = t.closest('[data-add-choir]');
+  if(ac){ haptic(8); if(!isAdmin()){ askPin(function(){ openChoirForm(null); }); } else openChoirForm(null); return; }
+
+  var ec = t.closest('[data-edit-choir]');
+  if(ec){ haptic(8); openChoirForm(ec.getAttribute('data-edit-choir')); return; }
+
+  var eqo = t.closest('[data-eduq-open]');
+  if(eqo){ haptic(6); pushView({ view:'eduQ', id: eqo.getAttribute('data-eduq-open') }); return; }
+  var eqr = t.closest('[data-eduq-reply]');
+  if(eqr){ haptic(8); openEduReply(eqr.getAttribute('data-eduq-reply')); return; }
+  var eqd = t.closest('[data-eduq-del]');
+  if(eqd){ haptic(8); var qid = eqd.getAttribute('data-eduq-del'); deleteQuestion(qid); return; }
+  var eq = t.closest('[data-edu-q]');
+  if(eq){ haptic(8); openEduQuestion(); return; }
+
+  var sd = t.closest('[data-send-direction]');
+  if(sd){
+    var pid = sd.getAttribute('data-send-direction');
+    var pp = findPost('homilies', pid);
+    if(pp){ haptic(10); sendDirection(pp.body || ''); }
+    return;
+  }
+
+  var epb = t.closest('[data-edit-post]');
+  if(epb){
+    var pr = epb.getAttribute('data-edit-post').split('|');
+    var ek = pr[0], eid = pr.slice(1).join('|');
+    var post = findPost(ek, eid);
+    if(!post) return;
+    haptic(8);
+    if(ek === 'homilies'){
+      if((post.source_name || '') === '한마디'){
+        openPostEditor({ kind:'homilies', short:true, author: AUTHOR_PRIEST, writeTitle:'신부님 한마디 수정', bodyPh:'짧게 전할 말씀', edit: post });
+      } else {
+        openPostEditor({ kind:'homilies', author: AUTHOR_PRIEST, writeTitle:'신부님 블로그 글 수정', edit: post });
+      }
+    } else if(ek === 'education'){
+      var cat = eduCat(post);
+      if(cat === '소식') openPostEditor({ kind:'education', category:'소식', author:'광주성당 사무실', writeTitle:'광주성당 소식 수정', edit: post });
+      else if(cat === '강사님 못다 한 말') openPostEditor({ kind:'education', category:'강사님 못다 한 말', author:'예비신자 교리 강사', writeTitle:'강사님 못다 한 말 수정', edit: post });
+      else openPostEditor({ kind:'education', category: cat === '교리 글' ? '' : cat, author: post.author || '', writeTitle:'글 수정', edit: post });
+    } else {
+      openPostEditor({ kind: ek, author: post.author || '', writeTitle:'글 수정', edit: post });
+    }
+    return;
+  }
+
+  var dpb = t.closest('[data-del-post]');
+  if(dpb){
+    var dpr = dpb.getAttribute('data-del-post').split('|');
+    var dk = dpr[0], did = dpr.slice(1).join('|');
+    haptic(8);
+    deletePost(dk, did, function(){
+      if(state.stack.length > 1 && (state.stack[state.stack.length-1].view === 'letter' || state.stack[state.stack.length-1].view === 'eduDoc' || state.stack[state.stack.length-1].view === 'video' || state.stack[state.stack.length-1].view === 'choirDay')){
+        state.stack.pop();
+      }
+      renderScreen();
+    });
+    return;
+  }
+
+  var os = t.closest('[data-open-screen]');
+  if(os){ var sid = os.getAttribute('data-open-screen'); haptic(8); closeScreen(); setTimeout(function(){ openScreen(sid); }, 180); return; }
+
+  var obl = t.closest('[data-open-library-back]');
+  if(obl){ haptic(6); goBack(); return; }
+});
+
+/* 성가 검색 입력 */
+document.addEventListener('input', function(e){
+  var el = e.target;
+  if(el && el.id === 'hymnSearch'){
+    uiChoirQ = el.value;
+    var box = document.getElementById('hymnResults');
+    if(box) box.innerHTML = hymnResultsHTML();
+  }
+});
+
+/* 첫 진입: 자료실·성가대 등 새 아이콘 보장 + 회원가입 흐름 제거 */
+(function(){
+  try{ localStorage.removeItem('gj_member'); }catch(e){}   // 회원가입 없음 — 예전 저장값 정리
+  state.members = [];
+  // 화면 등록 뒤 첫 진입 안내
+  if(!lsGet('gj_entry', '') && !(state.pinOk && getToken())) openOnboarding();
+  updateModeChip();
+})();
+
+
+/* ── 아이콘 추가 (광주성당 소식 · 성가대) ── */
+ICON.news = '<svg viewBox="0 0 40 40" fill="none" stroke="#D9B665" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8.4 15.8h3.4l11.6-5.4a1.1 1.1 0 0 1 1.6 1v16.2a1.1 1.1 0 0 1-1.6 1l-11.6-5.4H8.4a2.6 2.6 0 0 1-2.6-2.6v-2.2a2.6 2.6 0 0 1 2.6-2.6z"/><path d="M11.2 23.2v5.6a1.6 1.6 0 0 0 1.6 1.6h1.6a1.6 1.6 0 0 0 1.6-1.6v-4.6" stroke-width="1.5"/><path d="M28.4 14.2a5.6 5.6 0 0 1 0 8.6" stroke-width="1.5" opacity=".85"/></svg>';
+ICON.choir = '<svg viewBox="0 0 40 40" fill="none" stroke="#D9B665" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16.6 26.2V10.4l12.8-2.6v15.4"/><ellipse cx="13.4" cy="26.4" rx="3.4" ry="2.6"/><ellipse cx="26.2" cy="23.4" rx="3.2" ry="2.5"/><path d="M16.6 14.2l12.8-2.6" stroke-width="1.4"/></svg>';
+
+/* ── makeLetterScreen: 쓰기 버튼은 관리자만 ── */
+function makeLetterScreen(kind, opts){
+  return {
+    title: opts.title, tone: opts.tone, svg: ICON[opts.iconScreen],
+    get right(){ return isAdmin() ? '<button class="bar-btn" type="button" data-write="' + kind + '"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>쓰기</button>' : ''; },
+    render: function(){
+      var items = allPosts(kind);
+      return '<div class="sc-hero" style="--tint:' + opts.tint + '">' +
+          iconTile(opts.iconScreen) +
+          '<h2>' + esc(opts.title) + '</h2>' +
+          '<p>' + opts.lead + '</p>' +
+          statusNote() +
+        '</div>' +
+        '<div class="wrap">' +
+          '<div class="section-h"><h3>' + esc(opts.listTitle) + '</h3><span>' + items.length + '편</span></div>' +
+          (items.length ? letterListHTML(kind, items, {author:true}) : '<div class="empty-state"><b>아직 올라온 글이 없어요</b>담당자님이 글을 남기면 여기에 보여요.</div>') +
+          (isAdmin() ? '<div style="height:14px"></div><button class="btn btn-primary" type="button" data-write="' + kind + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>' + esc(opts.writeLabel) + '</button>' : '<p class="for-priest">글은 담당자(관리자)만 쓸 수 있어요.</p>') +
+        '</div>';
+    }
+  };
 }
 
 /* ═════════ EVENT DELEGATION ═════════ */
