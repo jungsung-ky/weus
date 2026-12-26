@@ -1240,31 +1240,44 @@ PAGES.chatroom = {
     if (!ch) return `<div class="page"><div class="empty"><h3>상담방을 찾을 수 없어요</h3></div></div>`;
     const c = ch.customerId ? custById(ch.customerId) : null;
     const msgs = ch.messages || [];
+    const srvOn = typeof SRV !== 'undefined' && SRV.on();
+    const honest = srvOn
+      ? `<div class="chat-honest srv">${icon('info')}<p>서버로 주고받는 상담이에요. 손님이 보낸 메시지는 이 화면을 보고 있을 때 5초마다 새로 확인해요.</p></div>`
+      : `<div class="chat-honest">${icon('info')}<p>지금은 <b>이 기기 안에만 기록</b>돼요. 손님께는 아래 <b>링크·문구 복사</b>로 카톡·문자에 붙여 넣어 보내세요. <b>실시간 상담은 서버 연결이 필요해요.</b></p></div>`;
+    const logBubbles = srvOn
+      ? msgs.map(m => SRV.renderBubbleHtml(ch.id, m)).join('')
+      : msgs.map(m => m.type === 'photo'
+          ? `<div class="bub-row ${m.from === 'me' ? 'me' : ''}"><div class="bub photo"><img src="${m.src}" alt="상담 사진"></div><time>${e(m.time || '')}</time></div>`
+          : `<div class="bub-row ${m.from === 'me' ? 'me' : ''}"><div class="bub">${e(m.text)}</div><time>${e(m.time || '')}</time></div>`).join('');
     return `
     <div class="chatroom">
-      <div class="chat-honest">${icon('info')}<p>지금은 <b>이 기기 안에만 기록</b>돼요. 손님께는 아래 <b>링크·문구 복사</b>로 카톡·문자에 붙여 넣어 보내세요. <b>실시간 상담은 서버 연결이 필요해요.</b></p></div>
+      ${honest}
       <div class="chat-log">
         <div class="chat-day">${e(ch.name)}님과의 상담${ch.memo ? ' · ' + e(ch.memo) : ''}</div>
-        ${msgs.map(m => m.type === 'photo'
-          ? `<div class="bub-row ${m.from === 'me' ? 'me' : ''}"><div class="bub photo"><img src="${m.src}" alt="상담 사진"></div><time>${e(m.time || '')}</time></div>`
-          : `<div class="bub-row ${m.from === 'me' ? 'me' : ''}"><div class="bub">${e(m.text)}</div><time>${e(m.time || '')}</time></div>`).join('')}
+        ${logBubbles}
         ${msgs.length ? '' : `<div class="chat-empty">아직 대화가 없어요. 손님이 물어본 내용이나 보낼 답장을 적어 두세요.</div>`}
       </div>
       <div class="chat-quick">
+        ${srvOn ? `<button class="chip on" data-act="chat-guest-link" data-id="${ch.id}">${icon('link')}손님 링크 만들기(7일)</button>` : ''}
         <label class="chip">${icon('palette')}사진 넣기<input type="file" accept="image/*" hidden data-chg="chat-photo" data-id="${ch.id}"></label>
         <button class="chip" data-act="chat-copy-reply" data-id="${ch.id}">${icon('copy')}마지막 답장 복사</button>
-        <button class="chip" data-act="chat-copy-link" data-id="${ch.id}">${icon('link')}손님 링크·문구 복사</button>
+        ${srvOn ? '' : `<button class="chip" data-act="chat-copy-link" data-id="${ch.id}">${icon('link')}손님 링크·문구 복사</button>`}
       </div>
       <div class="chat-compose">
         <input id="chatInput" type="text" placeholder="손님에게 보낼 답장을 적어 두세요" enterkeyhint="send">
-        <button class="btn main" data-act="chat-send" data-id="${ch.id}" aria-label="기록하기">${icon('plus')}기록</button>
+        <button class="btn main" data-act="chat-send" data-id="${ch.id}" aria-label="${srvOn ? '보내기' : '기록하기'}">${icon('plus')}${srvOn ? '보내기' : '기록'}</button>
       </div>
       <p class="chat-foot">손님 폰 번호는 링크에 들어가지 않아요.${c ? '' : ' (연결된 고객 정보 없음)'}</p>
     </div>`;
   },
   after(p) {
     const ch = (DB.chats || []).find(x => x.id === p.id);
-    if (ch && ch.unread) { ch.unread = 0; save(); drawTabbar(); }
+    if (ch && ch.unread) {
+      ch.unread = 0; save(); drawTabbar();
+      if (typeof SRV !== 'undefined' && SRV.on()) SRV.markRead(ch.id);
+    } else if (ch && typeof SRV !== 'undefined' && SRV.on()) {
+      SRV.markRead(ch.id);
+    }
     const os = $('#overScroll'); if (os) os.scrollTop = os.scrollHeight;
   },
 };
@@ -1273,7 +1286,9 @@ ACT['chat-send'] = el => {
   const ch = (DB.chats || []).find(x => x.id === el.dataset.id); if (!ch) return;
   const inp = $('#chatInput'); const txt = inp ? inp.value.trim() : '';
   if (!txt) { toast('내용을 적어 주세요'); return; }
-  ch.messages.push({ id: uid('m'), from: 'me', type: 'text', text: txt, time: chatTimeNow(), at: Date.now() });
+  const msg = { id: uid('m'), from: 'me', type: 'text', text: txt, time: chatTimeNow(), at: Date.now() };
+  if (typeof SRV !== 'undefined' && SRV.on()) msg._st = 'sending';
+  ch.messages.push(msg);
   save(); draw();
   const os = $('#overScroll'); if (os) os.scrollTop = os.scrollHeight;
 };
@@ -1282,10 +1297,79 @@ CHG['chat-photo'] = el => {
   const file = el.files && el.files[0]; if (!file) return;
   fileToPhoto(file, data => {
     if (!data) { toast('사진을 읽지 못했어요'); return; }
-    ch.messages.push({ id: uid('m'), from: 'me', type: 'photo', src: data, time: chatTimeNow(), at: Date.now() });
-    save(); toast('사진을 상담 기록에 넣었어요'); draw();
+    const srvOn = typeof SRV !== 'undefined' && SRV.on();
+    const msg = { id: uid('m'), from: 'me', type: 'photo', src: data, time: chatTimeNow(), at: Date.now() };
+    if (srvOn) msg._st = 'sending';
+    ch.messages.push(msg);
+    save(); toast(srvOn ? '사진을 보내는 중이에요…' : '사진을 상담 기록에 넣었어요'); draw();
     const os = $('#overScroll'); if (os) os.scrollTop = os.scrollHeight;
   });
+};
+ACT['chat-retry'] = el => {
+  if (typeof SRV !== 'undefined' && SRV.on()) SRV.retryMessage(el.dataset.id, el.dataset.mid);
+};
+function renderGuestTokenRows(tokens, roomId) {
+  if (!tokens || !tokens.length) return `<p class="hint">아직 발급한 손님 링크가 없어요.</p>`;
+  const now = Date.now();
+  return `<div class="list" style="margin-top:8px">${tokens.slice(0, 8).map(t => {
+    const revoked = !!t.revokedAt;
+    const expired = !revoked && Number(t.expiresAt) <= now;
+    const expStr = t.expiresAt ? dayShort(ymd(new Date(Number(t.expiresAt)))) + ' 만료' : '';
+    const stLabel = revoked ? '폐기됨' : (expired ? '만료됨' : expStr);
+    return `<div class="row">
+      <span class="w">
+        <b>${e(t.label || '상담 링크')} <small class="tiny muted">(${e(t.tokenPrefix || '')}…)</small></b>
+        <p>${e(stLabel)} · 열람 ${Number(t.useCount) || 0}회</p>
+      </span>
+      ${(!revoked && !expired) ? `<button type="button" class="btn xs danger" data-act="guest-token-revoke" data-tid="${e(t.id)}" data-rid="${e(roomId)}">폐기</button>` : `<span class="pill line">${revoked ? '폐기됨' : '만료'}</span>`}
+    </div>`;
+  }).join('')}</div>`;
+}
+ACT['chat-guest-link'] = async el => {
+  if (typeof SRV === 'undefined' || !SRV.on()) { toast('먼저 설정에서 서버에 연결해 주세요'); return; }
+  const roomId = el.dataset.id;
+  const ch = (DB.chats || []).find(x => x.id === roomId);
+  if (!ch) return;
+  try {
+    toast('손님 링크를 만들고 있어요…');
+    const created = await SRV.createGuestToken(roomId, 7);
+    let tokens = [];
+    try { tokens = await SRV.listGuestTokens(roomId); } catch (_) {}
+    openSheet('손님 상담 링크 (7일)', `
+      <p class="lead">7일 뒤 만료 · 상담이 끝나면 폐기할 수 있어요.</p>
+      <div class="srv-link-box" id="guestLinkUrl">${e(created.url)}</div>
+      <div class="row-btn" style="margin-top:10px">
+        <button type="button" class="btn main sm" data-act="guest-link-copy" data-url="${e(created.url)}">${icon('copy')}링크 복사</button>
+        <button type="button" class="btn line sm" data-act="guest-link-copy-msg" data-url="${e(created.url)}" data-name="${e(ch.name)}">${icon('share')}문구와 함께 복사</button>
+      </div>
+      <div class="sec">
+        <h3>이 상담방의 최근 링크</h3>
+        <div id="guestTokList">${renderGuestTokenRows(tokens, roomId)}</div>
+      </div>
+      <div class="ft"><button type="button" class="btn" data-act="sheet-close">닫기</button></div>`);
+  } catch (err) {
+    toast((err && err.message) || '손님 링크를 만들지 못했어요');
+  }
+};
+ACT['guest-link-copy'] = el => copyText(el.dataset.url || '', '손님 링크를 복사했어요');
+ACT['guest-link-copy-msg'] = el => {
+  const url = el.dataset.url || '';
+  const name = el.dataset.name || '손님';
+  const msg = `${name}님, ${CUR ? CUR.name : ''}입니다.\n아래 전용 링크에서 상담 메시지와 예약을 바로 보내실 수 있어요 (7일간 유효):\n${url}`;
+  copyText(msg, '손님에게 보낼 링크·문구를 복사했어요');
+};
+ACT['guest-token-revoke'] = async el => {
+  if (typeof SRV === 'undefined' || !SRV.on()) return;
+  const tid = el.dataset.tid, rid = el.dataset.rid;
+  try {
+    await SRV.revokeGuestToken(tid);
+    toast('손님 링크를 폐기했어요');
+    const tokens = await SRV.listGuestTokens(rid);
+    const box = $('#guestTokList');
+    if (box) box.innerHTML = renderGuestTokenRows(tokens, rid);
+  } catch (err) {
+    toast((err && err.message) || '폐기하지 못했어요');
+  }
 };
 ACT['chat-copy-reply'] = el => {
   const ch = (DB.chats || []).find(x => x.id === el.dataset.id); if (!ch) return;

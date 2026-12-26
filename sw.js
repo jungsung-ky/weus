@@ -1,8 +1,8 @@
 // 위어스 살롱 수첩 v6 서비스워커 — 이전 v5/v6 캐시를 모두 지우고 새 화면을 연다.
 const PREFIX = 'weus-v6-';
-const CACHE = PREFIX + '2026-12-26-a';
+const CACHE = PREFIX + '2026-12-26-b';
 const FILES = [
-  './', './index.html', './style.css', './app.js', './views.js', './pages.js',
+  './', './index.html', './style.css', './app.js', './server.js', './views.js', './pages.js',
   './manifest.json', './book.html', './icon-192.png', './icon-512.png', './apple-touch-icon.png'
 ];
 

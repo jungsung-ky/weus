@@ -314,7 +314,7 @@ function normalizeDB(d) {
 }
 function persist() {
   if (!CUR) return false;
-  try { localStorage.setItem(dbKey(CUR.id), JSON.stringify(DB)); return true; }
+  try { localStorage.setItem(dbKey(CUR.id), JSON.stringify(DB)); if (typeof SRV !== 'undefined') SRV.kick(); return true; }
   catch (_) { toast('이 기기의 저장 공간이 부족해요 (사진이 많으면 저장이 안 될 수 있어요)'); return false; }
 }
 function loadDB(id) {
@@ -800,6 +800,7 @@ function draw(anim = false) {
     over.hidden = true; over.classList.remove('in'); prevOverKey = null;
   }
   drawTabbar();
+  if (typeof SRV !== 'undefined') SRV.tick();
 }
 
 function drawTabbar() {
@@ -998,11 +999,12 @@ function openDesigner(id, first = false) {
   const existing = localStorage.getItem(dbKey(id));
   DB = loadDB(id);
   // 샘플 선생님을 처음 열면 바로 체험할 수 있게 예시 손님을 채워 둔다
-  if (!existing && d.sample) {
+  if (!existing && d.sample && !(typeof SRV !== 'undefined' && SRV.on())) {
     loadSample();
     const nameMap = id === 'd_haneul' ? '하늘 헤어' : '성균 정님의 샵';
     DB.shop.name = nameMap; DB.shop.owner = d.name; save();
   }
+  if (typeof SRV !== 'undefined') SRV.afterOpen();
   const gate = $('#gate'); if (gate) gate.hidden = true;
   applyPrefs();
   if (!history.state) history.replaceState({ tab: 'home', sub: null, params: {} }, '');
@@ -1012,6 +1014,7 @@ function openDesigner(id, first = false) {
   if (first) setTimeout(() => { const b = $('#boot'); if (b) { b.classList.add('off'); setTimeout(() => b.remove(), 500); } }, 300);
 }
 function lockApp() {
+  if (typeof SRV !== 'undefined') SRV.onLock();
   try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
   CUR = null; DB = null; S.sub = null; S.tab = 'home'; gatePick = null; pinBuf = ''; pinErr = '';
   showGate();

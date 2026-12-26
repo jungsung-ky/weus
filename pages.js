@@ -974,8 +974,38 @@ PAGES.settings = {
   title: () => '설정',
   render() {
     const st = DB.settings, sh = DB.shop;
+    const srvOn = typeof SRV !== 'undefined' && SRV.on();
+    const srvCfg = (typeof SRV !== 'undefined' && SRV.get()) || null;
+    const srvCard = srvOn ? `
+      <div class="sec-t" style="padding-left:2px;padding-right:2px"><h2>서버 연결</h2></div>
+      <div class="card">
+        <div class="srv-status">
+          <span class="srv-dot ${SRV.isOffline() ? 'warn' : 'on'}"></span>
+          <span>${e(SRV.statusLine())}</span>
+        </div>
+        <p class="hint" style="margin-top:6px">연결 계정: <b>${e((srvCfg && srvCfg.designerName) || (CUR && CUR.name) || '')}</b> 선생님</p>
+        <div class="row-btn" style="margin-top:12px">
+          <button class="btn main sm" data-act="srv-sync">지금 동기화</button>
+          <button class="btn soft-blue sm" data-act="srv-migrate">기존 기록을 서버로 올리기</button>
+        </div>
+        <div class="row-btn" style="margin-top:8px">
+          <button class="btn line sm" data-act="srv-pin">서버 PIN 변경</button>
+          <button class="btn line sm" data-act="srv-sessions">다른 기기 로그아웃</button>
+        </div>
+        <button class="btn danger full sm" style="margin-top:8px" data-act="srv-off">연결 끊기</button>
+      </div>` : `
+      <div class="sec-t" style="padding-left:2px;padding-right:2px"><h2>서버 연결</h2></div>
+      <div class="card">
+        <div class="srv-status">
+          <span class="srv-dot"></span>
+          <span>지금은 이 기기에만 저장돼요</span>
+        </div>
+        <p class="hint" style="margin-top:6px">서버에 연결하면 폰을 바꿔도 기록이 남고, 손님과 실시간 상담톡·예약을 주고받을 수 있어요.</p>
+        <button class="btn main full sm" style="margin-top:12px" data-act="srv-open">서버 연결·로그인</button>
+      </div>`;
     return `
     <div class="page">
+      ${srvCard}
       <div class="sec-t" style="padding-left:2px;padding-right:2px"><h2>백업 · 내보내기</h2></div>
       <div class="card">
         <p class="hint" style="margin-top:0">기록은 이 기기 브라우저에만 저장돼요. <b>폰을 바꾸거나 브라우저를 지우면 사라져요.</b> 가끔 백업 파일을 받아 두세요.</p>
@@ -1036,9 +1066,310 @@ PAGES.settings = {
           ${icon('chev', 'chev')}
         </button>
       </div>
-      <p class="hint" style="text-align:center;margin-top:12px">위어스 살롱 수첩 v6 · 데이터는 이 기기에만 저장돼요<br>서버에 연결하면 여러 기기에서도 같은 데이터를 봅니다.</p>
+      <p class="hint" style="text-align:center;margin-top:12px">위어스 살롱 수첩 v6 · ${srvOn ? '서버에 저장돼요' : '데이터는 이 기기에만 저장돼요'}<br>${srvOn ? '이 기기에도 오프라인 사본이 함께 보관됩니다.' : '서버에 연결하면 여러 기기에서도 같은 데이터를 봅니다.'}</p>
     </div>`;
   },
+};
+let srvSheetMode = 'login';
+let srvDesignersCache = [];
+let srvPendingLocalDB = null;
+
+function srvDesignerOptionsHtml() {
+  if (!srvDesignersCache.length) {
+    return `<option value="">위에서 [상태 확인]으로 선생님 목록을 불러와 주세요</option>`;
+  }
+  const curName = CUR ? CUR.name : '';
+  return srvDesignersCache.map(d =>
+    `<option value="${e(d.id)}" ${d.name === curName ? 'selected' : ''}>${e(d.name)} · ${e(d.role || '디자이너')}${d.shopName ? ' (' + e(d.shopName) + ')' : ''}</option>`
+  ).join('');
+}
+
+function openSrvSheet(urlVal) {
+  const u = urlVal !== undefined ? urlVal : ((typeof SRV !== 'undefined' && SRV.lastUrl()) || '');
+  const isLogin = srvSheetMode !== 'register';
+  openSheet('서버 연결', `
+    <p class="lead">위어스 서버(Cloudflare Workers) 주소를 넣고 로그인하거나 새로 가입해요.</p>
+    <label class="f"><span>서버 주소</span>
+      <input id="srvUrl" type="url" value="${e(u)}" placeholder="https://weus-salon-api.계정.workers.dev">
+    </label>
+    <div class="row-btn" style="margin-top:10px">
+      <button type="button" class="btn line sm" data-act="srv-health">상태 확인</button>
+      <button type="button" class="btn line sm" data-act="srv-load-des">선생님 목록 불러오기</button>
+    </div>
+    <div class="seg" style="margin-top:14px">
+      <button type="button" class="${isLogin ? 'on' : ''}" data-act="srv-mode" data-m="login">서버에 등록된 선생님으로 로그인</button>
+      <button type="button" class="${!isLogin ? 'on' : ''}" data-act="srv-mode" data-m="register">새 선생님으로 서버 가입</button>
+    </div>
+    ${isLogin ? `
+    <form id="shf" novalidate>
+      <label class="f"><span>선생님</span>
+        <select name="designerId" id="srvDesSelect">${srvDesignerOptionsHtml()}</select>
+      </label>
+      <label class="f"><span>4자리 비밀번호 (PIN)</span>
+        <input name="pin" type="password" inputmode="numeric" maxlength="8" placeholder="0000">
+      </label>
+      <label class="tickrow" style="padding:12px 2px 0">
+        <span class="w"><b>이 기기 신뢰</b><p>30일 동안 로그인 상태를 유지해요</p></span>
+        <input type="checkbox" name="trust" checked style="width:24px;height:24px;accent-color:var(--main)">
+      </label>
+      <div class="ft">
+        <button type="button" class="btn" data-act="sheet-close">취소</button>
+        <button type="submit" class="btn main">로그인</button>
+      </div>
+    </form>` : `
+    <form id="shf" novalidate>
+      <label class="f"><span>이름</span><input name="name" value="${e(CUR ? CUR.name : '')}" placeholder="예) 정성군"></label>
+      <div class="two">
+        <label class="f"><span>직함</span><input name="role" value="${e(CUR ? (CUR.role || '디자이너') : '디자이너')}"></label>
+        <label class="f"><span>매장 이름</span><input name="shopName" value="${e(DB && DB.shop ? DB.shop.name : '')}" placeholder="예) 위어스 헤어"></label>
+      </div>
+      <div class="two">
+        <label class="f"><span>4자리 비밀번호</span><input name="pin" type="password" inputmode="numeric" maxlength="8" placeholder="0000"></label>
+        <label class="f"><span>PIN 확인</span><input name="pin2" type="password" inputmode="numeric" maxlength="8" placeholder="0000"></label>
+      </div>
+      <label class="tickrow" style="padding:12px 2px 0">
+        <span class="w"><b>이 기기 신뢰</b><p>30일 동안 로그인 상태를 유지해요</p></span>
+        <input type="checkbox" name="trust" checked style="width:24px;height:24px;accent-color:var(--main)">
+      </label>
+      <div class="ft">
+        <button type="button" class="btn" data-act="sheet-close">취소</button>
+        <button type="submit" class="btn main">가입하고 연결</button>
+      </div>
+    </form>`}
+  `, fd => {
+    const urlInput = ($('#srvUrl') ? $('#srvUrl').value : '').trim();
+    if (!urlInput) { toast('서버 주소를 넣어 주세요'); return false; }
+    if (isLogin) {
+      const designerId = String(fd.get('designerId') || '').trim();
+      const pin = String(fd.get('pin') || '').trim();
+      const trust = !!fd.get('trust');
+      if (!designerId) { toast('먼저 [상태 확인]이나 [선생님 목록 불러오기]로 선생님을 골라 주세요'); return false; }
+      if (!pin) { toast('비밀번호를 넣어 주세요'); return false; }
+      doSrvConnect('login', urlInput, { designerId, pin, trust });
+      return false;
+    } else {
+      const name = String(fd.get('name') || '').trim();
+      const role = String(fd.get('role') || '디자이너').trim() || '디자이너';
+      const shopName = String(fd.get('shopName') || '').trim() || (name + '님의 샵');
+      const pin = String(fd.get('pin') || '').trim();
+      const pin2 = String(fd.get('pin2') || '').trim();
+      const trust = !!fd.get('trust');
+      if (!name) { toast('이름을 넣어 주세요'); return false; }
+      if (!/^\d{4,8}$/.test(pin)) { toast('비밀번호는 숫자 4자리로 넣어 주세요'); return false; }
+      if (pin !== pin2) { toast('비밀번호가 서로 달라요'); return false; }
+      doSrvConnect('register', urlInput, { name, role, shopName, pin, trust });
+      return false;
+    }
+  });
+  if (u && isLogin && !srvDesignersCache.length) {
+    loadSrvDesignersQuiet(u);
+  }
+}
+
+async function loadSrvDesignersQuiet(url) {
+  try {
+    srvDesignersCache = await SRV.designers(url);
+    const sel = $('#srvDesSelect');
+    if (sel) sel.innerHTML = srvDesignerOptionsHtml();
+  } catch (_) {}
+}
+
+async function doSrvConnect(kind, url, payload) {
+  const localCopy = DB ? JSON.parse(JSON.stringify(DB)) : null;
+  const localCustN = (localCopy && Array.isArray(localCopy.customers)) ? localCopy.customers.length : 0;
+  const hasLocal = !!(localCopy && (localCustN > 0 || (localCopy.bookings && localCopy.bookings.length > 0) || (localCopy.payments && localCopy.payments.length > 0)));
+  try {
+    if (kind === 'login') await SRV.login(url, payload.designerId, payload.pin, payload.trust);
+    else await SRV.register(url, payload);
+    toast('서버 데이터를 불러올게요…');
+    await SRV.bootstrap();
+    closeSheet();
+    draw();
+    if (hasLocal) {
+      srvPendingLocalDB = localCopy;
+      openSheet('기존 기록을 서버로 올릴까요?', `
+        <p class="lead">이 기기의 기록 <b>${localCustN}명</b>의 손님(예약 ${(localCopy.bookings || []).length}건 · 결제 ${(localCopy.payments || []).length}건)을 서버로 올릴까요?<br>올리지 않으면 서버 데이터만 사용합니다.</p>
+        <div class="ft">
+          <button type="button" class="btn" data-act="srv-init-skip">서버 데이터만 쓰기</button>
+          <button type="button" class="btn main" data-act="srv-init-migrate">서버로 올리기</button>
+        </div>`);
+    }
+  } catch (err) {
+    toast((err && err.message) || '서버 연결에 실패했어요');
+  }
+}
+
+ACT['srv-open'] = () => {
+  srvSheetMode = 'login';
+  srvDesignersCache = [];
+  openSrvSheet();
+};
+ACT['srv-mode'] = el => {
+  const curUrl = $('#srvUrl') ? $('#srvUrl').value.trim() : '';
+  srvSheetMode = el.dataset.m === 'register' ? 'register' : 'login';
+  openSrvSheet(curUrl);
+};
+ACT['srv-health'] = async () => {
+  const u = ($('#srvUrl') ? $('#srvUrl').value : '').trim();
+  if (!u) { toast('서버 주소를 먼저 넣어 주세요'); return; }
+  try {
+    const h = await SRV.health(u);
+    if (h && h.ok) {
+      toast(`서버 정상 · 저장소 ${h.storage || 'd1'}`);
+      await loadSrvDesignersQuiet(u);
+    } else {
+      toast('서버 응답이 정상이 아니에요');
+    }
+  } catch (err) {
+    toast((err && err.message) || '서버에 닿지 않아요');
+  }
+};
+ACT['srv-load-des'] = async () => {
+  const u = ($('#srvUrl') ? $('#srvUrl').value : '').trim();
+  if (!u) { toast('서버 주소를 먼저 넣어 주세요'); return; }
+  try {
+    srvDesignersCache = await SRV.designers(u);
+    const sel = $('#srvDesSelect');
+    if (sel) sel.innerHTML = srvDesignerOptionsHtml();
+    toast(srvDesignersCache.length ? `등록된 선생님 ${srvDesignersCache.length}명을 불러왔어요` : '아직 등록된 선생님이 없어요. 새 선생님으로 가입해 주세요');
+  } catch (err) {
+    toast((err && err.message) || '선생님 목록을 불러오지 못했어요');
+  }
+};
+ACT['srv-init-skip'] = () => { srvPendingLocalDB = null; closeSheet(); };
+ACT['srv-init-migrate'] = async () => {
+  const copy = srvPendingLocalDB;
+  srvPendingLocalDB = null;
+  closeSheet();
+  if (!copy) return;
+  try {
+    await SRV.migrate(copy);
+  } catch (err) {
+    toast((err && err.message) || '기록을 올리지 못했어요');
+  }
+};
+ACT['srv-sync'] = async () => {
+  if (typeof SRV === 'undefined' || !SRV.on()) return;
+  try {
+    await SRV.push();
+    const ok = await SRV.pull();
+    if (ok) toast('서버와 맞췄어요');
+    else toast('동기화하지 못했어요. 연결을 확인해 주세요.');
+    draw();
+  } catch (err) {
+    toast((err && err.message) || '동기화에 실패했어요');
+  }
+};
+ACT['srv-migrate'] = () => {
+  if (typeof SRV === 'undefined' || !SRV.on()) return;
+  openSheet('기존 기록을 서버로 올리기', `
+    <p class="lead">지금 이 기기의 손님 <b>${DB.customers.length}명</b> · 결제 <b>${DB.payments.length}건</b> · 예약 <b>${DB.bookings.length}건</b>을 서버로 올릴까요?<br>같은 기록은 덮어쓰고 서버에만 있는 기록은 그대로 유지돼요.</p>
+    <div class="ft">
+      <button type="button" class="btn" data-act="sheet-close">취소</button>
+      <button type="button" class="btn main" data-act="srv-migrate-yes">올리기</button>
+    </div>`);
+};
+ACT['srv-migrate-yes'] = async () => {
+  closeSheet();
+  try {
+    await SRV.migrate();
+  } catch (err) {
+    toast((err && err.message) || '서버로 올리지 못했어요');
+  }
+};
+ACT['srv-off'] = () => {
+  openSheet('서버 연결을 끊을까요?', `
+    <p class="lead">서버에 저장된 기록은 그대로 남고, 이 기기는 다시 기기 단독 저장 모드로 동작해요.</p>
+    <div class="ft">
+      <button type="button" class="btn" data-act="sheet-close">취소</button>
+      <button type="button" class="btn danger" data-act="srv-off-yes">연결 끊기</button>
+    </div>`);
+};
+ACT['srv-off-yes'] = async () => {
+  closeSheet();
+  await SRV.disconnect();
+  toast('서버 연결을 끊었어요');
+};
+ACT['srv-pin'] = () => {
+  if (typeof SRV === 'undefined' || !SRV.on()) return;
+  openSheet('서버 비밀번호(PIN) 바꾸기', `
+    <form id="shf" novalidate>
+      <label class="f"><span>지금 서버 PIN</span><input name="old" type="password" inputmode="numeric" maxlength="8" placeholder="0000"></label>
+      <div class="two">
+        <label class="f"><span>새 PIN (4자리)</span><input name="pin" type="password" inputmode="numeric" maxlength="8" placeholder="0000"></label>
+        <label class="f"><span>한 번 더</span><input name="pin2" type="password" inputmode="numeric" maxlength="8" placeholder="0000"></label>
+      </div>
+      <label class="tickrow" style="padding:12px 2px 0">
+        <span class="w"><b>다른 기기 모두 로그아웃</b><p>새 PIN으로 바꿀 때 다른 기기 세션을 해제해요</p></span>
+        <input type="checkbox" name="logoutOthers" checked style="width:24px;height:24px;accent-color:var(--main)">
+      </label>
+      <div class="ft">
+        <button type="button" class="btn" data-act="sheet-close">취소</button>
+        <button type="submit" class="btn main">바꾸기</button>
+      </div>
+    </form>`, fd => {
+    const old = String(fd.get('old') || '').trim();
+    const pin = String(fd.get('pin') || '').trim();
+    const pin2 = String(fd.get('pin2') || '').trim();
+    const logoutOthers = !!fd.get('logoutOthers');
+    if (!old) { toast('지금 서버 PIN을 넣어 주세요'); return false; }
+    if (!/^\d{4,8}$/.test(pin)) { toast('새 PIN은 숫자 4자리로 넣어 주세요'); return false; }
+    if (pin !== pin2) { toast('새 PIN이 서로 달라요'); return false; }
+    SRV.changePin(old, pin, logoutOthers).then(() => {
+      closeSheet();
+      toast('서버 비밀번호를 바꿨어요');
+    }).catch(err => {
+      toast((err && err.message) || '비밀번호를 바꾸지 못했어요');
+    });
+    return false;
+  });
+};
+function renderSrvSessionsHtml(sessions) {
+  if (!sessions || !sessions.length) return `<p class="hint">열려 있는 세션이 없어요.</p>`;
+  return `<div class="list" style="margin-top:10px">${sessions.map(s => `
+    <div class="row">
+      <span class="w">
+        <b>${e(s.deviceName || '기기')} ${s.current ? '<span class="pill blue">이 기기</span>' : ''} ${s.trusted ? '<span class="pill green">신뢰</span>' : ''}</b>
+        <p>마지막 접속 ${s.lastSeenAt ? dayShort(ymd(new Date(Number(s.lastSeenAt)))) : '—'}</p>
+      </span>
+      ${s.current ? '' : `<button type="button" class="btn xs danger" data-act="srv-sess-del" data-id="${e(s.id)}">해제</button>`}
+    </div>`).join('')}</div>`;
+}
+ACT['srv-sessions'] = async () => {
+  if (typeof SRV === 'undefined' || !SRV.on()) return;
+  try {
+    const sessions = await SRV.listSessions();
+    const others = sessions.filter(s => !s.current).length;
+    openSheet('로그인된 기기 관리', `
+      <p class="lead">현재 서버 계정에 로그인된 기기 목록이에요.</p>
+      <div id="srvSessList">${renderSrvSessionsHtml(sessions)}</div>
+      <div class="ft">
+        <button type="button" class="btn" data-act="sheet-close">닫기</button>
+        ${others ? `<button type="button" class="btn danger" data-act="srv-sess-others">다른 기기 모두 로그아웃 (${others})</button>` : ''}
+      </div>`);
+  } catch (err) {
+    toast((err && err.message) || '기기 목록을 불러오지 못했어요');
+  }
+};
+ACT['srv-sess-del'] = async el => {
+  try {
+    await SRV.revokeSession(el.dataset.id);
+    toast('기기 로그인을 해제했어요');
+    const sessions = await SRV.listSessions();
+    const box = $('#srvSessList');
+    if (box) box.innerHTML = renderSrvSessionsHtml(sessions);
+  } catch (err) {
+    toast((err && err.message) || '해제하지 못했어요');
+  }
+};
+ACT['srv-sess-others'] = async () => {
+  try {
+    const r = await SRV.revokeOtherSessions();
+    closeSheet();
+    toast(`다른 기기 ${r.revoked || 0}곳을 로그아웃했어요`);
+  } catch (err) {
+    toast((err && err.message) || '로그아웃하지 못했어요');
+  }
 };
 let pendingRestore = null;
 CHG['backup-restore'] = el => {
@@ -1387,11 +1718,16 @@ ACT['naver-import'] = () => {
   const memo = ($('#nvMemo') || {}).value ? $('#nvMemo').value.trim() : '';
   if (!name) { toast('손님 이름을 넣어 주세요'); return; }
   if (!date || !time) { toast('날짜와 시간을 넣어 주세요'); return; }
+  const rawText = S.nvText || (($('#nvText') || {}).value || '');
+  const parsedSnap = (S.naverParse && typeof S.naverParse === 'object')
+    ? Object.assign({}, S.naverParse, { name, date, time, phone, memo })
+    : { name, date, time, phone, memo };
   const sel = $('#nvSvc');
   const svcId = sel ? sel.value : '';
   const svc = svcById(svcId);
   const opt = sel ? sel.selectedOptions[0] : null;
   const svcName = svc ? svc.name : (opt ? (opt.dataset.name || opt.textContent) : '시술');
+  parsedSnap.service = svcName;
   let c = phone ? DB.customers.find(x => x.phone && x.phone.replace(/\D/g, '') === phone.replace(/\D/g, '')) : null;
   if (!c) c = DB.customers.find(x => x.name === name);
   if (!c) {
@@ -1399,14 +1735,18 @@ ACT['naver-import'] = () => {
     DB.customers.unshift(c);
   }
   const st = activeStaff()[0];
-  DB.bookings.push({
-    id: uid('b'), date, time, customerId: c.id, customerName: c.name,
+  const srvOn = typeof SRV !== 'undefined' && SRV.on();
+  const newBk = {
+    id: uid('b'), date, time, customerId: c.id, customerName: c.name, customerPhone: phone || c.phone || '',
     serviceId: svc ? svc.id : null, serviceName: svcName, price: svc ? svc.price : 0,
-    staffId: st ? st.id : null, status: 'pending', memo, channel: '네이버', createdAt: Date.now(),
-  });
+    staffId: st ? st.id : null, status: 'pending', memo, channel: '네이버', source: 'naver_paste', createdAt: Date.now(),
+  };
+  if (srvOn) newBk._naverPending = true;
+  DB.bookings.push(newBk);
   DB.naver.lastImport = `${dayLabel(date)} ${timeLabel(time)} · ${c.name}`;
   S.naverParse = null; S.nvText = ''; S.bkDate = date;
   save(); toast('네이버 예약을 예약 목록에 옮겼어요'); draw();
+  if (srvOn) SRV.recordNaverImport(newBk, rawText, parsedSnap);
 };
 
 /* ═══════════════════════════════════════════════════════════
