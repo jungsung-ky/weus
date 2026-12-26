@@ -1,10 +1,10 @@
 // 광주성당 앱 서비스워커 — 첫 화면·기도문·아이콘을 오프라인에서도 열 수 있게 담아 둔다.
 // 서버 API(/api/…)와 매일미사 화면(다른 주소)은 건드리지 않는다.
 const PREFIX = 'gwangju-church-';
-const CACHE = PREFIX + 'v3-2026-12-27c';
+const CACHE = PREFIX + 'v4-2026-12-27d';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
-  './assets/hero.jpg', './fonts/Hahmlet.woff2', './fonts/PretendardVariable.woff2',
+  './assets/hero.jpg', './assets/mary.jpg', './fonts/Hahmlet.woff2', './fonts/PretendardVariable.woff2',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './qr.png',
   './library/lib-data.js', './library/sungga-data.js'
 ];
