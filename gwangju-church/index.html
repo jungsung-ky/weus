@@ -1225,8 +1225,8 @@ function makeLetterScreen(kind, opts){
 }
 
 /* ── 예비신자 교육 자료 ── */
-function guideCardHTML(file, dateLabel, title, desc, isToday){
-  return '<button class="letter-item" type="button" data-guide="' + esc(file) + '" data-guide-title="' + esc(title) + '">' +
+function guideCardHTML(file, dateLabel, title, desc, isToday, shortTitle){
+  return '<button class="letter-item" type="button" data-guide="' + esc(file) + '" data-guide-title="' + esc(shortTitle || title) + '">' +
     '<span class="li-top"><span class="li-date">' + esc(dateLabel) + '</span>' + (isToday ? '<span class="li-tag local">오늘</span>' : '<span class="li-tag">미사 안내</span>') + '</span>' +
     '<h4>' + esc(title) + '</h4>' +
     '<p class="li-ex">' + esc(desc) + '</p>' +
@@ -1246,8 +1246,8 @@ function eduScreen(){
       '</div>' +
       '<div class="wrap">' +
         '<div class="section-h"><h3>예비신자용 미사 안내</h3><span>2편</span></div>' +
-        guideCardHTML('2026-12-27_예비신자_매일미사.html', '12월 27일 · 오늘', '예수, 마리아, 요셉의 성가정 축일 — 예비신자용 매일 미사', '일어섬·앉음·무릎 자세와 함께 미사 순서·독서·복음을 따라 읽어요.', true) +
-        guideCardHTML('2026-12-25_예비신자_매일미사.html', '12월 25일', '주님 성탄 대축일 (낮 미사) — 예비신자용 매일 미사', '성탄 대축일 낮 미사의 순서와 독서·복음을 함께 봐요.', false) +
+        guideCardHTML('2026-12-27_예비신자_매일미사.html', '12월 27일 · 오늘', '예수, 마리아, 요셉의 성가정 축일 — 예비신자용 매일 미사', '일어섬·앉음·무릎 자세와 함께 미사 순서·독서·복음을 따라 읽어요.', true, '성가정 축일 예비신자 미사') +
+        guideCardHTML('2026-12-25_예비신자_매일미사.html', '12월 25일', '주님 성탄 대축일 (낮 미사) — 예비신자용 매일 미사', '성탄 대축일 낮 미사의 순서와 독서·복음을 함께 봐요.', false, '성탄 대축일 예비신자 미사') +
         '<div class="section-h"><h3>외워야 할 기도문</h3><span>' + PRAYERS.length + '개</span></div>';
       PRAYERS.forEach(function(pr, i){
         h += '<div class="acc" data-acc>' +
@@ -1342,6 +1342,7 @@ function counselAll(){
     c.displayName = c.anonymous ? '익명의 신자' : (c.name || '신자');
   });
   list.sort(function(a,b){ return String(a.createdAt).localeCompare(String(b.createdAt)); });
+  list.forEach(function(c, i){ c._no = i + 1; });
   return list;
 }
 function findCounsel(id){
