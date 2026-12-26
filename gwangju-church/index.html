@@ -81,7 +81,7 @@ button{font-family:inherit}
   transition:transform .16s var(--ease),filter .16s ease}
 .icon-tile::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background:linear-gradient(180deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,0) 40%,rgba(0,0,0,.16) 100%)}
-.icon-tile svg{width:32px;height:32px;position:relative;z-index:1}
+.icon-tile svg{width:33px;height:33px;position:relative;z-index:1}
 .appicon:active .icon-tile{transform:scale(.90);filter:brightness(1.08)}
 .appicon .lbl{font-size:12px;font-weight:700;color:#2A2A26;letter-spacing:-.03em;line-height:1.24;text-align:center;word-break:keep-all}
 .t-navy{background:#1F3A5F}
@@ -109,8 +109,8 @@ button{font-family:inherit}
 .back svg{width:20px;height:20px}
 .back:active{background:rgba(27,42,71,.07)}
 .screen-title{flex:1;text-align:center;font-family:var(--serif);font-weight:700;font-size:19px;color:var(--navy);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar-right{width:76px;flex:none;display:flex;justify-content:flex-end;padding-right:6px}
-.bar-btn{height:40px;padding:0 12px;border-radius:12px;border:1px solid rgba(169,124,46,.5);background:#FFFBF2;color:var(--navy);font-weight:800;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.bar-right{width:auto;min-width:76px;flex:none;display:flex;justify-content:flex-end;padding-right:6px}
+.bar-btn{height:40px;padding:0 12px;white-space:nowrap;border-radius:12px;border:1px solid rgba(169,124,46,.5);background:#FFFBF2;color:var(--navy);font-weight:800;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
 .bar-btn:active{transform:scale(.95)}
 .screen-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 0 calc(40px + env(safe-area-inset-bottom))}
 
@@ -243,6 +243,7 @@ textarea.field{resize:none;line-height:1.65;min-height:150px;overflow:hidden}
 .step + .step{margin-top:9px}
 .step .n{flex:none;width:34px;height:34px;border-radius:50%;background:linear-gradient(180deg,#2A4169,#16253F);color:#F6E3B4;display:grid;place-items:center;font-family:var(--serif);font-weight:800;font-size:17px}
 .step b{display:block;font-size:17px;font-weight:800;color:#241F19;letter-spacing:-.01em;line-height:1.4}
+.step b span{display:inline;margin:0;font-size:inherit;font-weight:800;color:var(--navy);line-height:inherit}
 .step span{display:block;margin-top:3px;font-size:14px;color:var(--ink-3);line-height:1.5;font-weight:500;word-break:keep-all}
 .step .pic{margin-top:10px}
 .phone-demo{position:relative;margin:6px auto 4px;width:210px;border-radius:30px;border:5px solid #1E1B17;background:linear-gradient(180deg,#FBF6EC,#EFE3CC);overflow:hidden;box-shadow:0 16px 30px rgba(20,20,30,.25)}
@@ -257,7 +258,7 @@ textarea.field{resize:none;line-height:1.65;min-height:150px;overflow:hidden}
 .phone-demo .toolbar .share-hl::before{content:"";position:absolute;width:40px;height:40px;border-radius:50%;background:rgba(233,199,126,.45);box-shadow:0 0 0 2px #C9A25A;animation:pulse 1.6s ease-in-out infinite}
 .phone-demo .toolbar .share-hl svg{position:relative;color:#1B2A47;width:24px;height:24px}
 @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.12);opacity:.75}}
-.point-arrow{display:flex;flex-direction:column;align-items:center;margin-top:-4px;color:#A97C2E;font-size:13px;font-weight:800;letter-spacing:.01em;gap:2px}
+.point-arrow{display:flex;flex-direction:column;align-items:center;margin-top:5px;color:#A97C2E;font-size:13px;font-weight:800;letter-spacing:.01em;gap:2px}
 .point-arrow svg{width:24px;height:30px;animation:bob 1.3s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
 .ios-tip{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px 14px;border-radius:16px;background:rgba(169,124,46,.10);font-size:13.5px;line-height:1.55;color:#6B4F1E;font-weight:600;word-break:keep-all}
@@ -335,7 +336,7 @@ textarea.field{resize:none;line-height:1.65;min-height:150px;overflow:hidden}
 .member-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:13px;background:#fff;border:1px solid var(--line-soft);font-size:14px}
 .member-row b{font-weight:800;color:var(--navy)}
 .member-row b small{font-weight:600;color:var(--ink-3);font-size:12px;margin-left:4px}
-.member-row span{color:var(--ink-3);font-weight:600;font-size:12.5px;white-space:nowrap}
+.member-row span{color:var(--ink-3);font-weight:600;font-size:12.5px;white-space:normal;text-align:right}
 .notice-box{padding:13px 15px;border-radius:16px;background:rgba(201,162,39,.12);border:1px solid rgba(201,162,39,.30);font-size:13.5px;line-height:1.62;color:#5E4712;font-weight:600;word-break:keep-all}
 .notice-box b{font-weight:800;color:#4A370B}
 
@@ -1118,6 +1119,18 @@ function renderScreen(){
     screenBody.innerHTML = viewLetter('education', cur.id);
     return;
   }
+  if(cur && cur.view === 'guide'){
+    screenTitle.textContent = cur.title || '예비신자 미사 안내';
+    backLabel.textContent = '교육 자료';
+    screenBody.classList.add('mass-body');
+    screenBody.innerHTML = '<div class="mass-frame-wrap" style="flex:1">' +
+      '<div class="mass-loader" id="guideLoader"><span class="spinner"></span><span>미사 안내를 불러오는 중이에요…</span></div>' +
+      '<iframe id="guideFrame" src="mass-guides/' + encodeURIComponent(cur.file) + '" title="' + esc(cur.title || '예비신자용 미사 안내') + '" loading="eager"></iframe>' +
+    '</div>';
+    var gf = document.getElementById('guideFrame'), gl = document.getElementById('guideLoader');
+    if(gf){ gf.addEventListener('load', function(){ if(gl) gl.classList.add('off'); }); setTimeout(function(){ if(gl) gl.classList.add('off'); }, 9000); }
+    return;
+  }
   if(cur && cur.view === 'counselView'){
     screenTitle.textContent = '신부님 상담';
     backLabel.textContent = '상담 목록';
@@ -1206,6 +1219,14 @@ function makeLetterScreen(kind, opts){
 }
 
 /* ── 예비신자 교육 자료 ── */
+function guideCardHTML(file, dateLabel, title, desc, isToday){
+  return '<button class="letter-item" type="button" data-guide="' + esc(file) + '" data-guide-title="' + esc(title) + '">' +
+    '<span class="li-top"><span class="li-date">' + esc(dateLabel) + '</span>' + (isToday ? '<span class="li-tag local">오늘</span>' : '<span class="li-tag">미사 안내</span>') + '</span>' +
+    '<h4>' + esc(title) + '</h4>' +
+    '<p class="li-ex">' + esc(desc) + '</p>' +
+    '<span class="li-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>' +
+  '</button>';
+}
 function eduScreen(){
   return {
     title:'예비신자 교육 자료', tone:'t-teal', svg: ICON.education,
@@ -1218,6 +1239,9 @@ function eduScreen(){
         statusNote() +
       '</div>' +
       '<div class="wrap">' +
+        '<div class="section-h"><h3>예비신자용 미사 안내</h3><span>2편</span></div>' +
+        guideCardHTML('2026-12-27_예비신자_매일미사.html', '12월 27일 · 오늘', '예수, 마리아, 요셉의 성가정 축일 — 예비신자용 매일 미사', '일어섬·앉음·무릎 자세와 함께 미사 순서·독서·복음을 따라 읽어요.', true) +
+        guideCardHTML('2026-12-25_예비신자_매일미사.html', '12월 25일', '주님 성탄 대축일 (낮 미사) — 예비신자용 매일 미사', '성탄 대축일 낮 미사의 순서와 독서·복음을 함께 봐요.', false) +
         '<div class="section-h"><h3>외워야 할 기도문</h3><span>' + PRAYERS.length + '개</span></div>';
       PRAYERS.forEach(function(pr, i){
         h += '<div class="acc" data-acc>' +
@@ -2002,6 +2026,13 @@ document.addEventListener('click', function(e){
 
   var wr = t.closest('[data-write]');
   if(wr){ var wk = wr.getAttribute('data-write'); haptic(8); askPin(function(){ openEditor(wk); }); return; }
+
+  var gd = t.closest('[data-guide]');
+  if(gd){
+    haptic(7);
+    pushView({ view:'guide', file: gd.getAttribute('data-guide'), title: gd.getAttribute('data-guide-title') || '예비신자 미사 안내' });
+    return;
+  }
 
   var cw = t.closest('[data-counsel-write]');
   if(cw){ haptic(8); openCounselWrite(); return; }
