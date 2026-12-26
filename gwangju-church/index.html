@@ -282,9 +282,33 @@ textarea.field{resize:none;line-height:1.65;min-height:150px;overflow:hidden}
 .pin-wrap{text-align:center;padding:6px 0 4px}
 .pin-ico{width:60px;height:60px;margin:2px auto 12px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#FFF8E4,#EAD9B5);display:grid;place-items:center;border:1px solid rgba(169,124,46,.4)}
 .pin-ico svg{width:28px;height:28px;color:var(--navy)}
-.pin-input{width:190px;height:58px;margin:8px auto 6px;display:block;text-align:center;font-family:var(--serif);font-size:28px;font-weight:800;letter-spacing:.35em;border-radius:16px;border:1px solid rgba(120,92,44,.32);background:#FFFDF8;color:var(--navy);outline:none}
-.pin-input:focus{border-color:var(--gold-2);box-shadow:0 0 0 3px rgba(201,162,90,.2)}
-.pin-err{margin:2px 0 8px;font-size:13.5px;font-weight:700;color:#A33333;min-height:18px}
+/* 관리자 로그인 시트 */
+.adm-login{padding:0 0 4px}
+.adm-login-head{text-align:center;margin-bottom:14px}
+.adm-login-head .pin-ico{margin-bottom:10px}
+.adm-login-head p{margin:0;font-family:var(--serif);font-weight:800;font-size:20px;color:var(--navy);letter-spacing:.02em}
+.adm-login-head p small{display:block;margin-top:5px;font-family:var(--sans);font-size:13px;line-height:1.55;font-weight:600;color:var(--ink-3);word-break:keep-all}
+.adm-login .field-label{margin-top:11px}
+.adm-pw{position:relative}
+.adm-pw .field{padding-right:54px}
+.adm-eye{position:absolute;top:50%;right:5px;transform:translateY(-50%);width:44px;height:44px;border:none;border-radius:12px;background:none;color:var(--ink-3);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.adm-eye svg{width:21px;height:21px}
+.adm-eye[aria-pressed="true"]{color:var(--navy);background:rgba(31,58,95,.07)}
+.adm-msg{display:flex;gap:8px;align-items:flex-start;margin:11px 0 0;padding:11px 13px;border-radius:14px;font-size:13.5px;line-height:1.55;font-weight:700;word-break:keep-all}
+.adm-msg svg{flex:none;width:17px;height:17px;margin-top:2px}
+.adm-msg.err{background:rgba(163,51,51,.08);border:1px solid rgba(163,51,51,.26);color:#8E2B2B}
+.adm-msg.warn{background:rgba(201,162,39,.14);border:1px solid rgba(201,162,39,.36);color:#5E4712}
+.adm-msg[hidden]{display:none}
+.adm-msg a{color:inherit;text-decoration:underline;text-underline-offset:2px;font-weight:800}
+.adm-login .btn{margin-top:15px}
+.adm-foot{margin:12px 4px 0;font-size:12px;line-height:1.55;color:var(--ink-3);font-weight:600;text-align:center}
+.adm-lock-state{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border-radius:16px;background:var(--paper);border:1px solid var(--line-soft);box-shadow:inset 0 1px 0 #fff}
+.adm-lock-state b{display:block;font-size:14px;font-weight:800;color:var(--navy)}
+.adm-lock-state span{display:block;margin-top:2px;font-size:12px;font-weight:600;color:var(--ink-3);line-height:1.5;word-break:keep-all}
+.adm-lock-state .btn{width:auto;flex:none;min-height:40px;padding:0 14px;margin:0}
+.btn[disabled]{opacity:.6;transform:none;cursor:default}
+.btn[disabled]:active{transform:none}
+.btn-spin{width:16px;height:16px;flex:none;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite}
 .shake{animation:shake .32s ease}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 
@@ -610,8 +634,9 @@ textarea.field{resize:none;line-height:1.65;min-height:150px;overflow:hidden}
    ════════════════════════════════════════════════════════════ */
 var DEFAULT_API_BASE = 'https://gwangju-church.jetaimejsk.workers.dev';  // ← 본당 서버 주소. 고정 주소가 나오면 이 한 줄만 바꾸면 됩니다.
 var CANONICAL_URL = 'https://jungsung-ky.github.io/weus/gwangju-church/';
-// 관리자 비밀번호는 코드에 넣지 않는다. 관리자가 서버 /admin 화면에서 처음 정한 번호를
-// 앱의 '관리자 비밀번호' 입력칸에서 한 번 입력하면 이 기기에 저장된다.
+// 관리자 비밀번호는 코드에 넣지 않는다. 관리자가 서버 /admin 화면에서 처음 정한 아이디·비밀번호로
+// 앱의 '관리자 로그인' 시트에서 한 번 로그인하면, 서버가 돌려준 로그인 토큰(7일)을 이 기기에
+// 저장해 관리자 기능(글쓰기·상담 답변·문자 초안)에 X-Admin-Token 헤더로 보낸다.
 var KAKAO_CHANNEL_URL = '';             // 서버 설정(/api/settings)에 채널 주소가 없을 때 쓰는 예비값
 var DAILY_MISSA_URL = 'https://missa.cbck.or.kr/DailyMissa';   // 한국천주교주교회의·서울대교구 공식 매일미사
 var APPSTORE_MISSA = 'https://apps.apple.com/kr/app/id346753847';
@@ -629,7 +654,16 @@ function kakaoUrl(){
   var fromServer = (state.home && state.home.kakao && state.home.kakao.channel_url) || '';
   return (lsGet('gj_kakao', '') || fromServer || KAKAO_CHANNEL_URL || '').trim();
 }
-function getPin(){ return lsGet('gj_pin', '') || ''; }
+function getToken(){ return lsGet('gj_admin_token', '') || ''; }
+function getAdminId(){ return lsGet('gj_admin_id', '') || ''; }
+function setAdminSession(token, adminId){ lsSet('gj_admin_token', token || ''); lsSet('gj_admin_id', adminId || ''); state.pinOk = !!token; }
+function clearAdminSession(){ lsSet('gj_admin_token', ''); state.pinOk = false; }
+function handleAdmin401(e){
+  if(!(e && e.status === 401 && e.data && e.data.login_required)) return false;
+  clearAdminSession();
+  toast('관리자 로그인이 풀렸어요. 다시 로그인해 주세요', 2600);
+  return true;
+}
 function haptic(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms || 8); }catch(e){} }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function uid(){ return 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
@@ -741,7 +775,7 @@ var PRAYERS = [
 
 /* ───────── state ───────── */
 var state = {
-  screen: null, stack: [], pinOk: false,
+  screen: null, stack: [], pinOk: !!getToken(),
   remote: { homilies:[], teacher:[], bulletin:[], education:[] },
   connected: false,
   installPrompt: null,
@@ -785,8 +819,8 @@ function api(path, opts){
   opts = opts || {};
   var init = { method: opts.method || 'GET', headers: { 'Accept':'application/json' } };
   if(opts.body){ init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(opts.body); }
-  var pin = (opts.pin != null) ? opts.pin : (opts.admin ? getPin() : '');
-  if(pin) init.headers['X-Admin-Pin'] = String(pin);
+  var tok = (opts.token != null) ? String(opts.token) : (opts.admin ? getToken() : '');
+  if(tok) init.headers['X-Admin-Token'] = tok;
   var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
   if(ctrl){ init.signal = ctrl.signal; setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 8000); }
   return fetch(base + path, init).then(function(r){
@@ -795,6 +829,7 @@ function api(path, opts){
       if(!r.ok){
         var er = new Error((d && d.error) || ('http ' + r.status));
         er.status = r.status; er.data = d;
+        if(opts.admin && r.status === 401 && d && d.login_required) clearAdminSession();   // 토큰 만료·변경 → 지우고 다시 로그인
         throw er;
       }
       return d;
@@ -825,7 +860,7 @@ function loadRemote(){
 }
 function loadMembers(){
   if(!apiBase()) return Promise.resolve();
-  if(!getPin()) return Promise.resolve();   // 회원 명단은 관리자(비밀번호)만 볼 수 있음
+  if(!getToken()) return Promise.resolve();   // 회원 명단은 관리자 로그인 후에만 볼 수 있음
   return api('/api/members', { admin:true }).then(function(d){
     if(Array.isArray(d)) state.members = d;
     else if(d && Array.isArray(d.items)) state.members = d.items;
@@ -1504,7 +1539,7 @@ function openCounselWrite(){
     });
   });
 }
-function openCounselReply(id){
+function openCounselReply(id, prefill, autoSend){
   openSheet(
     '<div class="sheet-head"><h3 id="sheetTitle">신부님 답변 달기</h3><button class="sheet-x" type="button" data-close-sheet aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
     '<p class="sheet-lead">이 고민에 답변을 남겨 주세요. 답변은 여러 번 나누어 남길 수 있어요.</p>' +
@@ -1514,9 +1549,13 @@ function openCounselReply(id){
     '<button class="btn btn-primary" type="button" id="crSubmit">답변 남기기</button>'
   );
   var ta = document.getElementById('crContent');
-  ta.addEventListener('input', function(){ ta.style.height = 'auto'; ta.style.height = Math.max(150, ta.scrollHeight) + 'px'; });
-  setTimeout(function(){ ta.focus(); }, 320);
+  var crGrow = function(){ ta.style.height = 'auto'; ta.style.height = Math.max(150, ta.scrollHeight) + 'px'; };
+  if(prefill) ta.value = prefill;
+  ta.addEventListener('input', crGrow);
+  if(prefill) crGrow();
+  setTimeout(function(){ ta.focus(); try{ ta.setSelectionRange(ta.value.length, ta.value.length); }catch(err){} }, 320);
   var btn = document.getElementById('crSubmit');
+  if(autoSend) setTimeout(function(){ if(document.getElementById('crSubmit') === btn) btn.click(); }, 480);
   btn.addEventListener('click', function(){
     var text = ta.value.trim();
     if(text.length < 2){ toast('답변 내용을 적어 주세요'); ta.focus(); return; }
@@ -1549,7 +1588,11 @@ function openCounselReply(id){
         finish('server');
       })
       .catch(function(e){
-        if(e && e.status === 401){ state.pinOk = false; lsSet('gj_pin',''); btn.disabled = false; btn.textContent = '답변 남기기'; closeSheet(); toast('관리자 비밀번호가 맞지 않아요. 다시 입력해 주세요', 3000); return; }
+        if(handleAdmin401(e)){
+          btn.disabled = false; btn.textContent = '답변 남기기';
+          askPin(function(){ openCounselReply(id, text, true); });   // 다시 로그인하면 적어 둔 답변을 그대로 다시 남김
+          return;
+        }
         saveLocalReply(); finish('local'); toast('서버에 닿지 않아 이 기기에만 남겼어요', 2800);
       });
   });
@@ -1643,6 +1686,7 @@ function bindSms(){
   var prev = document.getElementById('smsPreview');
   var send = document.getElementById('smsSend');
   if(!sel) return;
+  var sendHTML = send.innerHTML;
   refreshKakaoNotes();
   document.querySelectorAll('[data-sms-ch]').forEach(function(tab){
     tab.addEventListener('click', function(){
@@ -1699,7 +1743,11 @@ function bindSms(){
     api('/api/sms', { method:'POST', admin:true, body:{ title: toLabel + ' · ' + todayLabel(), body: text, recipients: recipients } })
       .then(function(){ haptic(14); done(false); })
       .catch(function(e){
-        if(e && e.status === 401){ state.pinOk = false; lsSet('gj_pin',''); send.disabled = false; send.textContent = '문자 보내기'; toast('관리자 비밀번호가 맞지 않아요. 다시 입력해 주세요', 3000); return; }
+        if(handleAdmin401(e)){
+          send.disabled = false; send.innerHTML = sendHTML;
+          askPin(function(){ send.click(); });   // 다시 로그인하면 적어 둔 문자를 그대로 다시 저장
+          return;
+        }
         done(true, '서버에 닿지 않아 이 기기에만 저장했어요');
       });
   });
@@ -1724,55 +1772,160 @@ var SCREENS = {
   counsel: counselScreen()
 };
 
-/* ═════════ WRITE (PIN → editor → save) ═════════ */
+/* ═════════ WRITE (관리자 로그인 → editor → save) ═════════ */
 var WRITE_CFG = {
   homilies: { label:'신부님 말씀', screenId:'homily', author: AUTHOR_PRIEST, endpoint:'/api/homilies', titlePh:'제목을 적어 주세요', bodyPh:'신도분들께 전하고 싶은 말씀을 자유롭게 길게 적어 주세요.', writeTitle:'신부님 말씀 쓰기' },
   teacher: { label:'교육 담당자님 말씀', screenId:'teacher', author: AUTHOR_TEACHER, endpoint:'/api/teacher-notes', titlePh:'제목을 적어 주세요', bodyPh:'예비신자분들께 전할 말씀이나 공지를 적어 주세요.', writeTitle:'교육 담당자님 말씀 쓰기' }
 };
+var ADM_EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.1"/></svg>';
+var ADM_EYE_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l16 16"/><path d="M10.6 6.2c.5-.1.9-.2 1.4-.2 6 0 9.5 6 9.5 6a17 17 0 0 1-3.4 4"/><path d="M6.7 7.6A16 16 0 0 0 2.5 12S6 18 12 18c1.3 0 2.5-.3 3.6-.7"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+var ADM_WARN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.2M12 17.2h.01"/></svg>';
+var ADM_ERR_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg>';
+
+/* 관리자 로그인 시트 — 서버 /admin 에서 정한 아이디·비밀번호로 /api/auth/login → 받은 token을
+   이 기기에 저장하고 관리자 API에 X-Admin-Token 헤더로 보낸다. (다른 출처에서는 쿠키가 안 실림) */
 function askPin(after){
-  if(state.pinOk && getPin()){ after(); return; }
+  if(state.pinOk && getToken()){ after(); return; }
+  var lockTimer = null, lockedUntil = 0;
   openSheet(
-    '<div class="sheet-head"><h3 id="sheetTitle">관리자 확인</h3><button class="sheet-x" type="button" data-close-sheet aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
-    '<div class="pin-wrap">' +
-      '<div class="pin-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor"/></svg></div>' +
-      '<p class="sheet-lead" style="text-align:center">성당 관리자가 정한 <b>관리자 비밀번호</b>를 입력해 주세요.<br>한 번 입력하면 이 기기에 기억해요.</p>' +
-      '<input class="pin-input" id="pinInput" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="••••" aria-label="관리자 비밀번호">' +
-      '<div class="pin-err" id="pinErr"></div>' +
-      '<button class="btn btn-primary" type="button" id="pinGo" style="max-width:260px;margin:0 auto">확인</button>' +
-      '<p style="margin:12px 4px 0;font-size:12px;line-height:1.55;color:var(--ink-3);font-weight:600;text-align:center">비밀번호를 모르시면 성당 사무실에 여쭤보세요.</p>' +
-    '</div>'
+    '<div class="sheet-head"><h3 id="sheetTitle">관리자 로그인</h3><button class="sheet-x" type="button" data-close-sheet aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+    '<div class="adm-login">' +
+      '<div class="adm-login-head">' +
+        '<div class="pin-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor"/></svg></div>' +
+        '<p>광주성당 관리자<small>성당 관리자가 정한 아이디와 비밀번호로 로그인해 주세요.<br>한 번 로그인하면 이 기기에 7일 동안 기억해요.</small></p>' +
+      '</div>' +
+      '<label class="field-label" for="admId">관리자 아이디</label>' +
+      '<input class="field" id="admId" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="30" placeholder="예) 광주성당" value="' + esc(getAdminId()) + '" enterkeyhint="next">' +
+      '<label class="field-label" for="admPw">비밀번호</label>' +
+      '<div class="adm-pw">' +
+        '<input class="field" id="admPw" type="password" autocomplete="current-password" maxlength="100" placeholder="비밀번호" enterkeyhint="go">' +
+        '<button class="adm-eye" type="button" id="admEye" aria-label="비밀번호 보기" aria-pressed="false">' + ADM_EYE_OFF + '</button>' +
+      '</div>' +
+      '<div class="adm-msg err" id="admErr" role="alert" hidden></div>' +
+      '<div class="adm-msg warn" id="admSetup" hidden></div>' +
+      '<button class="btn btn-primary" type="button" id="admGo">로그인</button>' +
+      '<p class="adm-foot">아이디나 비밀번호가 생각나지 않으시면 성당 사무실에 문의해 주세요.</p>' +
+    '</div>',
+    function(){ if(lockTimer){ clearInterval(lockTimer); lockTimer = null; } }
   );
-  var inp = document.getElementById('pinInput');
-  var goBtn = document.getElementById('pinGo');
-  function fail(msg){
-    document.getElementById('pinErr').textContent = msg || '비밀번호가 맞지 않아요. 다시 입력해 주세요.';
-    inp.classList.add('shake'); haptic(30);
-    setTimeout(function(){ inp.classList.remove('shake'); inp.value=''; inp.focus(); }, 340);
+  var idInp = document.getElementById('admId');
+  var pwInp = document.getElementById('admPw');
+  var eyeBtn = document.getElementById('admEye');
+  var errBox = document.getElementById('admErr');
+  var setupBox = document.getElementById('admSetup');
+  var goBtn = document.getElementById('admGo');
+  var goHTML = goBtn.innerHTML;
+  function showErr(msg){
+    errBox.innerHTML = ADM_ERR_SVG + '<span>' + esc(msg) + '</span>';
+    errBox.hidden = false;
+    errBox.classList.remove('shake'); void errBox.offsetWidth; errBox.classList.add('shake');
+    haptic(30);
   }
-  function submitPin(){
-    var v = inp.value.trim();
-    if(!v){ fail('비밀번호를 입력해 주세요.'); return; }
-    goBtn.disabled = true; goBtn.textContent = '확인 중…';
-    var finish = function(ok){
-      goBtn.disabled = false; goBtn.textContent = '확인';
-      if(ok){
-        lsSet('gj_pin', v);
-        state.pinOk = true;
-        haptic(12);
-        closeSheet();
-        loadMembers().then(function(){ if(state.screen) renderScreen(); });
-        setTimeout(after, 260);
-      } else fail();
-    };
-    if(!apiBase()){ finish(true); return; }   // 서버 없이 이 기기에만 저장
-    api('/api/admin/check', { pin: v }).then(function(d){ finish(!!(d && d.ok)); }).catch(function(e){ finish(!(e && e.status === 401)); });
+  function hideErr(){ errBox.hidden = true; errBox.innerHTML = ''; }
+  function showSetup(){
+    if(!setupBox || !setupBox.hidden) return;
+    var adminUrl = apiBase() + '/admin';
+    setupBox.innerHTML = ADM_WARN_SVG + '<span><b>아직 관리자 첫 설정 전이에요.</b><br>성당 관리자 화면(<a href="' + esc(adminUrl) + '" target="_blank" rel="noopener">' + esc(adminUrl.replace(/^https?:\/\//, '')) + '</a>)에서 아이디와 비밀번호로 <b>첫 설정</b>을 먼저 해 주세요. 그 뒤에 이 앱에서도 같은 아이디·비밀번호로 로그인할 수 있어요.</span>';
+    setupBox.hidden = false;
+    goBtn.disabled = true;
+    goBtn.textContent = '첫 설정 후 로그인할 수 있어요';
   }
-  goBtn.addEventListener('click', submitPin);
-  inp.addEventListener('keydown', function(e){ if(e.key === 'Enter') submitPin(); });
-  setTimeout(function(){ inp.focus(); }, 320);
+  function paintLock(){
+    var left = Math.max(0, Math.ceil((lockedUntil - Date.now()) / 1000));
+    if(left <= 0){
+      if(lockTimer){ clearInterval(lockTimer); lockTimer = null; }
+      lockedUntil = 0; goBtn.disabled = false; goBtn.innerHTML = goHTML; hideErr();
+      return;
+    }
+    goBtn.disabled = true;
+    goBtn.textContent = '잠시 뒤에 다시 시도 (' + Math.floor(left / 60) + ':' + (left % 60 < 10 ? '0' : '') + (left % 60) + ')';
+  }
+  function startLock(sec){
+    lockedUntil = Date.now() + sec * 1000;
+    paintLock();
+    if(lockTimer) clearInterval(lockTimer);
+    lockTimer = setInterval(paintLock, 1000);
+  }
+  function setBusy(busy){
+    if(busy){
+      goBtn.disabled = true; idInp.disabled = true; pwInp.disabled = true;
+      goBtn.innerHTML = '<span class="btn-spin"></span>로그인 중…';
+    } else {
+      idInp.disabled = false; pwInp.disabled = false;
+      goBtn.innerHTML = goHTML;
+      goBtn.disabled = lockedUntil > Date.now() || !setupBox.hidden;
+      if(lockedUntil > Date.now()) paintLock();
+    }
+  }
+  function finishOk(token, adminId){
+    setBusy(false);
+    setAdminSession(token, adminId);
+    haptic(12);
+    closeSheet();
+    loadMembers().then(function(){ if(state.screen) renderScreen(); });
+    setTimeout(after, 260);
+  }
+  function submit(){
+    if(goBtn.disabled) return;
+    var id = idInp.value.trim();
+    var pw = pwInp.value.trim();
+    if(!id){ showErr('관리자 아이디를 입력해 주세요.'); idInp.focus(); return; }
+    if(!pw){ showErr('비밀번호를 입력해 주세요.'); pwInp.focus(); return; }
+    if(!apiBase()){ finishOk('local', id); return; }   // 서버 없이 이 기기에만 저장하는 모드
+    hideErr();
+    setBusy(true);
+    api('/api/auth/login', { method:'POST', body:{ admin_id: id, password: pw } }).then(function(d){
+      if(d && d.ok === true && d.token){
+        finishOk(d.token, d.admin_id || id);
+      } else {
+        setBusy(false);
+        showErr('로그인에 실패했어요. 잠시 뒤에 다시 시도해 주세요.');
+      }
+    }).catch(function(e){
+      setBusy(false);
+      var d = e && e.data;
+      if(e && e.status === 409 && d && d.need_setup){ showSetup(); return; }
+      if(e && e.status === 429){
+        showErr((d && d.error) || '여러 번 잘못 입력하셨습니다. 10분 뒤에 다시 시도해 주세요.');
+        startLock(600);
+        return;
+      }
+      if(e && e.status === 401){
+        showErr('아이디 또는 비밀번호가 맞지 않아요. 다시 확인해 주세요.');
+        pwInp.value = ''; pwInp.focus();
+        return;
+      }
+      if(e && e.status === 400){
+        showErr((d && d.error) || '입력한 내용을 다시 확인해 주세요.');
+        return;
+      }
+      showErr('서버에 닿지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.');
+    });
+  }
+  eyeBtn.addEventListener('click', function(){
+    var show = pwInp.type === 'password';
+    pwInp.type = show ? 'text' : 'password';
+    eyeBtn.innerHTML = show ? ADM_EYE_ON : ADM_EYE_OFF;
+    eyeBtn.setAttribute('aria-pressed', show ? 'true' : 'false');
+    eyeBtn.setAttribute('aria-label', show ? '비밀번호 가리기' : '비밀번호 보기');
+    haptic(5);
+    pwInp.focus();
+  });
+  idInp.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); pwInp.focus(); } });
+  pwInp.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); submit(); } });
+  idInp.addEventListener('input', hideErr);
+  pwInp.addEventListener('input', hideErr);
+  goBtn.addEventListener('click', submit);
+  setTimeout(function(){ (idInp.value.trim() ? pwInp : idInp).focus(); }, 320);
+  // 첫 설정 전이면 시트를 여는 즉시 안내 (서버가 알려 줄 때만)
+  if(apiBase()){
+    api('/api/auth/status').then(function(d){
+      if(d && d.configured === false && document.getElementById('admSetup')) showSetup();
+    }).catch(function(){});
+  }
 }
 
-function openEditor(kind){
+function openEditor(kind, prefill){
   var cfg = WRITE_CFG[kind];
   openSheet(
     '<div class="sheet-head"><h3 id="sheetTitle">' + esc(cfg.writeTitle) + '</h3><button class="sheet-x" type="button" data-close-sheet aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
@@ -1786,8 +1939,14 @@ function openEditor(kind){
   );
   var t = document.getElementById('edTitle'), b = document.getElementById('edBody'), save = document.getElementById('edSave');
   function grow(){ b.style.height = 'auto'; b.style.height = Math.max(220, b.scrollHeight) + 'px'; }
+  if(prefill){
+    if(prefill.title) t.value = prefill.title;
+    if(prefill.body) b.value = prefill.body;
+  }
   b.addEventListener('input', grow);
-  setTimeout(function(){ t.focus(); }, 320);
+  if(prefill && prefill.body) grow();
+  setTimeout(function(){ (prefill && prefill.title ? b : t).focus(); }, 320);
+  if(prefill && prefill.autoSave) setTimeout(function(){ if(document.getElementById('edSave') === save) save.click(); }, 480);
   save.addEventListener('click', function(){
     var title = t.value.trim(), body = b.value.trim();
     if(!title){ toast('제목을 적어 주세요'); t.focus(); return; }
@@ -1815,10 +1974,15 @@ function openEditor(kind){
     if(!apiBase()){ saveLocal(); finish(false); return; }
     api(cfg.endpoint, { method:'POST', admin:true, body:{ title: post.title, body: post.body, author: post.author, date: post.date } }).then(function(res){
       var saved = (res && (res.item || res.post)) ? Object.assign({}, post, res.item || res.post) : post;
+      if(saved.id) post.id = saved.id;   // 저장 뒤 편지 화면이 서버가 준 id로 글을 찾을 수 있게
       if(!(state.remote[kind] || []).some(function(x){ return x.id === saved.id; })) state.remote[kind].unshift(saved);
       finish(true);
     }).catch(function(e){
-      if(e && e.status === 401){ state.pinOk = false; lsSet('gj_pin', ''); save.disabled = false; save.textContent = '저장하기'; closeSheet(); toast('관리자 비밀번호가 맞지 않아요. 다시 입력해 주세요', 3000); return; }
+      if(handleAdmin401(e)){
+        save.disabled = false; save.textContent = '저장하기';
+        askPin(function(){ openEditor(kind, { title: title, body: body, autoSave: true }); });   // 다시 로그인하면 적어 둔 글을 그대로 다시 저장
+        return;
+      }
       saveLocal(); finish(false);
       toast('서버에 닿지 않아 이 기기에만 저장했어요', 3000);
     });
@@ -1966,23 +2130,31 @@ function openSettings(){
     '<label class="field-label" for="setKakao" style="margin-top:13px">카카오톡 채널 주소 (관리자)</label>' +
     '<input class="field" id="setKakao" type="url" inputmode="url" placeholder="https://pf.kakao.com/_…" value="' + esc(kakaoUrl()) + '" autocomplete="off" style="font-size:14.5px">' +
     '<p class="hint" style="margin:5px 4px 0;font-size:12px;line-height:1.5;color:var(--ink-3);font-weight:600">여기에 채널 주소를 넣으면 ‘카카오톡으로 성당 소식 받기’ 버튼이 바로 그 채널로 연결돼요. 비어 있으면 ‘준비 중’으로 안내해요.</p>' +
-    '<label class="field-label" for="setPin" style="margin-top:13px">관리자 비밀번호 (이 기기에 기억)</label>' +
-    '<input class="field" id="setPin" type="password" inputmode="numeric" maxlength="12" placeholder="관리자가 /admin 에서 정한 번호" value="' + esc(lsGet('gj_pin','')) + '" autocomplete="off">' +
+    '<div class="field-label" style="margin-top:13px">관리자 로그인</div>' +
+    '<div class="adm-lock-state">' +
+      '<div>' + (getToken() ? '<b>' + esc(getAdminId() || '관리자') + ' 님으로 로그인됨</b><span>글쓰기·상담 답변·문자 보내기가 이 기기에서 바로 돼요.</span>' : '<b>로그인 안 됨</b><span>글쓰기·상담 답변·문자 보내기를 누르면 아이디와 비밀번호로 로그인해요.</span>') + '</div>' +
+      (getToken() ? '<button class="btn btn-outline btn-sm" type="button" id="setLogout">로그아웃</button>' : '') +
+    '</div>' +
     '<div style="display:flex;gap:8px;margin-top:14px">' +
       '<button class="btn btn-outline btn-sm" type="button" id="setReset" style="flex:1">비우기</button>' +
       '<button class="btn btn-primary btn-sm" type="button" id="setSave" style="flex:2">저장하기</button>' +
     '</div>' +
     '<p style="margin:12px 4px 0;font-size:12.5px;line-height:1.6;color:var(--ink-3);font-weight:600">지금 상태: ' + (state.connected ? '본당 서버에 연결됨' : (apiBase() ? '서버 주소가 있지만 아직 답이 없어요' : '로컬(예시 글) 모드')) + '</p>'
   );
-  document.getElementById('setReset').addEventListener('click', function(){ document.getElementById('setApi').value = ''; document.getElementById('setKakao').value = ''; document.getElementById('setPin').value = ''; });
+  document.getElementById('setReset').addEventListener('click', function(){ document.getElementById('setApi').value = ''; document.getElementById('setKakao').value = ''; });
+  var setLogout = document.getElementById('setLogout');
+  if(setLogout) setLogout.addEventListener('click', function(){
+    clearAdminSession(); state.members = [];
+    haptic(8); closeSheet(); toast('로그아웃했어요');
+    if(state.screen) renderScreen();
+  });
   document.getElementById('setSave').addEventListener('click', function(){
     var ap = document.getElementById('setApi').value.trim().replace(/\/+$/,'');
     var kk = document.getElementById('setKakao').value.trim();
-    var pin = document.getElementById('setPin').value.trim();
+    var oldBase = apiBase();
     lsSet('gj_api', ap);
     lsSet('gj_kakao', kk);
-    lsSet('gj_pin', pin);
-    state.pinOk = false;
+    if(ap !== oldBase) clearAdminSession();   // 다른 서버 주소로 바꾸면 그 서버의 로그인 토큰은 쓰지 않는다
     closeSheet();
     toast('저장했어요');
     initHome();
@@ -2066,6 +2238,7 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
     navigator.serviceWorker.register('service-worker.js', { scope:'./' }).catch(function(){});
   });
 }
+try{ localStorage.removeItem('gj_pin'); }catch(e){}   // 예전 숫자 '관리자 비밀번호' 저장값은 이제 쓰지 않는다
 bindOnboarding();
 initHome();
 updateInstallCard();
