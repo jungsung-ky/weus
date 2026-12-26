@@ -58,3 +58,13 @@
 - **오늘의 미사**: 아래 외부 링크 2개 제거(앱 안 iframe만).
 - **읽기·완성도**: 본문 16.5~18px·명조 17.5~18px/줄간격 1.8~2.0, 회색 글씨 진하게, 터치 44px 이상, 낱말 단위 줄바꿈(keep-all), 정상 연결 시 상태 배지 숨김, 미사 카드 '오늘' 중복 제거, 신도 상담 글 드롭캡 제거, '신부님 답변 달기'는 관리자만, 다크 모드 추가.
 - **자료 위치**: `library/` — `lib-data.js`(자료 목록), `docs/<id>/origin.*`+쪽 이미지, `ppt/<id>/view.html`+이미지+origin.pptx, `sungga-data.js`(성가 527곡). 서비스워커 캐시 `v3-2026-12-27c`.
+
+### 자료 늘리기 (앱별 데이터 분리 — 홈·다른 앱은 건드리지 않음)
+- **예비신자 자료실(교리 자료·PPT·정오표·운영안)**: `library/lib-data.js`의 `window.GJ_LIB` 배열에 항목 1개 추가 + 파일을 `library/docs/<id>/origin.*`(원본), 쪽 이미지 `p01.jpg…` 또는 PPT 뷰어 `library/ppt/<id>/view.html`로 넣으면 목록·보기 화면에 자동으로 나타남. `group` 값(교리서 안내·지침 / 정오표 / 교리 교안 PPT / 운영·양식 / 기도·부록 / 예식·전례 / 연구·현황 자료)으로 묶여 보임.
+- **성가대(가톨릭 성가 찾기)**: `library/sungga-data.js`의 `window.GJ_SUNGGA` 배열(`{n:번호,t:제목,s:구분,c:작곡,l:가사}`)에 추가. 날짜별 주일 성가는 `POST /api/education`의 `category:"성가대"` 글(`body`가 `{liturgy, hymns:[{o,n,t}]}` JSON)로 쌓이고, 화면에서 날짜·순서별로 보임.
+- **영상**: `POST /api/education` (`category:"영상"`, `source_url`=유튜브 주소/ID) 또는 앱 관리자 화면 '영상 링크 추가'.
+- **강사님 못다 한 말 / 광주성당 소식**: 같은 `/api/education` 컬렉션의 `category`로 구분(강사님 못다 한 말 / 소식). 앱 관리자 로그인 후 쓰기·수정·삭제.
+- **신부님 말씀**: `/api/homilies` — 긴 글(블로그)은 기본, 짧은 '한마디'는 `source_name:"한마디"`. 수정=삭제 후 다시 저장, 삭제=`DELETE /api/homilies/<id>`.
+- **교육 질문**: `/api/education-questions`(공개 POST) · 답변 `/api/education-questions/<id>/replies`(관리자).
+- **기도문**: `index.html`의 `PRAYERS` 배열. **교리 이해(신자용 10과·심화 문서)**: `index.html`의 `DOCTRINE`·`DEEP_DOCS`. **미사 안내**: `mass-guides/` HTML 파일. 공통: 자료가 많아지면 목록에 `더 보기`·검색(성가 찾기)·탭(자료실 6탭·성가대 2탭·신부님 말씀 2탭)으로 감당.
+- **홈 = 앱 런처(2fc4e41)**: 성당 그림 배경 위에 맨 위 성모 마리아상 위젯(오늘의 미사 → 매일미사, 아래 신부님 한마디 → 신부님 말씀), 4열 아이콘 그리드 10개(각각 독립 앱처럼 자기 화면·탭·뒤로 가기), 맨 아래 반투명 독 4개(오늘의 미사·신부님 말씀·예비신자 자료실·성가대).

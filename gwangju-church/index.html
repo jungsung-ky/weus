@@ -1830,10 +1830,7 @@ function massScreen(){
           '<div class="mass-loader" id="massLoader"><span class="spinner"></span><span>매일미사 화면을 불러오는 중이에요…</span></div>' +
           '<iframe id="massFrame" src="' + esc(embedUrl) + '" title="매일미사 공식 오늘의 미사" loading="eager" referrerpolicy="no-referrer-when-downgrade" allow="fullscreen"></iframe>' +
         '</div>' +
-        '<div class="mass-bottom">' +
-          '<a class="ghost2" href="' + esc(embedUrl) + '" target="_blank" rel="noopener">새 창에서 열기</a>' +
-          '<a class="solid" href="' + (ios ? APPSTORE_MISSA : PLAYSTORE_MISSA) + '" target="_blank" rel="noopener">매일미사 앱 설치</a>' +
-        '</div>';
+'<div class="mass-bottom" hidden></div>';
     },
     after: function(){
       screenBody.classList.add('mass-body');
