@@ -849,7 +849,9 @@ function toast(msg, ms){
   toastTimer = setTimeout(function(){ t.classList.remove('show'); }, ms || 2400);
 }
 var sheetOnClose = null;
+var sheetSeq = 0;
 function openSheet(html, onClose){
+  sheetSeq++;
   var wrap = document.getElementById('sheetWrap');
   document.getElementById('sheetContent').innerHTML = html;
   wrap.hidden = false;
@@ -859,10 +861,14 @@ function openSheet(html, onClose){
 }
 function closeSheet(){
   var wrap = document.getElementById('sheetWrap');
+  var my = sheetSeq;
   wrap.classList.remove('open');
   document.body.style.overflow = '';
   var cb = sheetOnClose; sheetOnClose = null;
-  setTimeout(function(){ wrap.hidden = true; document.getElementById('sheetContent').innerHTML = ''; if(cb) cb(); }, 280);
+  setTimeout(function(){
+    if(sheetSeq !== my) return;   // 그 사이 새 시트가 열렸으면 건드리지 않는다
+    wrap.hidden = true; document.getElementById('sheetContent').innerHTML = ''; if(cb) cb();
+  }, 280);
 }
 document.getElementById('sheetBackdrop').addEventListener('click', function(){ closeSheet(); });
 document.addEventListener('keydown', function(e){
